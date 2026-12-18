@@ -61,7 +61,7 @@ Run the library's project quality gate from `D:\知识库\tools\codex-starter-li
 
 - FormSubmit: a real submission was made to trigger the activation email on 2026-12-18; activation remains pending until the owner clicks the email. Do not claim delivery until a real message is received.
 - The site is deployed on Vercel at https://www.funquiz.lol; DNS is verified for www and apex, and `funquiz.lol` redirects 308 to www.
-- The ten-quiz library and `vercel.json` hardening need a production deployment and post-deploy checks.
+- The ten-quiz library and `vercel.json` hardening are deployed and verified; the production smoke passes all ten quizzes under the CSP.
 - Google Search Console is not connected.
 - Analytics is deferred to the post-launch phase.
 - Privacy and Terms still need owner/legal review.

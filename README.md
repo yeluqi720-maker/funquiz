@@ -132,7 +132,18 @@ Examples: `funquiz.quiz.v1.seven-deadly-sins`, `funquiz.quiz.v1.us-president`, a
 
 ## Production acceptance
 
-Initial production acceptance was recorded on 2026-12-18. The expanded library is verified by local typecheck, build, 13 unit tests, and a browser smoke across all ten quizzes at 1440 and 390. The library expansion and `vercel.json` must be included in the next production deployment before they can be checked on `www`.
+The ten-quiz library and `vercel.json` hardening are deployed to production. Verified on 2026-12-18:
+
+- `www.funquiz.lol` returns 200; apex and HTTP redirect to HTTPS.
+- `/about` and `/quizzes/us-president-quiz` without a trailing slash return 308 to the slash version.
+- CSP, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`, and HSTS are present.
+- Images cache for 30 days, fonts for one year immutable, OG cards for 7 days.
+- Home, `/quizzes/`, all ten quizzes, About, Contact, Privacy, and Terms return 200; the 404 returns 404.
+- The sitemap has 15 URLs. The build has 16 pages (the 404 is excluded).
+- 13 unit tests pass; the production browser smoke passes all ten quizzes at 1440 and 390, including the CSP.
+- 16 assets are current: favicons, `og.png`, and ten page-specific OG cards.
+
+Visual QA: the layout check passed 32/32. The screenshot CLI returned 30/32 full-page captures; the missing `/quizzes/` and `/quizzes/us-president-quiz/` desktop files were recaptured individually at 1440x6360 and 1440x6577. The visual-qa report still marks those two as failed because its capture command is flaky; the layout checks and the smoke are clean.
 
 Open items:
 
@@ -141,7 +152,7 @@ Open items:
 - Analytics is deferred; add it with matching Privacy copy before enabling.
 - Human legal review of Privacy and Terms.
 - A basic trademark/name check for FunQuiz.
-- Astro 5 dependency advisories; upgrade assessment is tracked in `docs/ASTRO_UPGRADE.md`.
+- Astro 5 dependency advisories (12 total, 2 critical); the Astro 7 upgrade assessment is in `docs/ASTRO_UPGRADE.md`.
 
 ## Verification
 

@@ -126,6 +126,20 @@ test("quiz cards render cover images instead of typographic initials", () => {
   assert.doesNotMatch(source, /card-number/);
 });
 
+test("footer labels stay outside the page heading outline", () => {
+  const source = readFileSync(path.join(root, "src/layouts/BaseLayout.astro"), "utf8");
+  assert.doesNotMatch(source, /<h2 class="footer-heading">/);
+  assert.equal((source.match(/<p class="footer-heading">/g) ?? []).length, 2);
+});
+
+test("the IndexNow key file is present at the site root", () => {
+  const key = "65f9e0a4dadc4654b5ae692040cde999";
+  const file = path.join(root, "public", `${key}.txt`);
+  assert.match(key, /^[a-f0-9]{32}$/);
+  assert.ok(existsSync(file), "missing IndexNow key file");
+  assert.equal(readFileSync(file, "utf8").trim(), key);
+});
+
 test("each quiz has the expected shape", () => {
   for (const { quiz } of quizzes) {
     assert.equal(quiz.questions.length, 14, quiz.slug);

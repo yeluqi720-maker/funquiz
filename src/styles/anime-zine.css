@@ -1226,7 +1226,7 @@ a {
   max-width: 34ch;
 }
 
-.footer-heading {
+.site-footer .footer-heading {
   margin-bottom: 0.75rem;
   color: var(--color-accent2);
   font-family: var(--font-mono);

@@ -61,8 +61,8 @@ Run the library's project quality gate from `D:\知识库\tools\codex-starter-li
 
 - FormSubmit: a real submission was made to trigger the activation email on 2026-12-18; activation remains pending until the owner clicks the email. Do not claim delivery until a real message is received.
 - The site is deployed on Vercel at https://www.funquiz.lol; DNS is verified for www and apex, and `funquiz.lol` redirects 308 to www.
-- The ten-quiz library and `vercel.json` hardening are deployed and verified; the production smoke passes all ten quizzes under the CSP.
-- Google Search Console is not connected.
-- Analytics is deferred to the post-launch phase.
+- The ten-quiz library, Phase A design fixes, and `vercel.json` hardening are deployed and verified; the production smoke passes all ten quizzes under the CSP.
+- Google Search Console is not connected; gated sitemap submission is pending owner access. The IndexNow key is live and the sitemap URLs are submitted for Bing/Yandex.
+- Analytics is disabled: the Vercel Web Analytics endpoint is not enabled and this workspace has no Vercel dashboard/API credentials.
 - Privacy and Terms still need owner/legal review.
 - The Astro 5 dependency advisories are tracked in `docs/ASTRO_UPGRADE.md`; the Astro 7 upgrade is a separate task.

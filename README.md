@@ -42,6 +42,7 @@ Every quiz has its own question bank, scoring, tie-break, result copy, FAQs, and
 - Schema: WebSite + FAQPage on the home; BreadcrumbList + FAQPage on quiz pages; BreadcrumbList + ItemList + FAQPage on the library; BreadcrumbList on inner legal pages.
 - The home links to six featured quizzes and the full library. The header and footer link to the library and the core relationships quizzes.
 - `robots.txt`, `sitemap-index.xml`, `sitemap.xml`, and `llms.txt` are generated at build.
+- The IndexNow verification key is served at `/65f9e0a4dadc4654b5ae692040cde999.txt`; the sitemap URLs are submitted to IndexNow for Bing/Yandex while GSC access is pending.
 - `vercel.json` sets `trailingSlash: true`, long-lived cache for public assets, and security headers including a tested Content-Security-Policy.
 - The former Games navigation and the “arcade loading” placeholder were removed. There is no empty Games page.
 
@@ -144,7 +145,7 @@ Examples: `funquiz.quiz.v1.seven-deadly-sins`, `funquiz.quiz.v1.us-president`, a
 
 ## Production acceptance
 
-The ten-quiz library and `vercel.json` hardening are deployed to production. Verified on 2026-12-18:
+The ten-quiz library, Phase A design fixes, and `vercel.json` hardening are deployed to production. Verified on 2026-12-18:
 
 - `www.funquiz.lol` returns 200; apex and HTTP redirect to HTTPS.
 - `/about` and `/quizzes/us-president-quiz` without a trailing slash return 308 to the slash version.
@@ -152,17 +153,17 @@ The ten-quiz library and `vercel.json` hardening are deployed to production. Ver
 - Images cache for 30 days, fonts for one year immutable, OG cards for 7 days.
 - Home, `/quizzes/`, all ten quizzes, About, Contact, Privacy, and Terms return 200; the 404 returns 404.
 - The sitemap has 15 URLs. The build has 16 pages (the 404 is excluded).
-- 14 unit tests pass, including the ten-poster file/dimension/provenance guard; the browser smoke passes all ten quizzes at 1440 and 390, checking each poster hero and the CSP.
+- 18 unit tests pass, including the ten poster and ten 16:10 cover file/dimension/provenance guards. The production browser smoke passes all ten quizzes at 1440 and 390 with tie-break, resume, Back, Clear, share cards, cover cards, mobile navigation, and the no-JavaScript fallback.
 - 16 assets are current: favicons, `og.png`, and ten page-specific OG cards.
-- Starter-library quality gate: **ready** — clean, typecheck, build, assets, crawl 21/0/0, demo scan none, PRD replacement 100, readiness 100, visual QA 32/32.
+- The production audit has no P0 failures; indexability, unique page metadata, sitemap, robots, llms, 404 behavior, canonical URLs, JSON-LD, and security headers pass. The remaining SiteGate P1s are the sampled TTFB measurement and the still-disabled analytics endpoint.
 
-Visual QA: passed **32/32** (16 routes at 1440 and 390) with **0 layout warnings and 0 layout failures**. The library's screenshot helper now uses the Playwright API with GPU disabled, disabled animations, and retries; the previous CLI capture flake is resolved. The visual-QA layout spec is generated as a non-ignored filename, so Playwright discovers it and the per-route layout audit actually runs.
+Phase A visual QA passed **16 routes at 390 / 768 / 1440** with **58 screenshots** and zero layout failures. The first-screen poster, card-cover, mobile-navigation, quiz-chrome, heading, and contrast checks are implemented in `tests/phase-a-visual-qa.mjs`.
 
 Open items:
 
 - FormSubmit activation and one real delivered test message.
 - Google Search Console verification and sitemap submission.
-- Analytics is deferred; add it with matching Privacy copy before enabling.
+- Analytics is still disabled: the Vercel Web Analytics endpoint returns 404 and this workspace has no Vercel dashboard/API credentials. Add it only with matching Privacy copy and an owner-approved provider.
 - Human legal review of Privacy and Terms.
 - A basic trademark/name check for FunQuiz.
 - Astro 5 dependency advisories (12 total, 2 critical); the Astro 7 upgrade assessment is in `docs/ASTRO_UPGRADE.md`.
@@ -175,6 +176,7 @@ npm test
 npm run build
 npm run assets:check
 node "D:\知识库\tools\codex-starter-library\commands\check-crawl-files.mjs" --dist .\dist
+npm run visual:qa
 ```
 
-The starter-library quality gate passed **ready** for the ten-quiz playground on 2026-12-18. It is run from `D:\知识库\tools\codex-starter-library`.
+Run `npm run smoke` and `npm run visual:qa` with `QUIZ_SMOKE_URL` pointed at the local preview or production. The production deployment is verified against the current `main` commit; the previous production deployment remains available for rollback in Vercel.

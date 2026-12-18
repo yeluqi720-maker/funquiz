@@ -93,24 +93,44 @@ They store answers, the current question, the tie-break state if any, and the la
 - Vercel project: `funquiz` (team scope `yelvs-projects-8fd85021`; project ID `prj_SO81beVMEtqFcKtRV2Irg7kOPPXY`)
 - Vercel settings: Astro preset; install `npm ci`; build `npm run build`; output `dist`; Node 26.x; production branch `main`; Git commit status on
 - First production deployment: `dpl_GAzTWmdM7mPW9L2tVXnaNPAAdUGk` at 2026-12-18 14:24 +08; Vercel reports Ready; GitHub commit status success
-- Production URL: https://funquiz-f72hpy8mc-yelvs-projects-8fd85021.vercel.app
-- Production aliases: https://funquiz-liard.vercel.app and https://funquiz-yelvs-projects-8fd85021.vercel.app
-- Custom domain status: `www.funquiz.lol` and `funquiz.lol` are attached to the project; `funquiz.lol` redirects to `www.funquiz.lol` with 308. DNS verification is pending (`invalid-configuration` at the 2026-12-18 check).
-- DNS provider: Name.com (current nameservers `ns1cnb.name.com`, `ns2hjl.name.com`, `ns3cna.name.com`, `ns4sxy.name.com`; current A records point at `91.195.240.94`).
-- DNS changes currently recommended by Vercel:
-  - Vercel DNS (recommended when there are no other records on the domain): at Name.com `Nameservers` → custom nameservers → `ns1.vercel-dns.com` and `ns2.vercel-dns.com`.
-  - Keep Name.com DNS: at Name.com `DNS Records`, remove the old `A @` and `A www` records, then add `A @ 216.198.79.1`, `A @ 64.29.17.1`, and `CNAME www 987b955c7a7cf170.vercel-dns-017.com.`. Do not mix the nameserver method with the A/CNAME method.
-  - After saving, run `npx -y vercel@latest domains verify www.funquiz.lol --non-interactive` and the same command for `funquiz.lol`.
-- Last production verification date: 2026-12-18. The Vercel API/deployment reports Ready and the GitHub commit status is success; public HTTP checks from the build machine resolve the Vercel host to a non-Vercel address and time out, so re-run the public smoke checks after DNS is live.
+- Production URL: https://www.funquiz.lol
+- Vercel deployment URL: https://funquiz-h3am7k70c-yelvs-projects-8fd85021.vercel.app
+- Production aliases: https://www.funquiz.lol, https://funquiz-liard.vercel.app, and https://funquiz-yelvs-projects-8fd85021.vercel.app
+- Custom domain status: **live**. `www.funquiz.lol` is verified through its CNAME; `funquiz.lol` is verified through its A records and redirects 308 to www. Vercel `domains verify` returns `configured-correctly` for both; the certificate is issued and expires 2027-03-18.
+- DNS provider: Name.com. Current records: `A @ 216.198.79.1`, `A @ 64.29.17.1`, `CNAME www 987b955c7a7cf170.vercel-dns-017.com.`; nameservers remain Name.com (`ns1cnb.name.com`, `ns2hjl.name.com`, `ns3cna.name.com`, `ns4sxy.name.com`).
+- Last production verification date: 2026-12-18. `www` returns 200, `funquiz.lol` returns 308 to `www`, `http` redirects to `https`, and the Vercel certificate is valid. The production browser smoke passed for both quizzes at 1440 and 390.
 - Rollback: promote the previous production deployment in Vercel, or revert the offending Git commit and push.
 - Google Search Console: pending property/service-account access.
+
+## Production acceptance (2026-12-18)
+
+Passed:
+
+- Home, both quiz pages, About, Contact, Privacy, Terms: 200.
+- `/this-page-does-not-exist/`: 404; `/this-page-does-not-exist/` is `noindex, follow`.
+- Apex and HTTP traffic redirect to `https://www.funquiz.lol`.
+- Sitemap index, sitemap-0, and all six sitemap URLs return 200.
+- `robots.txt`, `llms.txt`, favicons, and CSS/assets return 200.
+- All three OG images return 200 as 1200x630 PNG.
+- Canonical, title, description, `og:image:alt`, and JSON-LD are present; the home has WebSite + FAQPage, the virtues page has BreadcrumbList + FAQPage.
+- Mobile menu opens and shows the nav links; no console errors on the audited pages.
+- Full browser smoke passes: both quizzes, 1440/390, tie-break, hash results, saved resume, Retake, Clear local data, share-card downloads, and no-JS fallback.
+
+Open items:
+
+- FormSubmit activation is still pending; the form renders and posts correctly but delivery must not be claimed until the owner clicks the activation email.
+- The Games section is a coming-soon teaser with no playable game.
+- `/about` and `/quizzes/7-heavenly-virtues-test` without a trailing slash return 200 rather than a 308. Canonicals are correct; add `vercel.json` `trailingSlash` if the PRD's 308 behavior is required.
+- The mobile menu button remains labelled "Menu" while open; its rounded panel corner can let a sliver of hero text show through.
+- Public images and fonts are served with `max-age=0, must-revalidate`; consider long-lived cache headers (or fingerprinted paths).
+- Only HSTS is present from the common security headers; consider `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, and a tested CSP.
+- `npm audit --omit=dev` still reports the Astro 5 advisories noted below.
 
 The apex `funquiz.lol` should redirect to `www.funquiz.lol`, which is the canonical origin.
 
 ## Known gaps before launch
 
 - FormSubmit activation and a real delivered test message.
-- Production DNS: Name.com DNS still points at `91.195.240.94`; update the Name.com nameservers or DNS records as listed above.
 - Google Search Console verification and sitemap submission.
 - Analytics: this build does not load a third-party analytics script. The PRD lists Vercel Analytics and events for the post-launch phase; add that with matching Privacy copy before enabling it.
 - Human legal review of Privacy and Terms.

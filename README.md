@@ -88,18 +88,21 @@ They store answers, the current question, the tie-break state if any, and the la
 
 ## Deployment
 
-- Domain: `https://www.funquiz.lol`
-- Target: Vercel static hosting
-- Deployment status: **not deployed**
-- DNS: not configured at the last local probe
-- Vercel CLI: the last probe could not reach the API from this machine
+- Production domain: `https://www.funquiz.lol` (www canonical; apex redirects to www)
+- GitHub repository: https://github.com/yeluqi720-maker/funquiz
+- Vercel project: `funquiz` (team scope `yelvs-projects-8fd85021`)
+- Vercel settings: Astro preset; install `npm ci`; build `npm run build`; output `dist`; Node 26.x; production branch `main`; Git commit status on
+- First production deployment: triggered by the `main` push that added this section. The deployment ID, production URL, and verification date are recorded after the build completes.
+- DNS: Namecheap nameservers (`ns1cnb.name.com`, `ns2hjl.name.com`, `ns3cna.name.com`, `ns4sxy.name.com`) and a current A record at `91.195.240.94`. Add the domain in Vercel and use the current records Vercel shows, then update Namecheap. Do not reuse old DNS values.
+- Rollback: promote the previous production deployment in Vercel, or revert the offending Git commit and push.
+- Google Search Console: pending property/service-account access.
 
-After deployment, this section should record the repository, Vercel project and deployment IDs, DNS state, rollback command, Google Search Console property, and the last production verification date. The apex `funquiz.lol` should redirect to `www.funquiz.lol`, which is the canonical origin.
+The apex `funquiz.lol` should redirect to `www.funquiz.lol`, which is the canonical origin.
 
 ## Known gaps before launch
 
 - FormSubmit activation and a real delivered test message.
-- Production DNS and Vercel project connection. The domain currently uses Namecheap nameservers and an A record pointing at 91.195.240.94; it is not yet connected to Vercel.
+- Production DNS: Namecheap DNS still points at `91.195.240.94`; add `www.funquiz.lol` in Vercel and update the Namecheap records.
 - Google Search Console verification and sitemap submission.
 - Analytics: this build does not load a third-party analytics script. The PRD lists Vercel Analytics and events for the post-launch phase; add that with matching Privacy copy before enabling it.
 - Human legal review of Privacy and Terms.
@@ -120,7 +123,7 @@ npm run typecheck
 npm test
 npm run build
 npm run assets:check
-node ..\..\commands\check-crawl-files.mjs --dist .\dist
+node "D:\知识库\tools\codex-starter-library\commands\check-crawl-files.mjs" --dist .\dist
 ```
 
-The full starter-library quality gate is run from the library root against `_playground/funquiz`.
+The starter-library quality gate is run from `D:\知识库\tools\codex-starter-library`.

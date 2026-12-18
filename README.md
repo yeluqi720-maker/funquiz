@@ -88,12 +88,19 @@ They store answers, the current question, the tie-break state if any, and the la
 
 ## Deployment
 
-- Production domain: `https://www.funquiz.lol` (www canonical; apex redirects to www)
+- Production domain: `https://www.funquiz.lol` (www canonical; apex redirects 308 to www)
 - GitHub repository: https://github.com/yeluqi720-maker/funquiz
-- Vercel project: `funquiz` (team scope `yelvs-projects-8fd85021`)
+- Vercel project: `funquiz` (team scope `yelvs-projects-8fd85021`; project ID `prj_SO81beVMEtqFcKtRV2Irg7kOPPXY`)
 - Vercel settings: Astro preset; install `npm ci`; build `npm run build`; output `dist`; Node 26.x; production branch `main`; Git commit status on
-- First production deployment: triggered by the `main` push that added this section. The deployment ID, production URL, and verification date are recorded after the build completes.
-- DNS: Namecheap nameservers (`ns1cnb.name.com`, `ns2hjl.name.com`, `ns3cna.name.com`, `ns4sxy.name.com`) and a current A record at `91.195.240.94`. Add the domain in Vercel and use the current records Vercel shows, then update Namecheap. Do not reuse old DNS values.
+- First production deployment: `dpl_GAzTWmdM7mPW9L2tVXnaNPAAdUGk` at 2026-12-18 14:24 +08; Vercel reports Ready; GitHub commit status success
+- Production URL: https://funquiz-f72hpy8mc-yelvs-projects-8fd85021.vercel.app
+- Production aliases: https://funquiz-liard.vercel.app and https://funquiz-yelvs-projects-8fd85021.vercel.app
+- Custom domain status: `www.funquiz.lol` and `funquiz.lol` are attached to the project; `funquiz.lol` redirects to `www.funquiz.lol` with 308. DNS verification is pending (`invalid-configuration` at the 2026-12-18 check).
+- DNS changes currently recommended by Vercel:
+  - Vercel DNS (recommended when there are no other records on the domain): `ns1.vercel-dns.com` and `ns2.vercel-dns.com`.
+  - Keep Namecheap DNS: `A @ 216.198.79.1`, `A @ 64.29.17.1`, `CNAME www 987b955c7a7cf170.vercel-dns-017.com.`. Remove the existing `A @` and `A www` records that point at `91.195.240.94`. Do not mix the nameserver method with the A/CNAME method.
+  - After saving, run `npx -y vercel@latest domains verify www.funquiz.lol --non-interactive` and the same command for `funquiz.lol`.
+- Last production verification date: 2026-12-18. The Vercel API/deployment reports Ready and the GitHub commit status is success; public HTTP checks from the build machine resolve the Vercel host to a non-Vercel address and time out, so re-run the public smoke checks after DNS is live.
 - Rollback: promote the previous production deployment in Vercel, or revert the offending Git commit and push.
 - Google Search Console: pending property/service-account access.
 

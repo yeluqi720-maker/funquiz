@@ -8,3 +8,4 @@ _generation-logs/
 _quality-gates-logs/
 _readiness-logs/
 *.log
+.ship-report.json

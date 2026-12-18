@@ -45,6 +45,6 @@ Run the library's project quality gate from `D:\知识库\tools\codex-starter-li
 ## Status limitations
 
 - FormSubmit activation is pending.
-- The site has not been deployed.
+- The site is deployed on Vercel with the GitHub repository connected; the custom `www.funquiz.lol` domain is attached but DNS verification is still pending.
 - Analytics is deferred to the post-launch phase.
 - Privacy and Terms still need owner/legal review.

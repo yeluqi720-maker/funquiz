@@ -1,0 +1,119 @@
+---
+import type { Quiz } from "@/data/quiz-types";
+import { site } from "@/data/site";
+
+export interface Props {
+  quiz: Quiz;
+}
+
+const { quiz } = Astro.props;
+
+const clientData = {
+  slug: quiz.slug,
+  kind: quiz.kind,
+  title: quiz.h1,
+  questions: quiz.questions,
+  results: quiz.results,
+  axes: quiz.axes,
+  crossTest: quiz.crossTest,
+  resultKindLabel: quiz.resultKindLabel,
+  resultRelationLabel: quiz.resultRelationLabel,
+  ogImage: new URL(quiz.ogImage, site.url).href,
+  siteName: site.name,
+  siteUrl: site.url,
+};
+---
+
+<section class="section quiz-section" id="quiz" aria-labelledby="quiz-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">{quiz.heroEyebrow}</p>
+      <h2 id="quiz-title">{quiz.quizHeading}</h2>
+      <p>{quiz.quizIntro}</p>
+    </div>
+
+    <noscript>
+      <p class="noscript-note">Turn on JavaScript to take the test.</p>
+    </noscript>
+
+    <div class="quiz-app" data-quiz-app>
+      <div class="quiz-shell" data-quiz-shell>
+        <div class="quiz-top">
+          <div class="quiz-progress" aria-hidden="true">
+            <div class="quiz-progress-track">
+              <span class="quiz-progress-fill" data-progress-fill></span>
+            </div>
+            <p class="quiz-progress-label" data-progress-label>Question 1 of 14</p>
+          </div>
+          <button class="quiz-clear" type="button" data-quiz-clear>Clear local data</button>
+        </div>
+
+        <div class="quiz-resume" data-quiz-resume hidden>
+          <p data-quiz-resume-copy></p>
+          <div class="quiz-resume-actions">
+            <button class="button button--primary" type="button" data-quiz-resume-go>
+              Continue
+            </button>
+            <button class="button button--secondary" type="button" data-quiz-resume-restart>
+              Start over
+            </button>
+          </div>
+        </div>
+
+        <div class="quiz-stage" data-quiz-stage>
+          {
+            quiz.questions.map((question, index) => (
+              <fieldset
+                class="quiz-question"
+                data-quiz-question
+                data-question-index={index}
+                hidden={index !== 0}
+              >
+                <legend tabindex="-1">{question.prompt}</legend>
+                <div class="quiz-options">
+                  {question.options.map((option) => (
+                    <label class="quiz-option">
+                      <input
+                        type="radio"
+                        name={`q-${index}`}
+                        value={option.axis}
+                        data-quiz-input
+                      />
+                      <span>{option.text}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            ))
+          }
+
+          <div class="quiz-tiebreak" data-quiz-tiebreak hidden>
+            <p class="eyebrow">Tie-break</p>
+            <fieldset>
+              <legend tabindex="-1">One quick tie-breaker. Which of these is more you?</legend>
+              <div class="quiz-options" data-quiz-tiebreak-options></div>
+            </fieldset>
+          </div>
+        </div>
+
+        <div class="quiz-actions" data-quiz-actions>
+          <button class="button button--secondary" type="button" data-quiz-back>Back</button>
+          <button class="button button--primary" type="button" data-quiz-next disabled>Next</button>
+        </div>
+
+        <p class="quiz-status" data-quiz-status role="status" aria-live="polite"></p>
+        <p class="quiz-note">
+          Your answers stay in this browser. You can clear them at any time.
+        </p>
+      </div>
+
+      <div class="result-panel" data-result hidden></div>
+    </div>
+  </div>
+</section>
+
+<script type="application/json" id="quiz-data" set:html={JSON.stringify(clientData)}></script>
+<script>
+  import { initQuiz } from "@/scripts/quiz";
+  initQuiz();
+</script>

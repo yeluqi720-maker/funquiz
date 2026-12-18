@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 170" width="300" height="170" role="img" aria-labelledby="title desc">
+  <title id="title">Ripped ticket card</title>
+  <desc id="desc">A cream paper ticket with a berry edge, clipped corners, and a stitched divider.</desc>
+  <path d="M20 22 L280 16 L288 58 C266 64 266 106 288 112 L280 154 L20 160 L12 118 C34 112 34 70 12 64 Z" fill="#FFF6EA" stroke="#1C1630" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M20 22 L280 16 L288 58 C266 64 266 106 288 112 L280 154 L20 160 Z" fill="none" stroke="#C8283F" stroke-width="3" stroke-dasharray="8 7"/>
+  <path d="M200 30 L198 146" stroke="#1C1630" stroke-width="3" stroke-dasharray="5 8" opacity=".45"/>
+  <path d="M38 48 L162 45" stroke="#1C1630" stroke-width="8" stroke-linecap="round" opacity=".8"/>
+  <path d="M38 72 L128 70" stroke="#C8283F" stroke-width="8" stroke-linecap="round"/>
+  <path d="M38 98 L170 96" stroke="#1C1630" stroke-width="2" opacity=".4"/>
+  <path d="M38 118 L148 116" stroke="#1C1630" stroke-width="2" opacity=".25"/>
+  <circle cx="226" cy="88" r="26" fill="#FFC93C" stroke="#1C1630" stroke-width="5"/>
+  <path d="M226 70 L232 83 L246 88 L232 93 L226 106 L220 93 L206 88 L220 83 Z" fill="#FFF6EA"/>
+</svg>

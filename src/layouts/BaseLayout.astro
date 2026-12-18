@@ -1,0 +1,168 @@
+---
+import { SEO } from "astro-seo";
+import { site } from "@/data/site";
+import "@/styles/global.css";
+
+export interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  image?: string;
+  preloadImage?: string;
+  noindex?: boolean;
+  structuredData?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title = site.name,
+  description = site.description,
+  canonical = Astro.url.href,
+  image = "/og.png",
+  preloadImage,
+  noindex = false,
+  structuredData,
+} = Astro.props;
+
+const jsonLd = structuredData ? JSON.stringify(structuredData) : "";
+const ogImage = new URL(image, site.url).href;
+const pathname = Astro.url.pathname;
+const isQuizPage = pathname === "/" || pathname.startsWith("/quizzes/7-heavenly-virtues-test");
+const headerCtaHref = isQuizPage ? "#quiz" : "/#quiz";
+const aboutCurrent = pathname.startsWith("/about/") ? "page" : undefined;
+---
+
+<!doctype html>
+<html lang="en" data-style="anime-zine">
+  <head>
+    <SEO
+      title={title}
+      description={description}
+      canonical={canonical}
+      noindex={noindex}
+      openGraph={{
+        basic: {
+          title,
+          type: "website",
+          image: ogImage,
+          url: canonical,
+        },
+        optional: {
+          description,
+          siteName: site.name,
+        },
+      }}
+      twitter={{
+        card: "summary_large_image",
+        title,
+        description,
+        image: ogImage,
+      }}
+      extend={{
+        link: [
+          { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+          { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32.png" },
+          { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
+        ],
+        meta: [
+          { name: "viewport", content: "width=device-width, initial-scale=1" },
+          { name: "generator", content: Astro.generator },
+          { name: "theme-color", content: site.brand.ink },
+          { property: "og:image:type", content: "image/png" },
+          { property: "og:image:width", content: "1200" },
+          { property: "og:image:height", content: "630" },
+          { property: "og:image:alt", content: title },
+        ],
+      }}
+    />
+    <link
+      rel="preload"
+      as="font"
+      href="/fonts/bricolage-grotesque-latin.woff2"
+      type="font/woff2"
+      crossorigin
+    />
+    {preloadImage && (
+      <link rel="preload" as="image" href={preloadImage} type="image/webp" fetchpriority="high" />
+    )}
+    {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
+    <script is:inline>document.documentElement.classList.add("js");</script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header" data-nav-root>
+      <div class="container nav-row">
+        <a class="brand" href="/" aria-label={`${site.name} home`}>
+          <img class="brand-mark" src="/assets/zine/halo-ring.svg" width="40" height="40" alt="" />
+          <span>{site.name}</span>
+        </a>
+        <button
+          class="nav-toggle"
+          type="button"
+          data-nav-toggle
+          aria-expanded="false"
+          aria-controls="primary-nav"
+        >
+          Menu
+        </button>
+        <nav class="site-nav" id="primary-nav" aria-label="Primary navigation">
+          <ul class="nav-list">
+            <li><a class="nav-link" href="/#tests">Tests</a></li>
+            <li><a class="nav-link" href="/#games">Games</a></li>
+            <li><a class="nav-link" href="/about/" aria-current={aboutCurrent}>About</a></li>
+            <li><a class="nav-link nav-cta" href={headerCtaHref}>Take the test</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/" aria-label={`${site.name} home`}>
+            <img class="brand-mark" src="/assets/zine/halo-ring.svg" width="40" height="40" alt="" />
+            <span>{site.name}</span>
+          </a>
+          <p>Take a test. Get a result that sounds like you. Send it to the group chat.</p>
+          <img
+            class="marker"
+            src="/assets/zine/marker-rule.svg"
+            width="520"
+            height="64"
+            alt=""
+            loading="lazy"
+          />
+        </div>
+        <div>
+          <h2 class="footer-heading">Tests</h2>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="/">Seven Deadly Sins Test</a></li>
+            <li>
+              <a class="footer-link" href="/quizzes/7-heavenly-virtues-test/">
+                7 Heavenly Virtues Test
+              </a>
+            </li>
+            <li><a class="footer-link" href="/about/">About</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-heading">More</h2>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="/contact/">Contact</a></li>
+            <li><a class="footer-link" href="/privacy/">Privacy</a></li>
+            <li><a class="footer-link" href="/terms/">Terms</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="container footer-base">
+        <p class="footer-note">For fun, not a diagnosis. Some illustrations are AI-assisted.</p>
+        <p>&copy; <span data-year></span> {site.name}</p>
+      </div>
+    </footer>
+
+    <script is:inline src="/scripts/style-runtime.js" defer></script>
+  </body>
+</html>

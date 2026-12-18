@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
+  <title id="title">Paper grain texture</title>
+  <desc id="desc">A transparent paper-grain tile with tiny original ink and berry flecks.</desc>
+  <defs>
+    <pattern id="anime-zine-grain" width="40" height="40" patternUnits="userSpaceOnUse">
+      <circle cx="5" cy="8" r=".8" fill="#1C1630" opacity=".16"/>
+      <circle cx="28" cy="5" r=".6" fill="#1C1630" opacity=".12"/>
+      <path d="M2 30h7M22 26h6M13 18h4" stroke="#1C1630" stroke-width=".7" opacity=".14"/>
+      <circle cx="34" cy="34" r=".7" fill="#C8283F" opacity=".12"/>
+    </pattern>
+  </defs>
+  <rect width="160" height="160" fill="url(#anime-zine-grain)"/>
+</svg>

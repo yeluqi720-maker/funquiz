@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.vercel/
+.env
+.env.local
+_generation-logs/
+_quality-gates-logs/
+_readiness-logs/
+*.log

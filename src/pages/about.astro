@@ -1,0 +1,40 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { site } from "@/data/site";
+
+const title = "About FunQuiz";
+const description =
+  "FunQuiz makes short, free tests about the seven deadly sins and the seven heavenly virtues.";
+const canonical = new URL("/about/", site.url).href;
+---
+
+<BaseLayout title={title} description={description} canonical={canonical}>
+  <section class="legal-page">
+    <div class="container narrow">
+      <p class="eyebrow">About</p>
+      <h1>A quick test for the group chat.</h1>
+      <div class="about-prose">
+        <p>
+          FunQuiz makes short, free tests about the seven deadly sins and the seven heavenly
+          virtues. Each test has 14 questions, takes about two minutes, and ends with a named result
+          you can share or keep. There is no sign-up, no email, and no account. Your answers stay in
+          your browser.
+        </p>
+        <p>
+          The tests are for fun. They are not a diagnosis, a religious ruling, or a personality
+          assessment. The seven sins and virtues are used as a familiar, playful frame. Each result
+          has one fixed partner on the other side, and that partner is not calculated from your
+          answers. You can take the other test to see the other side.
+        </p>
+        <p>
+          If you want to compare results, send a friend the link. If you want to start over, use
+          Retake or Clear local data in the test. The home page always has both tests, and the
+          footer links to the trust pages.
+        </p>
+      </div>
+      <div class="about-cta">
+        <a class="button button--primary" href="/">Take the Seven Deadly Sins Test</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

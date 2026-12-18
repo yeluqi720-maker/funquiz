@@ -1,0 +1,33 @@
+{
+  "name": "funquiz",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "postbuild": "node scripts/llms.mjs && node scripts/sitemap-alias.mjs",
+    "preview": "astro preview",
+    "typecheck": "astro check",
+    "test": "node --test tests/quiz.test.mjs",
+    "smoke": "node tests/quiz-smoke.mjs",
+    "assets": "node scripts/assets.mjs",
+    "assets:check": "node scripts/assets.mjs --check",
+    "verify": "npm run typecheck && npm run assets:check",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.3.4",
+    "@astrojs/sitemap": "^3.5.1",
+    "@tailwindcss/vite": "^4.1.13",
+    "astro": "^5.13.5",
+    "astro-seo": "^0.8.4",
+    "tailwindcss": "^4.1.13"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@playwright/test": "^1.55.1",
+    "sharp": "^0.35.5",
+    "typescript": "^5.8.0"
+  }
+}

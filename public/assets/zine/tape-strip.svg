@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 70" width="240" height="70" role="img" aria-labelledby="title desc">
+  <title id="title">Marigold tape strip</title>
+  <desc id="desc">A torn marigold tape strip with an ink outline and small notch marks.</desc>
+  <path d="M10 12 L228 8 L236 27 L232 42 L239 58 L18 62 L8 47 L14 33 Z" fill="#FFC93C" stroke="#1C1630" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M18 20 L224 17" stroke="#FFF6EA" stroke-width="3" opacity=".65"/>
+  <path d="M24 44 L222 41" stroke="#1C1630" stroke-width="2" stroke-dasharray="3 9" opacity=".35"/>
+</svg>

@@ -1,0 +1,86 @@
+---
+import { site } from "@/data/site";
+
+const targetEmail = site.contactEmail;
+const feedbackEndpoint =
+  import.meta.env.PUBLIC_FEEDBACK_FORM_ENDPOINT || `https://formsubmit.co/${targetEmail}`;
+const contactUrl = new URL("/contact/", site.url).href;
+const siteDomain = new URL(site.url).hostname;
+const subject = `[${site.name}] New feedback from ${siteDomain}`;
+const nextUrl = `${contactUrl}?sent=1#feedback`;
+---
+
+<form
+  id="feedback"
+  class="zine-form"
+  action={feedbackEndpoint}
+  method="POST"
+  accept-charset="UTF-8"
+  aria-label="Send feedback"
+  data-feedback-form
+>
+  <input type="hidden" name="_subject" value={subject} />
+  <input type="hidden" name="_template" value="table" />
+  <input type="hidden" name="_captcha" value="false" />
+  <input type="hidden" name="_next" value={nextUrl} />
+  <input type="hidden" name="_url" value={contactUrl} />
+  <input type="hidden" name="site_name" value={site.name} />
+  <input type="hidden" name="site_url" value={site.url} />
+  <input type="hidden" name="site_domain" value={siteDomain} />
+  <input type="hidden" name="page_url" value={contactUrl} />
+  <input type="hidden" name="source_site" value={`${site.name} (${site.url})`} />
+  <input
+    class="hidden"
+    name="_honey"
+    type="text"
+    tabindex="-1"
+    autocomplete="off"
+    aria-hidden="true"
+  />
+
+  <p class="form-status" role="status" data-feedback-sent hidden>
+    Thanks — your message was sent. We read every note.
+  </p>
+
+  <div class="field">
+    <label for="feedback-message">Your idea, bug report, or request</label>
+    <textarea
+      id="feedback-message"
+      name="message"
+      rows="6"
+      maxlength="5000"
+      required
+      placeholder="e.g. Add a feature, fix a bug, or tell us what is missing..."
+    ></textarea>
+  </div>
+
+  <div class="field">
+    <label for="feedback-email">Email, if you want a reply (optional)</label>
+    <input
+      id="feedback-email"
+      name="email"
+      type="email"
+      autocomplete="email"
+      placeholder="name@domain.com"
+    />
+  </div>
+
+  <p class="form-hint">
+    We use your message and optional email only to reply and improve this site. Do not include
+    passwords, payment data, or other sensitive information.
+    <a href="/privacy/">Privacy Policy</a>.
+  </p>
+
+  <button class="button button--primary" type="submit">Send feedback</button>
+</form>
+
+<script is:inline>
+  (() => {
+    if (new URLSearchParams(window.location.search).get("sent") === "1") {
+      document.querySelectorAll("[data-feedback-sent]").forEach((element) => {
+        element.classList.remove("hidden");
+        element.removeAttribute("hidden");
+      });
+    }
+  })();
+</script>

@@ -1,0 +1,78 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { site } from "@/data/site";
+
+const title = "Privacy Policy - FunQuiz";
+const description =
+  "How FunQuiz handles browser storage, the contact form, and AI-assisted illustrations.";
+const canonical = new URL("/privacy/", site.url).href;
+---
+
+<BaseLayout title={title} description={description} canonical={canonical}>
+  <section class="legal-page">
+    <div class="container narrow">
+      <p class="eyebrow">Trust</p>
+      <h1>Privacy Policy</h1>
+      <p class="legal-meta">Last updated: December 18, 2026</p>
+
+      <h2>What stays in your browser</h2>
+      <p>
+        Each test saves your answers, your current question, and your last result in the browser's
+        local storage. The keys are versioned and look like
+        <code>funquiz.quiz.v1.seven-deadly-sins</code> and
+        <code>funquiz.quiz.v1.7-heavenly-virtues</code>. Answers are not sent to a server. There is
+        no account, no cloud sync, and no public profile.
+      </p>
+      <p>
+        Each test has a <strong>Clear local data</strong> button. You can also clear site data in
+        your browser settings. Clearing it removes saved answers and the last result from this
+        browser.
+      </p>
+
+      <h2>Analytics</h2>
+      <p>
+        This build does not load third-party analytics, advertising pixels, or social tracking
+        scripts. If we add a privacy-friendly, cookieless analytics tool later, we will update this
+        page before it goes live.
+      </p>
+
+      <h2>Contact form</h2>
+      <p>
+        The Contact page uses FormSubmit to send your message and optional reply email to
+        {site.contactEmail}. FormSubmit receives the message, the email address if you provide one,
+        and the hidden source-site fields: site name, site URL, site domain, page URL, and a
+        source-site label. We use that information to reply and improve the site. Do not include
+        passwords, payment data, or other sensitive information.
+      </p>
+      <p>
+        You can also email <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> directly.
+        We do not promise a response time.
+      </p>
+
+      <h2>AI-assisted illustrations</h2>
+      <p>
+        The hero portraits on the two tests are AI-assisted concept art. Prompt and model records
+        are stored next to the image files. They are not photos of real people, are not based on an
+        existing anime, game, or film character, and contain no user data. The result cards are
+        generated in your browser, and the decorative stickers and print textures are original
+        local SVG assets.
+      </p>
+
+      <h2>No accounts, payments, or ads</h2>
+      <p>
+        FunQuiz has no accounts, no payment flow, no advertising, and no email list. The Contact
+        form only sends what you choose to submit.
+      </p>
+
+      <h2>Changes</h2>
+      <p>
+        We may update this policy when the site changes. The date at the top of this page will
+        change when we do.
+      </p>
+
+      <p class="legal-meta">
+        Questions about this page? <a href="/contact/">Contact FunQuiz</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">Manga speed lines</title>
+  <desc id="desc">Original radiating ink speed lines with a clear transparent center.</desc>
+  <g fill="none" stroke="#1C1630" stroke-width="4" stroke-linecap="round" opacity=".55">
+    <path d="M8 162 L74 160"/><path d="M22 92 L84 124"/><path d="M24 232 L86 200"/>
+    <path d="M70 18 L106 92"/><path d="M156 8 L162 78"/><path d="M246 18 L214 92"/>
+    <path d="M312 82 L250 122"/><path d="M314 176 L250 170"/><path d="M286 262 L232 210"/>
+    <path d="M218 302 L206 232"/><path d="M104 302 L122 232"/><path d="M30 274 L88 220"/>
+    <path d="M52 52 L104 112"/><path d="M268 52 L218 114"/><path d="M272 256 L220 210"/>
+  </g>
+</svg>

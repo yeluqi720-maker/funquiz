@@ -1,0 +1,291 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Quiz from "@/components/Quiz.astro";
+import { site } from "@/data/site";
+import { sinsQuiz } from "@/data/quiz-sins";
+
+const title = sinsQuiz.seoTitle;
+const description = sinsQuiz.seoDescription;
+const canonical = new URL("/", site.url).href;
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: sinsQuiz.faqs.map((faq) => ({
+    "@type": "Question",
+    name: faq.question,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: faq.plainAnswer,
+    },
+  })),
+};
+
+const webSiteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: site.name,
+  url: site.url,
+  description: site.description,
+  inLanguage: "en",
+};
+
+const structuredData = [webSiteSchema, faqSchema];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  image={sinsQuiz.ogImage}
+  preloadImage="/images/gen/chrome-angel.webp"
+  structuredData={structuredData}
+>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container zine-spread">
+      <div class="hero-copy">
+        <p class="eyebrow">{sinsQuiz.heroEyebrow}</p>
+        <h1 id="hero-title">{sinsQuiz.h1}</h1>
+        <p class="hero-lede">{sinsQuiz.heroSubtitle}</p>
+        <div class="hero-actions">
+          <a class="button button--primary" href="#quiz">{sinsQuiz.heroPrimaryCta}</a>
+          <a class="button button--secondary" href={sinsQuiz.heroSecondaryHref}>
+            {sinsQuiz.heroSecondaryText}
+          </a>
+        </div>
+        <p class="hero-trust">{sinsQuiz.trustLine}</p>
+      </div>
+      <div class="hero-art">
+        <img
+          class="sticker-speed"
+          src="/assets/zine/speed-lines.svg"
+          width="320"
+          height="320"
+          alt=""
+        />
+        <div class="zine-poster">
+          <figure class="poster-figure">
+            <img
+              src="/images/gen/chrome-angel.webp"
+              width="900"
+              height="1125"
+              alt="Original fashion-anime portrait of a fictional young adult with a chrome halo and small horns, holographic butterfly clips, and a berry-red technical jacket."
+              fetchpriority="high"
+            />
+          </figure>
+        </div>
+        <img
+          class="sticker-halo"
+          src="/assets/zine/halo-ring.svg"
+          width="220"
+          height="160"
+          alt=""
+        />
+        <img
+          class="sticker-spark"
+          src="/assets/zine/spark-4.svg"
+          width="120"
+          height="120"
+          alt=""
+        />
+      </div>
+    </div>
+  </section>
+
+  <Quiz quiz={sinsQuiz} />
+
+  <section class="brand-band" aria-labelledby="brand-title">
+    <div class="container brand-band-grid">
+      <div>
+        <span class="tape-label">The idea</span>
+        <h2 class="brand-statement" id="brand-title">Everyone has a halo and a horn.</h2>
+      </div>
+      <div class="brand-band-copy">
+        <img
+          class="stamp"
+          src="/assets/zine/stamp-badge.svg"
+          width="220"
+          height="220"
+          alt=""
+          loading="lazy"
+        />
+        <p>
+          Most of us just keep one in our pocket. Take a test, see which side turned up, and send
+          it to the friend who will have opinions.
+        </p>
+        <span class="hand-note">No wrong answers. Just the ones you'd actually pick.</span>
+        <img
+          class="marker"
+          src="/assets/zine/marker-rule.svg"
+          width="520"
+          height="64"
+          alt=""
+          loading="lazy"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="tests" aria-labelledby="tests-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">All tests</p>
+        <h2 id="tests-title">Two ways to find out</h2>
+        <p>
+          More tests are on the way. Both tests use the same paper-and-sticker shell, but they do
+          not share questions or results.
+        </p>
+      </div>
+      <div class="card-grid card-grid--two">
+        <article class="index-card is-current">
+          <span class="tape-label">You're here</span>
+          <span class="card-number">01</span>
+          <h3>Seven Deadly Sins Test</h3>
+          <p>
+            Which of the seven are you? Fourteen questions, one result, and a card worth sending.
+          </p>
+          <span class="card-foot"><span>Current test</span></span>
+        </article>
+        <a class="index-card index-card--link" href="/quizzes/7-heavenly-virtues-test/">
+          <span class="tape-label">Take it</span>
+          <span class="card-number">02</span>
+          <h3>7 Heavenly Virtues Test</h3>
+          <p>
+            The other side of the list. A separate question bank, one result, and the sin that
+            tests it.
+          </p>
+          <span class="card-foot">
+            <span>Take the test</span>
+            <span aria-hidden="true">→</span>
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="games" aria-labelledby="games-title">
+    <div class="container">
+      <div class="game-teaser">
+        <span class="tape-label">Arcade loading</span>
+        <h2 id="games-title">The arcade is loading</h2>
+        <p>The first game is still loading. The tests are open in the meantime.</p>
+        <div class="game-bar" role="img" aria-label="Decorative arcade loading bar">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how" aria-labelledby="how-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">How it works</p>
+        <h2 id="how-title">How the test works</h2>
+      </div>
+      <div class="feature-grid">
+        <div class="steps">
+          <div class="step">
+            <div>
+              <h3>Pick the answer that fits closest.</h3>
+              <p>Fourteen questions, no timer.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div>
+              <h3>The test counts how often each of the seven shows up in your answers.</h3>
+              <p>No percentages, no rankings, just the one that showed up most.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div>
+              <h3>You get the winner, a short read, the virtue that balances it, and a card to send.</h3>
+              <p>The result is yours to share, keep, or argue with in the group chat.</p>
+            </div>
+          </div>
+        </div>
+        <aside class="feature-callout" aria-labelledby="pairing-title">
+          <span class="tape-label">The pairing</span>
+          <h3 id="pairing-title">A mirror, not a score.</h3>
+          <p>
+            Each result has one fixed partner on the other side, like Wrath with Patience or Envy
+            with Kindness. The partner is not calculated from your answers. It is a second lens,
+            and you can see it for yourself in the other test.
+          </p>
+          <p>
+            The questions are everyday scenes, not a moral exam. Nothing here decides whether you
+            are good; it names the pattern your answers keep returning to and gives you one small
+            way to work with it. The result is a prompt for a conversation, not a verdict.
+          </p>
+          <div class="hero-actions">
+            <a class="button button--secondary" href="/quizzes/7-heavenly-virtues-test/">
+              Take the 7 Heavenly Virtues Test
+            </a>
+          </div>
+          <img
+            class="marker"
+            src="/assets/zine/marker-rule.svg"
+            width="520"
+            height="64"
+            alt=""
+            loading="lazy"
+          />
+        </aside>
+      </div>
+      <p class="section-note">
+        The test does not measure morality, mental health, or religious worth. It counts which
+        answer pattern shows up most, then pairs that result with a virtue for balance. There are
+        no percentages, no rankings, and no right answers. Take it again, change an answer, or
+        clear your local data whenever you like. The goal is a good two minutes, not a final
+        judgment. If the result misses, that is still useful: retake the test with a different
+        first instinct, or send the link to a friend and compare notes.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="seven" aria-labelledby="seven-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">The seven</p>
+        <h2 id="seven-title">The seven deadly sins, briefly</h2>
+        <p>
+          Seven results, seven fixed pairs. These cards are here to explain the list, not to hand
+          you a result. Each one names the pattern and shows its partner on the other side. No card
+          is a shortcut to a result; the result only comes from answering the questions.
+        </p>
+      </div>
+      <div class="card-grid">
+        {
+          sinsQuiz.axes.map((axis, index) => (
+            <article class="index-card">
+              <span class="tape-label">{String(index + 1).padStart(2, "0")}</span>
+              <h3>{axis.label}</h3>
+              <p>{axis.blurb}</p>
+              <span class="card-foot">
+                <span>Paired with {axis.pairLabel}</span>
+              </span>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">FAQ</p>
+        <h2 id="faq-title">Seven Deadly Sins Test FAQ</h2>
+      </div>
+      <div class="faq-list">
+        {
+          sinsQuiz.faqs.map((faq) => (
+            <details class="faq-item">
+              <summary>{faq.question}</summary>
+              <p set:html={faq.answer}></p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,31 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import FeedbackForm from "@/components/FeedbackForm.astro";
+import { site } from "@/data/site";
+
+const title = "Contact - FunQuiz";
+const description = "Send feedback, ideas, or bug reports to FunQuiz.";
+const canonical = new URL("/contact/", site.url).href;
+---
+
+<BaseLayout title={title} description={description} canonical={canonical}>
+  <section class="section">
+    <div class="container contact-grid">
+      <div class="contact-copy">
+        <p class="eyebrow">Contact</p>
+        <h1>Missing something? Tell us.</h1>
+        <p class="hero-lede">
+          FunQuiz is new, and we change it based on what you ask for. Tell us what is missing, what
+          broke, or what you want next. We read every note.
+        </p>
+        <p>
+          Prefer email? Write to
+          <a class="contact-email" href={`mailto:${site.contactEmail}`}>
+            {site.contactEmail}
+          </a>
+        </p>
+      </div>
+      <FeedbackForm />
+    </div>
+  </section>
+</BaseLayout>

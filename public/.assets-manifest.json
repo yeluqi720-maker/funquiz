@@ -1,0 +1,28 @@
+{
+  "generatedAt": "2026-12-18T04:48:55.676Z",
+  "inputHash": "55bc8774d4b9c2e3",
+  "inputs": {
+    "name": "FunQuiz",
+    "url": "https://www.funquiz.lol",
+    "description": "Free, no-sign-up quizzes for the seven deadly sins and the seven heavenly virtues. Take a test, get a result that sounds like you, and send it to the group chat.",
+    "brand": {
+      "ink": "#1C1630",
+      "muted": "#5B5373",
+      "accent": "#C8283F",
+      "paper": "#FFF6EA",
+      "card": "#FFFFFF",
+      "line": "#1C1630",
+      "onAccent": "#FFFFFF"
+    }
+  },
+  "outputs": [
+    "favicon.svg",
+    "og.png",
+    "favicon-32.png",
+    "apple-touch-icon.png",
+    "icon-192.png",
+    "icon-512.png",
+    "og/seven-deadly-sins-test.png",
+    "og/7-heavenly-virtues-test.png"
+  ]
+}

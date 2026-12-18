@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-labelledby="title desc">
+  <title id="title">Manga panel corner marks</title>
+  <desc id="desc">Thick ink corner brackets and a halftone edge for framing a zine panel.</desc>
+  <path d="M10 74 L10 10 L74 10" fill="none" stroke="#1C1630" stroke-width="10" stroke-linecap="square"/>
+  <path d="M126 190 L190 190 L190 126" fill="none" stroke="#1C1630" stroke-width="10" stroke-linecap="square"/>
+  <path d="M20 20 L52 20 L20 52 Z" fill="#C8283F"/>
+  <circle cx="156" cy="40" r="8" fill="#FFC93C" stroke="#1C1630" stroke-width="4"/>
+  <circle cx="40" cy="160" r="5" fill="#1C1630" opacity=".35"/>
+  <circle cx="58" cy="160" r="4" fill="#C8283F" opacity=".45"/>
+</svg>

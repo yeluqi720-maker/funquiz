@@ -1,0 +1,25 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Page not found - FunQuiz"
+  description="The page could not be found."
+  noindex={true}
+>
+  <section class="section">
+    <div class="container narrow">
+      <p class="eyebrow">404</p>
+      <h1>This page took a wrong turn.</h1>
+      <p class="hero-lede">
+        The page may have moved, or the link may be wrong. The tests are still open.
+      </p>
+      <div class="hero-actions">
+        <a class="button button--primary" href="/">Take the Seven Deadly Sins Test</a>
+        <a class="button button--secondary" href="/quizzes/7-heavenly-virtues-test/">
+          Take the 7 Heavenly Virtues Test
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

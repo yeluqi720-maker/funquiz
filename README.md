@@ -142,8 +142,9 @@ The ten-quiz library and `vercel.json` hardening are deployed to production. Ver
 - The sitemap has 15 URLs. The build has 16 pages (the 404 is excluded).
 - 13 unit tests pass; the production browser smoke passes all ten quizzes at 1440 and 390, including the CSP.
 - 16 assets are current: favicons, `og.png`, and ten page-specific OG cards.
+- Starter-library quality gate: **ready** — clean, typecheck, build, assets, crawl 21/0/0, demo scan none, PRD replacement 100, readiness 100, visual QA 32/32.
 
-Visual QA: the layout check passed 32/32. The screenshot CLI returned 30/32 full-page captures; the missing `/quizzes/` and `/quizzes/us-president-quiz/` desktop files were recaptured individually at 1440x6360 and 1440x6577. The visual-qa report still marks those two as failed because its capture command is flaky; the layout checks and the smoke are clean.
+Visual QA: passed **32/32** (16 routes at 1440 and 390). The library's screenshot helper now uses the Playwright API with GPU disabled, disabled animations, and retries; the previous CLI capture flake is resolved.
 
 Open items:
 
@@ -164,4 +165,4 @@ npm run assets:check
 node "D:\知识库\tools\codex-starter-library\commands\check-crawl-files.mjs" --dist .\dist
 ```
 
-The starter-library quality gate is run from `D:\知识库\tools\codex-starter-library`.
+The starter-library quality gate passed **ready** for the ten-quiz playground on 2026-12-18. It is run from `D:\知识库\tools\codex-starter-library`.

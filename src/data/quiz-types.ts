@@ -18,6 +18,13 @@ export interface QuizPoster {
   accent: string;
 }
 
+export interface QuizCover {
+  image: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
 export interface QuizPageContent {
   how: {
     eyebrow: string;
@@ -53,6 +60,7 @@ export interface QuizCatalogEntry {
   category: QuizCategory;
   categoryLabel: string;
   poster: QuizPoster;
+  cover: QuizCover;
   featured: boolean;
   order: number;
 }

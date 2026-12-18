@@ -1,0 +1,15 @@
+{
+  "tool": "image-gen",
+  "generatedAt": "2026-12-18T15:03:12.330Z",
+  "model": "tt-image-2.6",
+  "apiBase": "https://api.lk888.ai/v1",
+  "requestedSize": "1280x800",
+  "outputSize": "1200x750",
+  "format": "webp",
+  "bytes": 113418,
+  "sha256": "bf04df1c709ba5e23f623d47d74be31ba7dd0a66148133dc6c95f500956edd87",
+  "preset": null,
+  "palette": "#FFF6EA,#1C1630,#C8283F,#FFC93C,#9CC9FF,#C0C0C0",
+  "prompt": "Original 2D anime-inspired fashion editorial illustration, wide horizontal 16:10 cover composition. Adult woman in her early twenties, head and upper torso fully inside the frame, shoulders visible, playful direct gaze and a subtle smirk. Dark hair in two high space buns, marigold varsity jacket with cream stripes over a berry-red turtleneck, chunky silver chain, silver ear cuffs, glossy berry lip. A chrome flip phone open on the left, two blank pale-blue chat bubbles, a small chrome disco ball, tiny stars and sparkles spread across the wide frame. Centered subject with generous cream negative space on both sides. Cream paper background with subtle halftone dots. Crisp thick dark ink outlines, clean cel shading, flat color blocks, high-end magazine cover illustration, detailed hair strands. Original character, not based on any existing anime, game, film, or celebrity; adult proportions; no school uniform, no revealing clothing, no sexualized pose; chat bubbles are completely blank with no text, complete head, complete shoulders, wide editorial framing, no vertical crop.. color palette limited to #FFF6EA, #1C1630, #C8283F, #FFC93C, #9CC9FF, #C0C0C0. no text, no lettering, no numbers, no watermark, no signature, no logo, no UI screenshot, no browser chrome, no distorted hands",
+  "note": "AI-generated. Keep this file with the image so you can audit or regenerate it."
+}

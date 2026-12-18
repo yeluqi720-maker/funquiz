@@ -1,0 +1,15 @@
+{
+  "tool": "image-gen",
+  "generatedAt": "2026-12-18T15:01:40.967Z",
+  "model": "tt-image-2.6",
+  "apiBase": "https://api.lk888.ai/v1",
+  "requestedSize": "1280x800",
+  "outputSize": "1200x750",
+  "format": "webp",
+  "bytes": 112642,
+  "sha256": "bd2e20ade4c37d7269d83b7d8031594054aad4fe7828d0f1a39b2bf47f81e6e9",
+  "preset": null,
+  "palette": "#FFF6EA,#1C1630,#C8283F,#FFC93C,#9CC9FF,#C0C0C0",
+  "prompt": "Original 2D anime-inspired fashion editorial illustration, wide horizontal 16:10 cover composition. Adult woman in her early twenties, head and upper torso fully inside the frame, shoulders visible, calm direct gaze and a gentle closed-lip smile. Chrome halo, two holographic butterfly hair clips, ivory jacket with mint lining over a berry-red high-neck top, pearl chain necklace, small silver earrings, glossy berry lip, sharp eyeliner. Twin chrome butterflies, soft mint ribbon detail, chrome star glints. Centered subject with generous cream negative space on both sides. Cream paper background with subtle halftone dots. Crisp thick dark ink outlines, clean cel shading, flat color blocks, high-end magazine cover illustration, detailed hair strands. Original character, not based on any existing anime, game, film, or celebrity; adult proportions; no school uniform, no revealing clothing, no sexualized pose; complete head, complete shoulders, wide editorial framing, no vertical crop.. color palette limited to #FFF6EA, #1C1630, #C8283F, #FFC93C, #9CC9FF, #C0C0C0. no text, no lettering, no numbers, no watermark, no signature, no logo, no UI screenshot, no browser chrome, no distorted hands",
+  "note": "AI-generated. Keep this file with the image so you can audit or regenerate it."
+}

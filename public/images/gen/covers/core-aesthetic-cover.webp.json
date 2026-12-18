@@ -1,0 +1,15 @@
+{
+  "tool": "image-gen",
+  "generatedAt": "2026-12-18T15:03:42.497Z",
+  "model": "tt-image-2.6",
+  "apiBase": "https://api.lk888.ai/v1",
+  "requestedSize": "1280x800",
+  "outputSize": "1200x750",
+  "format": "webp",
+  "bytes": 132902,
+  "sha256": "9cff173cc46f5b576a658e5e93a5623c28514ed3cf43e3c58fc1a77850f9c322",
+  "preset": null,
+  "palette": "#FFF6EA,#1C1630,#C8283F,#FFC93C,#B9A4FF,#C0C0C0",
+  "prompt": "Original 2D anime-inspired fashion editorial illustration, wide horizontal 16:10 cover composition. Androgynous fictional style muse in their early twenties, head and upper torso fully inside the frame, shoulders visible, cool direct gaze. Tousled dark hair with a holographic butterfly clip, violet-tinted glasses, a jacket split between dark tweed and reflective silver, cherry earrings, layered silver chains, black turtleneck. An open blank book on the left, a chrome CD, silver sneaker, small disco ball, cherries, butterfly brooch, and lip gloss arranged across the wide horizontal background. Centered subject with generous cream negative space on both sides. Cream paper background with subtle halftone dots. Crisp thick dark ink outlines, clean cel shading, flat color blocks, high-end magazine cover illustration, detailed hair strands. Original character, not based on any existing anime, game, film, or celebrity; adult proportions; no school uniform, no revealing clothing, no sexualized pose; book pages completely blank, all objects fully visible, complete head, complete shoulders, wide editorial framing, no vertical crop.. color palette limited to #FFF6EA, #1C1630, #C8283F, #FFC93C, #B9A4FF, #C0C0C0. no text, no lettering, no numbers, no watermark, no signature, no logo, no UI screenshot, no browser chrome, no distorted hands",
+  "note": "AI-generated. Keep this file with the image so you can audit or regenerate it."
+}

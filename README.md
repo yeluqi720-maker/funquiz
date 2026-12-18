@@ -64,6 +64,8 @@ npm run build
 npm run preview
 npm run assets
 npm run assets:check
+npm run smoke
+npm run visual:qa
 ```
 
 For the browser smoke test, start a preview server first, then point the smoke at it:
@@ -74,7 +76,9 @@ $env:QUIZ_SMOKE_URL = "http://localhost:4332"
 npm run smoke
 ```
 
-The smoke now covers all ten quizzes at 1440 and 390, tie-break, saved resume, Retake, Clear local data, 1:1 and 9:16 downloads, hash results, the library page, and the no-JavaScript fallback.
+The smoke now covers all ten quizzes at 1440 and 390, tie-break, saved resume, Back, Retake, Clear local data, 1:1 and 9:16 downloads, hash results, the library page, all ten lazy 16:10 card covers, the mobile header CTA, and the no-JavaScript fallback.
+
+`npm run visual:qa` checks all content routes at 390, 768, and 1440, captures the Phase A review screenshots, and verifies the contrast, heading, poster, cover, navigation, and section-rhythm checks. It writes local artifacts under `artifacts/phase-a/`; point it at a preview with `QUIZ_SMOKE_URL`.
 
 ## Content and data
 
@@ -92,7 +96,7 @@ The smoke now covers all ten quizzes at 1440 and 390, tie-break, saved resume, R
 - `src/components/FeedbackForm.astro` — contact form with FormSubmit and source-site fields.
 - `docs/QUIZ_CONTENT_SPEC.md` — content and scoring rules for the expanded library.
 
-`npm test` checks 14 questions per quiz, four options and four distinct axes per question, balanced axis counts, reachable results, tie-breaks, 100,000 seeded random runs per quiz, result/FAQ word ranges, pair-label integrity, SEO limits, page-copy minimums, and the ten local 4:5 hero posters with their prompt manifests.
+`npm test` checks 14 questions per quiz, four options and four distinct axes per question, balanced axis counts, reachable results, tie-breaks, 100,000 seeded random runs per quiz, result/FAQ word ranges, pair-label integrity, SEO limits, page-copy minimums, and the ten local 4:5 hero posters and ten local 16:10 card covers with their prompt manifests.
 
 ## AI-assisted illustrations
 
@@ -109,7 +113,7 @@ All ten quiz hero posters are AI-assisted editorial illustrations in one visual 
 - `public/images/gen/historical-figure.webp` — Which Historical Figure Are You? hero.
 - `public/images/gen/us-president.webp` — US President Quiz hero.
 
-The eight new posters use original fictional characters, an original dragon, and symbolic still lifes for history and presidents; none depicts real people. Prompt and model records are stored next to each image as `.webp.json`. The decorative stickers and print textures are original local SVG assets; provenance is in `public/assets/zine/manifest.json`. The footer and Privacy page disclose AI assistance.
+The eight new posters use original fictional characters, an original dragon, and symbolic still lifes for history and presidents; none depicts real people. Prompt and model records are stored next to each image as `.webp.json`. Each quiz also has a dedicated 16:10 card cover in `public/images/gen/covers/`, generated in the same visual system with its own `.webp.json` manifest. The decorative stickers and print textures are original local SVG assets; provenance is in `public/assets/zine/manifest.json`. The footer, Privacy page, and Terms page disclose AI assistance.
 
 ## Contact form
 

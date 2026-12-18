@@ -1,0 +1,15 @@
+{
+  "tool": "image-gen",
+  "generatedAt": "2026-12-18T15:02:10.181Z",
+  "model": "tt-image-2.6",
+  "apiBase": "https://api.lk888.ai/v1",
+  "requestedSize": "1280x800",
+  "outputSize": "1200x750",
+  "format": "webp",
+  "bytes": 172938,
+  "sha256": "08e1b199844d029347ca0a3dbf6a13b00a49f24c61dce6405d55baa45151271a",
+  "preset": null,
+  "palette": "#FFF6EA,#1C1630,#C8283F,#FFC93C,#FFB7C9,#C0C0C0",
+  "prompt": "Original 2D anime-inspired fashion editorial illustration, wide horizontal 16:10 cover composition. Adult woman in her early twenties, head and upper torso fully inside the frame, shoulders visible, warm direct gaze and a small smile. Long dark hair with an oversized pink ribbon bow, pink knit cardigan over a berry-red turtleneck, pearl chain, chrome heart locket, silver ear cuffs, glossy berry lip. Surrounded by blank cream envelopes, paper hearts, chrome ribbon curls, and small sparkles arranged across a wide horizontal space. Centered subject with generous cream negative space on both sides. Cream paper background with subtle halftone dots. Crisp thick dark ink outlines, clean cel shading, flat color blocks, high-end magazine cover illustration, detailed hair strands. Original character, not based on any existing anime, game, film, or celebrity; adult proportions; no school uniform, no revealing clothing, no sexualized pose; all letters and envelopes blank, complete head, complete shoulders, wide editorial framing, no vertical crop.. color palette limited to #FFF6EA, #1C1630, #C8283F, #FFC93C, #FFB7C9, #C0C0C0. no text, no lettering, no numbers, no watermark, no signature, no logo, no UI screenshot, no browser chrome, no distorted hands",
+  "note": "AI-generated. Keep this file with the image so you can audit or regenerate it."
+}

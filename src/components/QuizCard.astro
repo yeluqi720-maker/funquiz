@@ -12,22 +12,31 @@ const Tag = current ? "article" : "a";
 ---
 
 <Tag
-  class:list={["index-card", current ? "is-current" : "index-card--link"]}
+  class:list={[
+    "index-card",
+    "quiz-card",
+    current ? "is-current" : "index-card--link",
+  ]}
   href={current ? undefined : entry.href}
 >
   <span class="tape-label">{label ?? (current ? "You're here" : "Take it")}</span>
-  <span
-    class="quiz-chip"
-    style={`--chip-bg:${entry.poster.background};--chip-ink:${entry.poster.accent}`}
-    aria-hidden="true"
-  >
-    {entry.poster.mark}
+  <span class="quiz-card__media">
+    <img
+      src={entry.cover.image}
+      alt={entry.cover.alt}
+      width={entry.cover.width}
+      height={entry.cover.height}
+      loading="lazy"
+      decoding="async"
+    />
   </span>
-  <span class="card-number">{String(entry.order).padStart(2, "0")}</span>
-  <h3>{entry.quiz.h1}</h3>
-  <p>{entry.blurb}</p>
-  <span class="card-foot">
-    <span>{current ? "Current test" : "Take the test"}</span>
-    {!current && <span aria-hidden="true">→</span>}
-  </span>
+  <div class="quiz-card__body">
+    <span class="quiz-card__index">No. {String(entry.order).padStart(2, "0")}</span>
+    <h3>{entry.quiz.h1}</h3>
+    <p>{entry.blurb}</p>
+    <span class="card-foot">
+      <span>{current ? "Current test" : "Take the test"}</span>
+      {!current && <span aria-hidden="true">→</span>}
+    </span>
+  </div>
 </Tag>

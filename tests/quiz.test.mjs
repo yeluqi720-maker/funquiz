@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { quizCatalog } from "../src/data/quiz-catalog.ts";
@@ -76,6 +77,53 @@ test("every quiz has a local 4:5 editorial hero poster with provenance", async (
     assert.equal(metadata.width, 900, `${entry.href}: poster width`);
     assert.equal(metadata.height, 1125, `${entry.href}: poster height`);
   }
+});
+
+test("every quiz card has a local 16:10 cover with provenance", async () => {
+  const covers = quizCatalog.map((entry) => entry.cover);
+  assert.equal(new Set(covers.map((cover) => cover.image)).size, 10, "each quiz needs its own cover");
+  assert.equal(new Set(covers.map((cover) => cover.alt)).size, 10, "each cover needs unique alt text");
+
+  for (const entry of quizCatalog) {
+    const { cover } = entry;
+    assert.notEqual(cover.image, entry.poster.image, `${entry.href}: cover must differ from hero poster`);
+    assert.match(
+      cover.image,
+      /^\/images\/gen\/covers\/[a-z0-9-]+\.webp$/,
+      `${entry.href}: cover path`,
+    );
+    assert.ok(cover.alt.length >= 80, `${entry.href}: cover alt needs a real description`);
+    assert.deepEqual(
+      { width: cover.width, height: cover.height },
+      { width: 1200, height: 750 },
+      `${entry.href}: cover dimensions`,
+    );
+
+    const imageFile = path.join(root, "public", cover.image.replace(/^\//, ""));
+    assert.ok(existsSync(imageFile), `${entry.href}: missing ${cover.image}`);
+    assert.ok(existsSync(`${imageFile}.json`), `${entry.href}: missing cover prompt manifest`);
+
+    const stats = statSync(imageFile);
+    assert.ok(stats.size <= 250 * 1024, `${entry.href}: cover is ${(stats.size / 1024).toFixed(0)} KB`);
+
+    const metadata = await sharp(imageFile).metadata();
+    assert.equal(metadata.format, "webp", `${entry.href}: cover format`);
+    assert.equal(metadata.width, 1200, `${entry.href}: cover width`);
+    assert.equal(metadata.height, 750, `${entry.href}: cover height`);
+    assert.equal(metadata.width * 10, metadata.height * 16, `${entry.href}: cover ratio`);
+
+    const manifest = JSON.parse(readFileSync(`${imageFile}.json`, "utf8"));
+    const sha256 = crypto.createHash("sha256").update(readFileSync(imageFile)).digest("hex");
+    assert.equal(manifest.sha256, sha256, `${entry.href}: cover manifest hash`);
+  }
+});
+
+test("quiz cards render cover images instead of typographic initials", () => {
+  const source = readFileSync(path.join(root, "src/components/QuizCard.astro"), "utf8");
+  assert.match(source, /entry\.cover\.image/);
+  assert.match(source, /loading="lazy"/);
+  assert.doesNotMatch(source, /quiz-chip/);
+  assert.doesNotMatch(source, /card-number/);
 });
 
 test("each quiz has the expected shape", () => {

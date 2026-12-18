@@ -36,6 +36,7 @@ const quizzesCurrent = pathname === "/quizzes/" ? "page" : pathname.startsWith("
 <!doctype html>
 <html lang="en" data-style="anime-zine">
   <head>
+    <meta charset="utf-8" />
     <SEO
       title={title}
       description={description}
@@ -97,25 +98,27 @@ const quizzesCurrent = pathname === "/quizzes/" ? "page" : pathname.startsWith("
           <img class="brand-mark" src="/assets/zine/halo-ring.svg" width="40" height="40" alt="" />
           <span>{site.name}</span>
         </a>
-        <button
-          class="nav-toggle"
-          type="button"
-          data-nav-toggle
-          aria-expanded="false"
-          aria-controls="primary-nav"
-          aria-label="Open menu"
-        >
-          Menu
-        </button>
-        <nav class="site-nav" id="primary-nav" aria-label="Primary navigation">
-          <ul class="nav-list">
-            <li>
-              <a class="nav-link" href="/quizzes/" aria-current={quizzesCurrent}>Quizzes</a>
-            </li>
-            <li><a class="nav-link" href="/about/" aria-current={aboutCurrent}>About</a></li>
-            <li><a class="nav-link nav-cta" href={headerCtaHref}>Take the test</a></li>
-          </ul>
-        </nav>
+        <div class="nav-cluster">
+          <nav class="site-nav" id="primary-nav" aria-label="Primary navigation">
+            <ul class="nav-list">
+              <li>
+                <a class="nav-link" href="/quizzes/" aria-current={quizzesCurrent}>Quizzes</a>
+              </li>
+              <li><a class="nav-link" href="/about/" aria-current={aboutCurrent}>About</a></li>
+            </ul>
+          </nav>
+          <a class="nav-cta" href={headerCtaHref}>Take the test</a>
+          <button
+            class="nav-toggle"
+            type="button"
+            data-nav-toggle
+            aria-expanded="false"
+            aria-controls="primary-nav"
+            aria-label="Open menu"
+          >
+            Menu
+          </button>
+        </div>
       </div>
     </header>
 

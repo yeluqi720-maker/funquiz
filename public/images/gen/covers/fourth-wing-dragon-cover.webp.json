@@ -1,0 +1,15 @@
+{
+  "tool": "image-gen",
+  "generatedAt": "2026-12-18T15:04:04.344Z",
+  "model": "tt-image-2.6",
+  "apiBase": "https://api.lk888.ai/v1",
+  "requestedSize": "1280x800",
+  "outputSize": "1200x750",
+  "format": "webp",
+  "bytes": 167238,
+  "sha256": "97cfc3ef81031783ee4ccfdf5a62d62ffcfcf43480329fdc3160a97312168963",
+  "preset": null,
+  "palette": "#FFF6EA,#1C1630,#C8283F,#FFC93C,#9CC9FF,#C0C0C0",
+  "prompt": "Original fantasy editorial illustration, wide horizontal 16:10 cover composition. A chrome-scaled dragon with berry-red wings, a long curling tail, and marigold eyes perched on a stack of blank vintage books, facing slightly right. Both wings fully inside the frame, tail curled around the books, small embers and chrome star glints around the figure, subtle halftone texture on a cream paper background. Wide horizontal layout with generous negative space above and to the sides. Crisp thick dark ink outlines, clean cel shading, flat color blocks, high-end magazine illustration, highly detailed scales and leathery wing texture. Original dragon design, not based on any existing book, film, game, character, or franchise; no people; books completely blank with no lettering; all wings, claws, head, and tail fully visible, no vertical crop.. color palette limited to #FFF6EA, #1C1630, #C8283F, #FFC93C, #9CC9FF, #C0C0C0. no text, no lettering, no numbers, no watermark, no signature, no logo, no UI screenshot, no browser chrome, no distorted hands",
+  "note": "AI-generated. Keep this file with the image so you can audit or regenerate it."
+}

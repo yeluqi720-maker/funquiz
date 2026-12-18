@@ -11,7 +11,7 @@ export const sinsQuiz: Quiz = {
   heroSubtitle:
     "Pride or sloth? Pick the answer that sounds most like you and find out which of the seven sins fits. You'll also meet the virtue that balances it.",
   heroPrimaryCta: "Start the test",
-  heroSecondaryText: "Or take the 7 Heavenly Virtues Test",
+  heroSecondaryText: "7 Heavenly Virtues Test",
   heroSecondaryHref: "/quizzes/7-heavenly-virtues-test/",
   trustLine: "Free. No sign-up. No email.",
   quizHeading: "Which of the seven are you?",

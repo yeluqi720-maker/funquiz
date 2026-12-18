@@ -1,0 +1,15 @@
+{
+  "tool": "image-gen",
+  "generatedAt": "2026-12-18T15:04:34.728Z",
+  "model": "tt-image-2.6",
+  "apiBase": "https://api.lk888.ai/v1",
+  "requestedSize": "1280x800",
+  "outputSize": "1200x750",
+  "format": "webp",
+  "bytes": 220996,
+  "sha256": "569f8369ab1fb2212201f4f56d6c2075c22752e25d004a851992a8fa1ba3a268",
+  "preset": null,
+  "palette": "#FFF6EA,#1C1630,#C8283F,#E8C9A0,#FFD24A,#C0C0C0",
+  "prompt": "Wide horizontal 16:10 editorial still-life illustration on cream paper with subtle halftone dots. Symbolic objects arranged across a broad table: a chrome laurel wreath on the left, an antique brass-and-cream globe on a chrome stand, a white quill and ink bottle, a stack of blank leather-bound books, a sealed blank envelope with a berry-red wax seal, a marigold crown, an hourglass with golden sand, and a flowing berry-red ribbon winding through the composition. Chrome star glints, crisp thick dark ink outlines, clean cel shading, flat color blocks, high-end magazine illustration, detailed material textures. Historical still life only, no people, no portraits, no realistic historical figures, all objects fully visible inside the frame, books and envelope blank with no lettering, no vertical crop.. color palette limited to #FFF6EA, #1C1630, #C8283F, #E8C9A0, #FFD24A, #C0C0C0. no text, no lettering, no numbers, no watermark, no signature, no logo, no UI screenshot, no browser chrome, no distorted hands",
+  "note": "AI-generated. Keep this file with the image so you can audit or regenerate it."
+}

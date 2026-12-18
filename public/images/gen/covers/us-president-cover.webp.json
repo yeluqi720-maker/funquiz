@@ -1,0 +1,15 @@
+{
+  "tool": "image-gen",
+  "generatedAt": "2026-12-18T15:04:56.956Z",
+  "model": "tt-image-2.6",
+  "apiBase": "https://api.lk888.ai/v1",
+  "requestedSize": "1280x800",
+  "outputSize": "1200x750",
+  "format": "webp",
+  "bytes": 212292,
+  "sha256": "b82d73bc30fbb2deb46142b68cddc6b56f0a238a25ccea15876fc8e28c97f749",
+  "preset": null,
+  "palette": "#FFF6EA,#1C1630,#C8283F,#FFC93C,#FFB067,#C0C0C0",
+  "prompt": "Wide horizontal 16:10 editorial still-life illustration on cream paper with subtle halftone dots. Symbolic civic objects arranged across a broad composition: a cream fluted neoclassical column on the left, a vintage chrome microphone on a cream podium, a clear glass ballot box containing blank paper ballots, a marigold flower with green leaves, chrome stars, and a berry-red ribbon winding through the scene. Chrome star glints, crisp thick dark ink outlines, clean cel shading, flat color blocks, high-end magazine illustration, detailed material textures. Political still life only, no people, no portraits, no real presidents, no campaign slogans, all objects fully visible inside the frame, paper ballots and podium blank with no lettering, no vertical crop.. color palette limited to #FFF6EA, #1C1630, #C8283F, #FFC93C, #FFB067, #C0C0C0. no text, no lettering, no numbers, no watermark, no signature, no logo, no UI screenshot, no browser chrome, no distorted hands",
+  "note": "AI-generated. Keep this file with the image so you can audit or regenerate it."
+}

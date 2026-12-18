@@ -1,0 +1,15 @@
+{
+  "tool": "image-gen",
+  "generatedAt": "2026-12-18T15:00:55.982Z",
+  "model": "tt-image-2.6",
+  "apiBase": "https://api.lk888.ai/v1",
+  "requestedSize": "1280x800",
+  "outputSize": "1200x750",
+  "format": "webp",
+  "bytes": 145220,
+  "sha256": "8a0275bfc8542fdea84a6de7ef3dbac448997718f850fe7edaaadc717a31c623",
+  "preset": null,
+  "palette": "#FFF6EA,#1C1630,#C8283F,#FFC93C,#9CC9FF,#C0C0C0",
+  "prompt": "Original 2D anime-inspired fashion editorial illustration, wide horizontal 16:10 cover composition. Adult woman in her early twenties, head and upper torso fully inside the frame, shoulders visible, direct confident gaze, slight smirk. Trend-driven Y2K chrome angel styling: thin floating holographic silver halo, two small polished chrome horns, butterfly-shaped holographic hair clips, pearl-and-silver chain choker, oversized berry-red technical jacket with high collar layered over a cream mesh turtleneck, silver ear cuffs, glossy berry lip, sharp winged eyeliner, detailed expressive eyes. Centered subject with generous cream negative space on both sides, chrome star glints, tiny sparkles. Cool icy blue and chrome highlights with berry red, cream, ink black and a little marigold. Cream paper background with subtle halftone dots. Crisp thick dark ink outlines, clean cel shading, flat color blocks, high-end magazine cover illustration, detailed hair strands. Original character, not based on any existing anime, game, film, or celebrity; adult proportions; no school uniform, no revealing clothing, no sexualized pose; complete head, complete shoulders, wide editorial framing, no vertical crop.. color palette limited to #FFF6EA, #1C1630, #C8283F, #FFC93C, #9CC9FF, #C0C0C0. no text, no lettering, no numbers, no watermark, no signature, no logo, no UI screenshot, no browser chrome, no distorted hands",
+  "note": "AI-generated. Keep this file with the image so you can audit or regenerate it."
+}

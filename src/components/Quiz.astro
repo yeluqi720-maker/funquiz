@@ -45,6 +45,9 @@ const clientData = {
             </div>
             <p class="quiz-progress-label" data-progress-label>Question 1 of 14</p>
           </div>
+        </div>
+
+        <div class="quiz-clear-row">
           <button class="quiz-clear" type="button" data-quiz-clear>Clear local data</button>
         </div>
 
@@ -97,14 +100,16 @@ const clientData = {
         </div>
 
         <div class="quiz-actions" data-quiz-actions>
-          <button class="button button--secondary" type="button" data-quiz-back>Back</button>
           <button class="button button--primary" type="button" data-quiz-next disabled>Next</button>
         </div>
 
         <p class="quiz-status" data-quiz-status role="status" aria-live="polite"></p>
-        <p class="quiz-note">
-          Your answers stay in this browser. You can clear them at any time.
-        </p>
+        <div class="quiz-meta">
+          <button class="quiz-back" type="button" data-quiz-back disabled>Back</button>
+          <p class="quiz-note">
+            Your answers stay in this browser. You can clear them at any time.
+          </p>
+        </div>
       </div>
 
       <div class="result-panel" data-result hidden></div>

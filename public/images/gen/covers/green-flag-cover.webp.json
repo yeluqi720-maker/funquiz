@@ -1,0 +1,15 @@
+{
+  "tool": "image-gen",
+  "generatedAt": "2026-12-18T15:02:52.651Z",
+  "model": "tt-image-2.6",
+  "apiBase": "https://api.lk888.ai/v1",
+  "requestedSize": "1280x800",
+  "outputSize": "1200x750",
+  "format": "webp",
+  "bytes": 161842,
+  "sha256": "5ff0e82a07480e2154782de690e85ea4c52125a65b6210c5fb2913605867004b",
+  "preset": null,
+  "palette": "#FFF6EA,#1C1630,#C8283F,#FFC93C,#9CE0C2,#FFD24A",
+  "prompt": "Original 2D anime-inspired fashion editorial illustration, wide horizontal 16:10 cover composition. Adult young man in his early twenties, short curly dark hair, head and upper torso fully inside the frame, shoulders visible, warm direct gaze and a broad natural smile. Mint-colored bomber jacket over a cream T-shirt, green neckerchief tied at the collar, small silver hoop earrings. A plain green pennant flag on the left, white daisies and green leaves arranged on both sides, chrome zipper details, small chrome star glints. Centered subject with generous cream negative space on both sides. Cream paper background with subtle halftone dots. Crisp thick dark ink outlines, clean cel shading, flat color blocks, high-end magazine cover illustration, detailed hair curls. Original character, not based on any existing anime, game, film, or celebrity; adult proportions; no school uniform, no revealing clothing, no sexualized pose; flag and flowers fully visible, complete head, complete shoulders, wide editorial framing, no vertical crop.. color palette limited to #FFF6EA, #1C1630, #C8283F, #FFC93C, #9CE0C2, #FFD24A. no text, no lettering, no numbers, no watermark, no signature, no logo, no UI screenshot, no browser chrome, no distorted hands",
+  "note": "AI-generated. Keep this file with the image so you can audit or regenerate it."
+}

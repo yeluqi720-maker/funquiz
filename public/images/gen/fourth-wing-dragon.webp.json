@@ -1,0 +1,15 @@
+{
+  "tool": "image-gen",
+  "generatedAt": "2026-12-18T13:16:22.940Z",
+  "model": "tt-image-2.6",
+  "apiBase": "https://api.lk888.ai/v1",
+  "requestedSize": "1024x1280",
+  "outputSize": "900x1125",
+  "format": "webp",
+  "bytes": 232116,
+  "sha256": "2bf29bc6620ecb926a2f13f33d55b21a63c2c39324e6d7f9d9726554fa472f8d",
+  "preset": null,
+  "palette": "#FFF6EA,#1C1630,#C8283F,#FFC93C,#9CC9FF,#C0C0C0",
+  "prompt": "Companion poster in the same visual world as the Chrome Angel hero for a playful dragon quiz. Original editorial fantasy illustration, a sleek original dragon with polished chrome scales, curled horns, berry-red wing membranes, marigold eyes, and a long tail curled around a stack of vintage books with blank covers. The dragon is perched on the books, surrounded by a few chrome stars and floating embers, no people. Cream paper background with subtle halftone dots and chrome star glints. Crisp thick dark ink outlines, clean cel shading, flat color blocks, high-end fantasy magazine cover illustration, intricate scales, dramatic friendly pose. Original creature, not based on any existing book, film, game, or franchise dragon; no characters from any existing story.. color palette limited to #FFF6EA, #1C1630, #C8283F, #FFC93C, #9CC9FF, #C0C0C0. no text, no lettering, no numbers, no watermark, no signature, no logo, no UI screenshot, no browser chrome, no distorted hands",
+  "note": "AI-generated. Keep this file with the image so you can audit or regenerate it."
+}

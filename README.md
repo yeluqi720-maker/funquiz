@@ -92,16 +92,24 @@ The smoke now covers all ten quizzes at 1440 and 390, tie-break, saved resume, R
 - `src/components/FeedbackForm.astro` — contact form with FormSubmit and source-site fields.
 - `docs/QUIZ_CONTENT_SPEC.md` — content and scoring rules for the expanded library.
 
-`npm test` checks 14 questions per quiz, four options and four distinct axes per question, balanced axis counts, reachable results, tie-breaks, 100,000 seeded random runs per quiz, result/FAQ word ranges, pair-label integrity, SEO limits, and page-copy minimums.
+`npm test` checks 14 questions per quiz, four options and four distinct axes per question, balanced axis counts, reachable results, tie-breaks, 100,000 seeded random runs per quiz, result/FAQ word ranges, pair-label integrity, SEO limits, page-copy minimums, and the ten local 4:5 hero posters with their prompt manifests.
 
 ## AI-assisted illustrations
 
-The two flagship hero portraits are AI-assisted concept art:
+All ten quiz hero posters are AI-assisted editorial illustrations in one visual system:
 
 - `public/images/gen/chrome-angel.webp` — Seven Deadly Sins hero.
 - `public/images/gen/virtue-halo.webp` — 7 Heavenly Virtues hero.
+- `public/images/gen/love-language.webp` — Love Language Test hero.
+- `public/images/gen/attachment-style.webp` — Attachment Style Quiz hero.
+- `public/images/gen/green-flag.webp` — Green Flag Quiz hero.
+- `public/images/gen/group-chat.webp` — Group Chat Role hero.
+- `public/images/gen/core-aesthetic.webp` — Core Aesthetic Personality hero.
+- `public/images/gen/fourth-wing-dragon.webp` — Fourth Wing Dragon hero.
+- `public/images/gen/historical-figure.webp` — Which Historical Figure Are You? hero.
+- `public/images/gen/us-president.webp` — US President Quiz hero.
 
-Prompt and model records are stored next to each image as `.webp.json`. The other quiz pages use original typographic CSS covers. The decorative stickers and print textures are original local SVG assets; provenance is in `public/assets/zine/manifest.json`. The footer and Privacy page disclose AI assistance.
+The eight new posters use original fictional characters, an original dragon, and symbolic still lifes for history and presidents; none depicts real people. Prompt and model records are stored next to each image as `.webp.json`. The decorative stickers and print textures are original local SVG assets; provenance is in `public/assets/zine/manifest.json`. The footer and Privacy page disclose AI assistance.
 
 ## Contact form
 
@@ -140,11 +148,11 @@ The ten-quiz library and `vercel.json` hardening are deployed to production. Ver
 - Images cache for 30 days, fonts for one year immutable, OG cards for 7 days.
 - Home, `/quizzes/`, all ten quizzes, About, Contact, Privacy, and Terms return 200; the 404 returns 404.
 - The sitemap has 15 URLs. The build has 16 pages (the 404 is excluded).
-- 13 unit tests pass; the production browser smoke passes all ten quizzes at 1440 and 390, including the CSP.
+- 14 unit tests pass, including the ten-poster file/dimension/provenance guard; the browser smoke passes all ten quizzes at 1440 and 390, checking each poster hero and the CSP.
 - 16 assets are current: favicons, `og.png`, and ten page-specific OG cards.
 - Starter-library quality gate: **ready** — clean, typecheck, build, assets, crawl 21/0/0, demo scan none, PRD replacement 100, readiness 100, visual QA 32/32.
 
-Visual QA: passed **32/32** (16 routes at 1440 and 390). The library's screenshot helper now uses the Playwright API with GPU disabled, disabled animations, and retries; the previous CLI capture flake is resolved.
+Visual QA: passed **32/32** (16 routes at 1440 and 390) with **0 layout warnings and 0 layout failures**. The library's screenshot helper now uses the Playwright API with GPU disabled, disabled animations, and retries; the previous CLI capture flake is resolved. The visual-QA layout spec is generated as a non-ignored filename, so Playwright discovers it and the per-route layout audit actually runs.
 
 Open items:
 

@@ -1,0 +1,15 @@
+{
+  "tool": "image-gen",
+  "generatedAt": "2026-12-18T13:17:08.746Z",
+  "model": "tt-image-2.6",
+  "apiBase": "https://api.lk888.ai/v1",
+  "requestedSize": "1024x1280",
+  "outputSize": "900x1125",
+  "format": "webp",
+  "bytes": 183998,
+  "sha256": "0d07dd5dd5a47c27c16f261bd8b0bc1493411b07c7dc966b31a34c4b04884a49",
+  "preset": null,
+  "palette": "#FFF6EA,#1C1630,#C8283F,#FFC93C,#9CC9FF,#C0C0C0",
+  "prompt": "Companion poster in the same visual world as the Chrome Angel hero for a playful US-president personality quiz. High-end fashion editorial still life illustration with no people: a generic neoclassical cream column, a sleek chrome microphone on a modern cream podium, a clear glass ballot box with a folded blank ballot, a single marigold, a silver star-shaped brooch, floating chrome stars, and a glossy berry-red ribbon. No official seal, no flag, no White House, no real presidents, no faces. Cream paper background with subtle halftone dots, crisp thick dark ink outlines, clean cel shading, flat color blocks, chrome highlights, high-end magazine cover quality.. color palette limited to #FFF6EA, #1C1630, #C8283F, #FFC93C, #9CC9FF, #C0C0C0. no text, no lettering, no numbers, no watermark, no signature, no logo, no UI screenshot, no browser chrome, no distorted hands",
+  "note": "AI-generated. Keep this file with the image so you can audit or regenerate it."
+}

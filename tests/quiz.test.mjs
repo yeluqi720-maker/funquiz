@@ -1,8 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { existsSync, statSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import sharp from "sharp";
 import { quizCatalog } from "../src/data/quiz-catalog.ts";
 import { scoreQuiz } from "../src/lib/quiz-engine.ts";
 
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const quizzes = quizCatalog.map((entry) => ({ quiz: entry.quiz, href: entry.href }));
 
 function answersForTarget(quiz, target) {
@@ -42,6 +47,35 @@ test("the library contains all ten quizzes", () => {
   assert.equal(new Set(quizCatalog.map((entry) => entry.href)).size, 10);
   assert.equal(new Set(quizCatalog.map((entry) => entry.quiz.slug)).size, 10);
   assert.equal(new Set(quizCatalog.map((entry) => entry.quiz.h1)).size, 10);
+});
+
+test("every quiz has a local 4:5 editorial hero poster with provenance", async () => {
+  const images = quizCatalog.map((entry) => entry.poster.image);
+  assert.equal(new Set(images).size, 10, "each quiz needs its own poster");
+
+  for (const entry of quizCatalog) {
+    assert.equal(entry.poster.mode, "image", `${entry.href}: poster mode`);
+    assert.match(
+      entry.poster.image ?? "",
+      /^\/images\/gen\/[a-z0-9-]+\.webp$/,
+      `${entry.href}: poster path`,
+    );
+    assert.ok(
+      (entry.poster.alt ?? "").length >= 80,
+      `${entry.href}: poster alt needs a real description`,
+    );
+
+    const imageFile = path.join(root, "public", entry.poster.image.replace(/^\//, ""));
+    assert.ok(existsSync(imageFile), `${entry.href}: missing ${entry.poster.image}`);
+    assert.ok(existsSync(`${imageFile}.json`), `${entry.href}: missing poster prompt manifest`);
+
+    const stats = statSync(imageFile);
+    assert.ok(stats.size <= 250 * 1024, `${entry.href}: poster is ${(stats.size / 1024).toFixed(0)} KB`);
+
+    const metadata = await sharp(imageFile).metadata();
+    assert.equal(metadata.width, 900, `${entry.href}: poster width`);
+    assert.equal(metadata.height, 1125, `${entry.href}: poster height`);
+  }
 });
 
 test("each quiz has the expected shape", () => {

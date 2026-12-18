@@ -1,0 +1,15 @@
+{
+  "tool": "image-gen",
+  "generatedAt": "2026-12-18T13:14:20.037Z",
+  "model": "tt-image-2.6",
+  "apiBase": "https://api.lk888.ai/v1",
+  "requestedSize": "1024x1280",
+  "outputSize": "900x1125",
+  "format": "webp",
+  "bytes": 140882,
+  "sha256": "a74de7a42965f638cb25f0b8a00aba9171dd5590f72fc7923a012aaf8629f8aa",
+  "preset": null,
+  "palette": "#FFF6EA,#1C1630,#C8283F,#FFC93C,#9CC9FF,#C0C0C0",
+  "prompt": "Companion poster in the same visual world as the Chrome Angel hero for a relationships quiz. Original 2D anime-inspired fashion editorial illustration, adult man in his early twenties, head and upper torso, fully clothed, hands out of frame, thoughtful guarded but soft expression and direct gaze. Cool-toned styling: tousled black hair, oversized powder-blue varsity jacket over a cream ribbed turtleneck, silver ear cuff, chrome chain necklace with a small chrome padlock, and a single red thread looping through the composition. Floating chrome key, small padlock, and subtle butterfly charm. Cream paper background with subtle halftone dots and chrome star glints. Crisp thick dark ink outlines, clean cel shading, flat color blocks, high-end magazine cover illustration, detailed hair strands. Original fictional character, not based on any existing anime, game, film, celebrity, or real person; adult proportions; no school uniform, no revealing clothing, no sexualized pose.. color palette limited to #FFF6EA, #1C1630, #C8283F, #FFC93C, #9CC9FF, #C0C0C0. no text, no lettering, no numbers, no watermark, no signature, no logo, no UI screenshot, no browser chrome, no distorted hands",
+  "note": "AI-generated. Keep this file with the image so you can audit or regenerate it."
+}

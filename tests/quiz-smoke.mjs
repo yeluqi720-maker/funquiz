@@ -151,6 +151,21 @@ async function runMainFlow(entry, viewport, picks, expectedName) {
     assert.ok(await page.locator(".quiz-app").isVisible(), "quiz app should be visible");
     assert.equal(await page.locator("h1").count(), 1);
 
+    const poster = page.locator(".poster-figure img");
+    await poster.waitFor({ state: "visible" });
+    const posterState = await poster.evaluate((image) => ({
+      complete: image.complete,
+      naturalWidth: image.naturalWidth,
+      naturalHeight: image.naturalHeight,
+      src: image.getAttribute("src"),
+      alt: image.getAttribute("alt"),
+    }));
+    assert.equal(posterState.complete, true, `${entry.href}: poster did not load`);
+    assert.equal(posterState.naturalWidth, 900, `${entry.href}: poster width`);
+    assert.equal(posterState.naturalHeight, 1125, `${entry.href}: poster height`);
+    assert.equal(posterState.src, entry.poster.image, `${entry.href}: poster source`);
+    assert.ok((posterState.alt ?? "").length >= 80, `${entry.href}: poster alt`);
+
     await finishQuiz(page, picks, false);
     assert.equal(await page.locator("#result-title").innerText(), expectedName);
     if (viewport.width >= 1000) await checkResultChrome(page, entry);

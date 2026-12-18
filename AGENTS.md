@@ -23,7 +23,7 @@ FunQuiz is a static Astro quiz library with ten browser-only quizzes:
 - Keep Retake, Clear local data, resume, tie-break, and local share-card downloads working without a backend.
 - Keep the cross-test pair targets valid. The two original quizzes are reciprocal; the new quizzes use one-way pair links.
 - Keep the Contact feedback form with FormSubmit, `yeluqi720@gmail.com` as the target, source-site fields, and the direct email fallback.
-- Keep the footer and Privacy disclosure for AI-assisted illustrations. Only the two flagship hero portraits are AI-assisted; new pages use typographic covers.
+- Keep the footer and Privacy disclosure for AI-assisted illustrations. Every quiz hero poster is an AI-assisted editorial illustration in the same visual system, recorded with its prompt and model manifest. Historical and president posters stay symbolic still lifes; never depict real people.
 - Keep all art, fonts, and scripts local. Do not add remote images, remote fonts, official characters, logos, or existing-game assets.
 - The Fourth Wing, Love Language, Attachment, historical, and US-president quizzes must keep their respective unofficial / not-a-diagnosis / not-a-political-survey disclaimers.
 - Do not add login, database, payment, subscriptions, advertising, or a server runtime.
@@ -36,7 +36,7 @@ The page shell uses the local `anime-zine` style pack:
 
 - Cream paper, berry red, marigold, ink black, with small mint and chrome accents.
 - Split hero: copy on the left, holographic/chrome poster on the right.
-- Flagship pages use the AI-assisted Chrome Angel / Chrome Halo portraits; inner pages use original typographic cover posters.
+- The two flagship pages use the AI-assisted Chrome Angel / Chrome Halo character posters; the other quiz pages use theme-specific editorial posters in the same palette, line work, chrome accents, and cream-paper halftone background.
 - Thick ink outlines, hard offset shadows, halftone textures, sticker labels, and Bricolage Grotesque / DM Sans / Caveat.
 - The site uses `#FFF6EA`, `#C8283F`, `#1C1630`; keep the style-pack tokens and components in sync when changing the shell.
 - `src/styles/global.css` imports Tailwind, the style-pack base, the style-pack CSS, and local site CSS.

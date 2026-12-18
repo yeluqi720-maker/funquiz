@@ -1,0 +1,15 @@
+{
+  "tool": "image-gen",
+  "generatedAt": "2026-12-18T13:13:58.185Z",
+  "model": "tt-image-2.6",
+  "apiBase": "https://api.lk888.ai/v1",
+  "requestedSize": "1024x1280",
+  "outputSize": "900x1125",
+  "format": "webp",
+  "bytes": 218324,
+  "sha256": "6f79c39e614fa7b07c3040a1d6648ca6605d62d8568eeee19a8b9b51c2b0f92e",
+  "preset": null,
+  "palette": "#FFF6EA,#1C1630,#C8283F,#FFC93C,#FFB7C9,#C0C0C0",
+  "prompt": "Companion poster in the same visual world as the Chrome Angel hero for a playful relationships quiz. Original 2D anime-inspired fashion editorial illustration, adult woman in her early twenties, head and upper torso, fully clothed, hands out of frame, warm direct gaze and soft confident smile. Romantic Y2K styling: long glossy dark hair with a blush-pink satin ribbon, oversized blush-pink knit cardigan over a berry-red high-neck top, pearl and chrome chain necklace with a chrome heart locket, small silver ear cuffs, glossy berry lip, soft winged eyeliner. Around her float sealed blank cream love letters, tiny paper hearts, and thin holographic ribbon curls. Cream paper background with subtle halftone dots and chrome star glints. Crisp thick dark ink outlines, clean cel shading, flat color blocks, high-end magazine cover illustration, beautiful symmetrical face, detailed hair strands. Original fictional character, not based on any existing anime, game, film, celebrity, or real person; adult proportions; no school uniform, no revealing clothing, no sexualized pose.. color palette limited to #FFF6EA, #1C1630, #C8283F, #FFC93C, #FFB7C9, #C0C0C0. no text, no lettering, no numbers, no watermark, no signature, no logo, no UI screenshot, no browser chrome, no distorted hands",
+  "note": "AI-generated. Keep this file with the image so you can audit or regenerate it."
+}

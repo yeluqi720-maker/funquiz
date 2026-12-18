@@ -3,7 +3,7 @@ import { scoreQuiz } from "@/lib/quiz-engine";
 
 interface QuizData {
   slug: string;
-  kind: "sin" | "virtue";
+  kind: string;
   title: string;
   questions: QuizQuestion[];
   results: QuizResult[];

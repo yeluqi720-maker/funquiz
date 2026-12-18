@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "@playwright/test";
+import { quizCatalog } from "../src/data/quiz-catalog.ts";
+import { scoreQuiz } from "../src/lib/quiz-engine.ts";
 
 const BASE = process.env.QUIZ_SMOKE_URL || "http://localhost:4321";
 const browser = await chromium.launch({
@@ -10,8 +12,43 @@ const browser = await chromium.launch({
 const failures = [];
 const consoleErrors = [];
 
-const NON_TIE_PICKS = [2, 1, 3, 2, 0, 2, 1, 2, 3, 1, 0, 3, 2, 1];
-const TIE_PICKS = [1, 3, 3, 0, 2, 2, 0, 3, 3, 1, 3, 0, 0, 3];
+function makeRng(seed) {
+  let state = seed;
+  return () => {
+    state += 0x6d2b79f5;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function findPicks(quiz, wantTie) {
+  const axisIds = quiz.axes.map((axis) => axis.id);
+  const seed = Array.from(quiz.slug).reduce((sum, char) => sum + char.charCodeAt(0), 20261218);
+  const rng = makeRng(seed);
+
+  for (let run = 0; run < 200000; run += 1) {
+    const picks = quiz.questions.map(() => Math.floor(rng() * 4));
+    const answers = picks.map((pick, index) => quiz.questions[index].options[pick].axis);
+    const result = scoreQuiz(axisIds, answers);
+
+    if (wantTie && result.topAxes.length > 1) {
+      return {
+        picks,
+        expectedName: quiz.results.find((candidate) => candidate.axis === result.topAxes[0]).name,
+      };
+    }
+    if (!wantTie && result.uniqueTopAxis) {
+      return {
+        picks,
+        expectedName: quiz.results.find((candidate) => candidate.axis === result.uniqueTopAxis).name,
+      };
+    }
+  }
+
+  throw new Error(`${quiz.slug}: could not find ${wantTie ? "a tie" : "a unique result"} pick sequence`);
+}
 
 async function openPage(viewport, options = {}) {
   const context = await browser.newContext({
@@ -65,13 +102,13 @@ async function finishQuiz(page, picks, expectTieBreak) {
   return result;
 }
 
-async function checkResultChrome(page) {
+async function checkResultChrome(page, entry) {
   const title = await page.locator("#result-title").innerText();
   assert.ok(title.trim().length > 0, "result title should be present");
   assert.ok((await page.evaluate(() => location.hash)).startsWith("#result-"));
   assert.equal(
     await page.locator('link[rel="canonical"]').getAttribute("href"),
-    "https://www.funquiz.lol/" + (page.url().includes("/quizzes/") ? "quizzes/7-heavenly-virtues-test/" : ""),
+    new URL(entry.href, "https://www.funquiz.lol").href,
     "canonical must remain clean while the hash changes",
   );
 
@@ -85,7 +122,8 @@ async function checkResultChrome(page) {
   const pinterest = await page.locator('[data-share="pinterest"]').getAttribute("href");
   assert.ok(x?.startsWith("https://x.com/intent/tweet?"));
   assert.ok(pinterest?.startsWith("https://www.pinterest.com/pin/create/button/?"));
-  assert.ok(pinterest?.includes("og%2Fseven-deadly-sins-test.png") || pinterest?.includes("og%2F7-heavenly-virtues-test.png"));
+  const expectedMedia = encodeURIComponent(new URL(entry.quiz.ogImage, "https://www.funquiz.lol").href);
+  assert.ok(pinterest?.includes(expectedMedia), "Pinterest media should use the quiz OG image");
 
   const squareDownload = page.waitForEvent("download");
   await page.locator('[data-share="download-1x1"]').click();
@@ -105,16 +143,17 @@ async function checkResultChrome(page) {
   );
 }
 
-async function runMainFlow(path, viewport, picks, expectedName, expectTieBreak = false) {
+async function runMainFlow(entry, viewport, picks, expectedName) {
+  const { quiz } = entry;
   const { context, page } = await openPage(viewport);
   try {
-    await page.goto(BASE + path, { waitUntil: "networkidle" });
+    await page.goto(BASE + entry.href, { waitUntil: "networkidle" });
     assert.ok(await page.locator(".quiz-app").isVisible(), "quiz app should be visible");
     assert.equal(await page.locator("h1").count(), 1);
 
-    await finishQuiz(page, picks, expectTieBreak);
+    await finishQuiz(page, picks, false);
     assert.equal(await page.locator("#result-title").innerText(), expectedName);
-    if (viewport.width >= 1000) await checkResultChrome(page);
+    if (viewport.width >= 1000) await checkResultChrome(page, entry);
 
     await page.reload({ waitUntil: "networkidle" });
     assert.equal(await page.locator("#result-title").innerText(), expectedName);
@@ -137,12 +176,7 @@ async function runMainFlow(path, viewport, picks, expectedName, expectTieBreak =
     await page.locator("[data-quiz-clear]").click();
     assert.equal(await page.locator("[data-progress-label]").textContent(), "Question 1 of 14");
     assert.equal(
-      await page.evaluate(() => {
-        const key = location.pathname.includes("/quizzes/")
-          ? "funquiz.quiz.v1.7-heavenly-virtues"
-          : "funquiz.quiz.v1.seven-deadly-sins";
-        return window.localStorage.getItem(key);
-      }),
+      await page.evaluate((key) => window.localStorage.getItem(key), `funquiz.quiz.v1.${quiz.slug}`),
       null,
     );
   } finally {
@@ -150,26 +184,37 @@ async function runMainFlow(path, viewport, picks, expectedName, expectTieBreak =
   }
 }
 
-async function runTieFlow(path, expectedName) {
+async function runTieFlow(entry, picks, expectedName) {
   const { context, page } = await openPage({ width: 1440, height: 1000 });
   try {
-    await page.goto(BASE + path, { waitUntil: "networkidle" });
-    await finishQuiz(page, TIE_PICKS, true);
+    await page.goto(BASE + entry.href, { waitUntil: "networkidle" });
+    await finishQuiz(page, picks, true);
     assert.equal(await page.locator("#result-title").innerText(), expectedName);
   } finally {
     await context.close();
   }
 }
 
-async function runHashResultFlow(path, expectedName) {
+async function runHashResultFlow(entry, axisId, expectedName) {
   const { context, page } = await openPage({ width: 1440, height: 1000 });
   try {
-    await page.goto(`${BASE}${path}#result-${expectedName === "The Matchstick" ? "wrath" : "kindness"}`, {
-      waitUntil: "networkidle",
-    });
+    await page.goto(`${BASE}${entry.href}#result-${axisId}`, { waitUntil: "networkidle" });
     const result = page.locator("[data-result]:not([hidden])");
     await result.waitFor({ state: "visible" });
     assert.equal(await page.locator("#result-title").innerText(), expectedName);
+  } finally {
+    await context.close();
+  }
+}
+
+async function runLibraryFlow() {
+  const { context, page } = await openPage({ width: 1440, height: 1000 });
+  try {
+    await page.goto(`${BASE}/quizzes/`, { waitUntil: "networkidle" });
+    assert.equal(await page.locator("h1").innerText(), "All Quizzes");
+    assert.equal(await page.locator("a.index-card").count(), quizCatalog.length);
+    assert.equal(await page.locator(".library-category").count(), 5);
+    assert.equal(await page.locator("h1").count(), 1);
   } finally {
     await context.close();
   }
@@ -193,18 +238,25 @@ async function runNoJsFlow() {
 }
 
 try {
-  await runMainFlow("/", { width: 1440, height: 1000 }, NON_TIE_PICKS, "The Headliner");
-  await runMainFlow("/", { width: 390, height: 844 }, NON_TIE_PICKS, "The Headliner");
-  await runMainFlow("/quizzes/7-heavenly-virtues-test/", { width: 1440, height: 1000 }, NON_TIE_PICKS, "The Quiet Flex");
-  await runMainFlow("/quizzes/7-heavenly-virtues-test/", { width: 390, height: 844 }, NON_TIE_PICKS, "The Quiet Flex");
-  await runTieFlow("/", "The Side-Eye");
-  await runTieFlow("/quizzes/7-heavenly-virtues-test/", "The Soft Landing");
-  await runHashResultFlow("/", "The Matchstick");
-  await runHashResultFlow("/quizzes/7-heavenly-virtues-test/", "The Soft Landing");
+  for (const entry of quizCatalog) {
+    const { picks, expectedName } = findPicks(entry.quiz, false);
+    await runMainFlow(entry, { width: 1440, height: 1000 }, picks, expectedName);
+    await runMainFlow(entry, { width: 390, height: 844 }, picks, expectedName);
+  }
+  for (const entry of quizCatalog) {
+    const { picks, expectedName } = findPicks(entry.quiz, true);
+    await runTieFlow(entry, picks, expectedName);
+  }
+  for (const entry of quizCatalog) {
+    await runHashResultFlow(entry, entry.quiz.axes[0].id, entry.quiz.results[0].name);
+  }
+  await runLibraryFlow();
   await runNoJsFlow();
 
   assert.deepEqual(consoleErrors, [], `console errors: ${consoleErrors.join(" | ")}`);
-  console.log("quiz smoke: passed (desktop + mobile, both tests, tie-break, hash, resume, retake, clear, share cards, no-JS)");
+  console.log(
+    `quiz smoke: passed (${quizCatalog.length} quizzes, desktop + mobile, tie-break, hash, resume, retake, clear, share cards, library, no-JS)`,
+  );
 } catch (error) {
   failures.push(error);
   console.error(error);

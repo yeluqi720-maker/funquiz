@@ -1,39 +1,57 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import { site } from "@/data/site";
 
 const title = "About FunQuiz";
 const description =
-  "FunQuiz makes short, free tests about the seven deadly sins and the seven heavenly virtues.";
+  "FunQuiz makes short, free personality quizzes about sins, virtues, love languages, attachment styles, group chat roles, aesthetics, history, and dragons.";
 const canonical = new URL("/about/", site.url).href;
+const breadcrumbs = [{ label: "Home", href: "/" }, { label: "About" }];
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", site.url).href },
+    { "@type": "ListItem", position: 2, name: "About", item: canonical },
+  ],
+};
 ---
 
-<BaseLayout title={title} description={description} canonical={canonical}>
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  structuredData={[breadcrumbSchema]}
+>
+  <Breadcrumbs items={breadcrumbs} />
   <section class="legal-page">
     <div class="container narrow">
       <p class="eyebrow">About</p>
       <h1>A quick test for the group chat.</h1>
       <div class="about-prose">
         <p>
-          FunQuiz makes short, free tests about the seven deadly sins and the seven heavenly
-          virtues. Each test has 14 questions, takes about two minutes, and ends with a named result
-          you can share or keep. There is no sign-up, no email, and no account. Your answers stay in
-          your browser.
+          FunQuiz makes short, free tests about the seven deadly sins, the seven heavenly virtues,
+          love languages, attachment styles, green flags, group chat roles, core aesthetics, US
+          presidents, historical figures, and dragons. Each test has 14 questions, takes about two
+          minutes, and ends with a named result you can share or keep. There is no sign-up, no
+          email, and no account. Your answers stay in your browser.
         </p>
         <p>
-          The tests are for fun. They are not a diagnosis, a religious ruling, or a personality
-          assessment. The seven sins and virtues are used as a familiar, playful frame. Each result
-          has one fixed partner on the other side, and that partner is not calculated from your
+          The tests are for fun. They are not a diagnosis, a religious ruling, a political survey,
+          or a personality assessment. The subject matter is used as a familiar, playful frame. Most
+          results pair with a result on another test, and that partner is not calculated from your
           answers. You can take the other test to see the other side.
         </p>
         <p>
           If you want to compare results, send a friend the link. If you want to start over, use
-          Retake or Clear local data in the test. The home page always has both tests, and the
-          footer links to the trust pages.
+          Retake or Clear local data in the test. The home page leads to the full quiz library, and
+          the footer links to the trust pages.
         </p>
       </div>
       <div class="about-cta">
-        <a class="button button--primary" href="/">Take the Seven Deadly Sins Test</a>
+        <a class="button button--primary" href="/quizzes/">Browse all ten quizzes</a>
+        <a class="button button--secondary" href="/">Take the Seven Deadly Sins Test</a>
       </div>
     </div>
   </section>

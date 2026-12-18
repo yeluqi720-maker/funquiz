@@ -285,6 +285,54 @@ const PAGE_CARDS = [
     description:
       "14 quick questions. One of the seven virtues. A shareable result and the sin that tests it.",
   },
+  {
+    file: "og/love-language-test.png",
+    name: "Love Language Test",
+    description:
+      "Words, time, gifts, acts, or touch. 14 quick questions and a result worth sending.",
+  },
+  {
+    file: "og/attachment-style-quiz.png",
+    name: "Attachment Style Quiz",
+    description:
+      "Secure, anxious, avoidant, or fearful. A playful read on how you close the distance.",
+  },
+  {
+    file: "og/green-flag-quiz.png",
+    name: "Green Flag Quiz",
+    description:
+      "Which healthy trait do you bring? 14 quick questions and a result worth sending.",
+  },
+  {
+    file: "og/group-chat-role.png",
+    name: "What Role Are You in the Group Chat?",
+    description:
+      "The organizer, the meme dealer, the ghost, the therapist. 14 quick questions.",
+  },
+  {
+    file: "og/core-aesthetic-personality-quiz.png",
+    name: "Core Aesthetic Personality Quiz",
+    description:
+      "Clean, dark academia, cottagecore, Y2K, streetwear, or another entire vibe.",
+  },
+  {
+    file: "og/fourth-wing-dragon-quiz.png",
+    name: "Fourth Wing Dragon Quiz",
+    description:
+      "An unofficial fan test: which original dragon archetype would choose you?",
+  },
+  {
+    file: "og/which-historical-figure-are-you.png",
+    name: "Which Historical Figure Are You?",
+    description:
+      "Cleopatra, Leonardo, Ada, Joan, Marie, Marco, or Napoleon. A playful match, not a history exam.",
+  },
+  {
+    file: "og/us-president-quiz.png",
+    name: "US President Quiz",
+    description:
+      "Washington, Lincoln, the Roosevelts, Kennedy, Reagan, or Obama. Which presidential pattern sounds like you?",
+  },
 ];
 
 const OUTPUTS = [

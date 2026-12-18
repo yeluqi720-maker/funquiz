@@ -1,14 +1,30 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import { site } from "@/data/site";
 
 const title = "Privacy Policy - FunQuiz";
 const description =
   "How FunQuiz handles browser storage, the contact form, and AI-assisted illustrations.";
 const canonical = new URL("/privacy/", site.url).href;
+const breadcrumbs = [{ label: "Home", href: "/" }, { label: "Privacy" }];
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", site.url).href },
+    { "@type": "ListItem", position: 2, name: "Privacy Policy", item: canonical },
+  ],
+};
 ---
 
-<BaseLayout title={title} description={description} canonical={canonical}>
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  structuredData={[breadcrumbSchema]}
+>
+  <Breadcrumbs items={breadcrumbs} />
   <section class="legal-page">
     <div class="container narrow">
       <p class="eyebrow">Trust</p>
@@ -18,9 +34,9 @@ const canonical = new URL("/privacy/", site.url).href;
       <h2>What stays in your browser</h2>
       <p>
         Each test saves your answers, your current question, and your last result in the browser's
-        local storage. The keys are versioned and look like
-        <code>funquiz.quiz.v1.seven-deadly-sins</code> and
-        <code>funquiz.quiz.v1.7-heavenly-virtues</code>. Answers are not sent to a server. There is
+        local storage. The keys are versioned and follow
+        <code>funquiz.quiz.v1.&lt;slug&gt;</code> (for example,
+        <code>funquiz.quiz.v1.seven-deadly-sins</code>). Answers are not sent to a server. There is
         no account, no cloud sync, and no public profile.
       </p>
       <p>
@@ -51,11 +67,12 @@ const canonical = new URL("/privacy/", site.url).href;
 
       <h2>AI-assisted illustrations</h2>
       <p>
-        The hero portraits on the two tests are AI-assisted concept art. Prompt and model records
-        are stored next to the image files. They are not photos of real people, are not based on an
-        existing anime, game, or film character, and contain no user data. The result cards are
-        generated in your browser, and the decorative stickers and print textures are original
-        local SVG assets.
+        The hero portraits on the Seven Deadly Sins and 7 Heavenly Virtues tests are AI-assisted
+        concept art. Prompt and model records are stored next to the image files. They are not
+        photos of real people, are not based on an existing anime, game, or film character, and
+        contain no user data. The other quiz pages use typographic covers. The result cards are
+        generated in your browser, and the decorative stickers and print textures are original local
+        SVG assets.
       </p>
 
       <h2>No accounts, payments, or ads</h2>

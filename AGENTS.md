@@ -1,21 +1,34 @@
 # FunQuiz — project notes
 
-FunQuiz is a static Astro site with two independent, browser-only quizzes:
+FunQuiz is a static Astro quiz library with ten browser-only quizzes:
 
 - `/` — Seven Deadly Sins Test
-- `/quizzes/7-heavenly-virtues-test/` — 7 Heavenly Virtues Test
+- `/quizzes/` — the full quiz library
+- `/quizzes/7-heavenly-virtues-test/`
+- `/quizzes/love-language-test/`
+- `/quizzes/attachment-style-quiz/`
+- `/quizzes/green-flag-quiz/`
+- `/quizzes/group-chat-role/`
+- `/quizzes/core-aesthetic-personality-quiz/`
+- `/quizzes/fourth-wing-dragon-quiz/`
+- `/quizzes/which-historical-figure-are-you/`
+- `/quizzes/us-president-quiz/`
 
 ## Keep these invariants
 
-- The two quizzes have separate question banks, scores, results, and FAQ content. Do not reuse one bank for the other or reverse-score one into the other.
-- Each quiz has 14 questions, four options per question, four distinct axes per question, and each axis appears eight times. Keep `npm test` green.
+- Every quiz has its own question bank, scores, results, FAQ, and page content. Never reuse one quiz's bank for another.
+- Each quiz has 14 questions, four options per question, and four distinct axes per question. Result counts are 4, 5, or 7. Axis counts are balanced: 7 results → 8 each, 5 results → 11/12, 4 results → 14 each. Keep `npm test` green.
 - Result state belongs in the URL hash (`#result-<axis>`) and localStorage. Do not create indexable result routes or query-string result URLs.
-- Keep the localStorage keys versioned as `funquiz.quiz.v1.<slug>`.
-- Keep Retake, Clear local data, resume behavior, tie-break behavior, and the local share-card downloads working without a backend.
-- Keep the Contact feedback form with FormSubmit, `yeluqi720@gmail.com` as the target, source-site hidden fields, and the direct email fallback.
-- Keep the footer and Privacy disclosure for AI-assisted illustrations.
-- Keep the hero and share card assets local. Do not add remote images, fonts, scripts, or existing anime/game IP.
+- Keep localStorage keys versioned as `funquiz.quiz.v1.<slug>`.
+- Keep Retake, Clear local data, resume, tie-break, and local share-card downloads working without a backend.
+- Keep the cross-test pair targets valid. The two original quizzes are reciprocal; the new quizzes use one-way pair links.
+- Keep the Contact feedback form with FormSubmit, `yeluqi720@gmail.com` as the target, source-site fields, and the direct email fallback.
+- Keep the footer and Privacy disclosure for AI-assisted illustrations. Only the two flagship hero portraits are AI-assisted; new pages use typographic covers.
+- Keep all art, fonts, and scripts local. Do not add remote images, remote fonts, official characters, logos, or existing-game assets.
+- The Fourth Wing, Love Language, Attachment, historical, and US-president quizzes must keep their respective unofficial / not-a-diagnosis / not-a-political-survey disclaimers.
 - Do not add login, database, payment, subscriptions, advertising, or a server runtime.
+- Keep `vercel.json` trailing-slash, cache, security-header, and CSP rules working; test them on a Vercel preview, not just locally.
+- The Games navigation and coming-soon section are intentionally removed. Do not add an empty Games page.
 
 ## Design system
 
@@ -23,8 +36,9 @@ The page shell uses the local `anime-zine` style pack:
 
 - Cream paper, berry red, marigold, ink black, with small mint and chrome accents.
 - Split hero: copy on the left, holographic/chrome poster on the right.
+- Flagship pages use the AI-assisted Chrome Angel / Chrome Halo portraits; inner pages use original typographic cover posters.
 - Thick ink outlines, hard offset shadows, halftone textures, sticker labels, and Bricolage Grotesque / DM Sans / Caveat.
-- The site uses `#FFF6EA`, `#C8283F`, `#1C1630`; keep the style pack tokens and components in sync when changing the shell.
+- The site uses `#FFF6EA`, `#C8283F`, `#1C1630`; keep the style-pack tokens and components in sync when changing the shell.
 - `src/styles/global.css` imports Tailwind, the style-pack base, the style-pack CSS, and local site CSS.
 
 ## Commands
@@ -36,15 +50,19 @@ npm test
 npm run build
 npm run assets
 npm run assets:check
+npm run smoke
 ```
 
 ## QA
 
-Run the library's project quality gate from `D:\知识库\tools\codex-starter-library` after content or design changes. Check both core routes at 1440px, 768px, and 390px. Re-test the full quiz flow, tie-break, refresh/resume, Retake, Clear local data, hash result load, share actions, and card downloads.
+Run the library's project quality gate from `D:\知识库\tools\codex-starter-library` after content or design changes. Check the home, `/quizzes/`, all quiz pages, and legal pages at 1440px, 768px, and 390px. Re-test the full quiz flow, tie-break, refresh/resume, Retake, Clear local data, hash result load, share card downloads, the library, mobile navigation, and the no-JavaScript fallback.
 
 ## Status limitations
 
-- FormSubmit activation is pending.
+- FormSubmit: a real submission was made to trigger the activation email on 2026-12-18; activation remains pending until the owner clicks the email. Do not claim delivery until a real message is received.
 - The site is deployed on Vercel at https://www.funquiz.lol; DNS is verified for www and apex, and `funquiz.lol` redirects 308 to www.
+- The ten-quiz library and `vercel.json` hardening need a production deployment and post-deploy checks.
+- Google Search Console is not connected.
 - Analytics is deferred to the post-launch phase.
 - Privacy and Terms still need owner/legal review.
+- The Astro 5 dependency advisories are tracked in `docs/ASTRO_UPGRADE.md`; the Astro 7 upgrade is a separate task.

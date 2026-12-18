@@ -1,14 +1,30 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import { site } from "@/data/site";
 
 const title = "Terms of Use - FunQuiz";
 const description =
   "Terms for using FunQuiz: entertainment only, acceptable use, age, and intellectual property.";
 const canonical = new URL("/terms/", site.url).href;
+const breadcrumbs = [{ label: "Home", href: "/" }, { label: "Terms" }];
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", site.url).href },
+    { "@type": "ListItem", position: 2, name: "Terms of Use", item: canonical },
+  ],
+};
 ---
 
-<BaseLayout title={title} description={description} canonical={canonical}>
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  structuredData={[breadcrumbSchema]}
+>
+  <Breadcrumbs items={breadcrumbs} />
   <section class="legal-page">
     <div class="container narrow">
       <p class="eyebrow">Trust</p>
@@ -37,9 +53,11 @@ const canonical = new URL("/terms/", site.url).href;
 
       <h2>Intellectual property</h2>
       <p>
-        The text, design, code, and local illustrated assets are part of FunQuiz. The hero art is
-        AI-assisted and recorded with its prompts. The names of the tests and results are used as
-        playful labels. Do not copy the site's content into another product or resell it.
+        The text, design, code, and local illustrated assets are part of FunQuiz. The hero art on
+        the Seven Deadly Sins and 7 Heavenly Virtues tests is AI-assisted and recorded with its
+        prompts. Other quiz pages use original typographic covers. The names of the tests and
+        results are used as playful labels. Do not copy the site's content into another product or
+        resell it.
       </p>
 
       <h2>No guarantees</h2>

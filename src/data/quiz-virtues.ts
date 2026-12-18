@@ -355,4 +355,47 @@ export const virtuesQuiz: Quiz = {
   resultKindLabel: "Your virtue",
   resultRelationLabel: "The sin that tests it",
   ogImage: "/og/7-heavenly-virtues-test.png",
+  page: {
+    how: {
+      eyebrow: "How it works",
+      title: "How the test works",
+      steps: [
+        {
+          title: "Pick the answer that sounds most like you.",
+          body: "There are no trick questions, only the ones you'd actually pick.",
+        },
+        {
+          title: "The test adds up how often each virtue turns up in your answers.",
+          body: "No percentages, no rankings, just the one that showed up most.",
+        },
+        {
+          title: "You get one virtue, the sin that tests it, and a card to send.",
+          body: "It is yours to keep, share, or send to someone who needs to see it.",
+        },
+      ],
+      callout: {
+        label: "The pairing",
+        title: "The other side is not a score.",
+        body: "Each virtue has one fixed sin partner, like Patience with Wrath or Kindness with Envy. The sin is not calculated from your answers. It is a second lens, and you can meet it in the other test.",
+        extra:
+          "The questions are everyday scenes, not a moral exam. Nothing here decides whether you are good; it names the habit your answers keep returning to and gives you one small way to work with it. The result is a prompt for a conversation, not a verdict.",
+        linkLabel: "Take the Seven Deadly Sins Test",
+        linkHref: "/",
+      },
+      note: "The test is not a scorecard for being good. It uses the virtues as a playful frame for everyday habits, then pairs each result with a fixed sin for contrast. There are no percentages, no rankings, and no right answers. Take it again, change an answer, or clear your local data whenever you like. The goal is a good two minutes, not a final judgment. If the result does not fit, treat it as a prompt to look again: retake the test, or try the other side and see what changes.",
+    },
+    results: {
+      eyebrow: "The seven",
+      title: "The seven heavenly virtues, briefly",
+      intro:
+        "Seven results, seven fixed pairs. These cards explain the list; they do not hand you a result. Each one names the habit and shows its partner on the other side. The cards are a map of the list, not a hidden result page; your result comes from the questions.",
+    },
+    more: {
+      eyebrow: "More tests",
+      title: "More tests",
+      intro:
+        "The other side of the list is one click away, and there are more ways to get a result. Each test has its own question bank, so pick another and see what changes.",
+    },
+    faqTitle: "7 Heavenly Virtues Test FAQ",
+  },
 };

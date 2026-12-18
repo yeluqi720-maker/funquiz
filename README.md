@@ -1,22 +1,49 @@
 # FunQuiz
 
-A small, static, English-language quiz site for the Seven Deadly Sins Test and the 7 Heavenly Virtues Test.
+A static, English-language quiz library with ten browser-only personality quizzes.
 
 Production domain: **https://www.funquiz.lol**
 
-Status: local build and tests pass. The site is **not deployed** yet; DNS and Vercel access still need to be configured.
+The site is live. The library expansion, contact-form trigger, and production hardening are in this repository. The remaining launch follow-ups are listed below.
 
-## What is in this build
+## Quiz library
 
-- `/` — Seven Deadly Sins Test, with a 14-question quiz and seven named results.
-- `/quizzes/7-heavenly-virtues-test/` — independent 14-question quiz with its own results.
-- `/about/`, `/contact/`, `/privacy/`, `/terms/`, and a real 404 page.
-- Separate question banks, scoring, tie-break flow, and result content for each quiz.
-- Hash-based result URLs such as `/#result-wrath` and `/quizzes/7-heavenly-virtues-test/#result-kindness`.
-- Local resume state, Retake, Clear local data, and a hash-linked saved result.
+| Route | Quiz | Results | Main cross-test |
+|---|---|---:|---|
+| `/` | Seven Deadly Sins Test | 7 | 7 Heavenly Virtues Test |
+| `/quizzes/7-heavenly-virtues-test/` | 7 Heavenly Virtues Test | 7 | Seven Deadly Sins Test |
+| `/quizzes/love-language-test/` | Love Language Test | 5 | Attachment Style Quiz |
+| `/quizzes/attachment-style-quiz/` | Attachment Style Quiz | 4 | Love Language Test |
+| `/quizzes/green-flag-quiz/` | Green Flag Quiz | 7 | Attachment Style Quiz |
+| `/quizzes/group-chat-role/` | What Role Are You in the Group Chat? | 7 | Core Aesthetic Personality Quiz |
+| `/quizzes/core-aesthetic-personality-quiz/` | Core Aesthetic Personality Quiz | 7 | Group Chat Role |
+| `/quizzes/fourth-wing-dragon-quiz/` | Fourth Wing Dragon Quiz (unofficial fan test) | 7 | Group Chat Role |
+| `/quizzes/which-historical-figure-are-you/` | Which Historical Figure Are You? | 7 | US President Quiz |
+| `/quizzes/us-president-quiz/` | US President Quiz | 7 | Which Historical Figure Are You? |
+
+`/quizzes/` is the quiz library. `/about/`, `/contact/`, `/privacy/`, `/terms/`, and the 404 page are the trust and recovery pages.
+
+Every quiz has its own question bank, scoring, tie-break, result copy, FAQs, and share cards. The result count is variable: 4, 5, or 7. A result can point to a fixed partner on another quiz; the partner is not calculated from the answers. The library does not use official characters, logos, or art. The Fourth Wing page is an unofficial fan test with original dragon archetypes.
+
+## User-facing features
+
+- 14 questions per quiz, four options per question, no timer.
+- Hash result URLs such as `/#result-wrath` and `/quizzes/us-president-quiz/#result-lincoln`.
+- Local resume, saved result, Retake, Clear local data, and a no-JavaScript fallback.
 - Local 1:1 and 9:16 result cards, native share with copy fallback, copy link/caption, X, and Pinterest.
-- FAQPage schema on both tests, WebSite schema on the home page, and BreadcrumbList on the virtues page.
-- Self-hosted OFL webfonts and local image assets.
+- Visible breadcrumbs on quiz, library, About, Contact, Privacy, and Terms pages.
+- Internal related-quiz cards, a full quiz library, and category-based discovery.
+- A clear AI-assisted-art disclosure, plus disclaimers for attachment, love-language, political, and fan content.
+
+## SEO and site structure
+
+- `/` remains the Seven Deadly Sins flagship page; `/quizzes/` is the directory.
+- Each quiz page has a unique title, description, H1, canonical, and page-specific OG image.
+- Schema: WebSite + FAQPage on the home; BreadcrumbList + FAQPage on quiz pages; BreadcrumbList + ItemList + FAQPage on the library; BreadcrumbList on inner legal pages.
+- The home links to six featured quizzes and the full library. The header and footer link to the library and the core relationships quizzes.
+- `robots.txt`, `sitemap-index.xml`, `sitemap.xml`, and `llms.txt` are generated at build.
+- `vercel.json` sets `trailingSlash: true`, long-lived cache for public assets, and security headers including a tested Content-Security-Policy.
+- The former Games navigation and the “arcade loading” placeholder were removed. There is no empty Games page.
 
 ## Stack
 
@@ -47,44 +74,50 @@ $env:QUIZ_SMOKE_URL = "http://localhost:4332"
 npm run smoke
 ```
 
-The smoke covers both viewports, both quizzes, tie-break, saved resume, Retake, Clear local data, share-card downloads, hash results, and the no-JavaScript fallback.
-
-The home page and the virtues page are the two core routes. The build also produces `robots.txt`, `sitemap-index.xml`, `sitemap.xml`, `llms.txt`, and the page-specific Open Graph images in `public/og/`.
+The smoke now covers all ten quizzes at 1440 and 390, tie-break, saved resume, Retake, Clear local data, 1:1 and 9:16 downloads, hash results, the library page, and the no-JavaScript fallback.
 
 ## Content and data
 
-- `src/data/quiz-sins.ts` — Seven Deadly Sins questions, axes, results, and FAQs.
-- `src/data/quiz-virtues.ts` — independent 7 Heavenly Virtues content.
+- `src/data/quiz-sins.ts` — Seven Deadly Sins content.
+- `src/data/quiz-virtues.ts` — 7 Heavenly Virtues content.
+- `src/data/quiz-*.ts` — the eight new quizzes.
+- `src/data/quiz-catalog.ts` — the library, categories, poster art, and cross-test mapping.
+- `src/data/quiz-types.ts` — shared data and page-content contracts.
 - `src/lib/quiz-engine.ts` — scoring and unique-top calculation.
 - `src/scripts/quiz.ts` — browser behavior, local storage, result rendering, share cards, and share actions.
 - `src/components/Quiz.astro` — server-rendered quiz markup.
+- `src/components/QuizPage.astro` — generic inner quiz template.
+- `src/components/QuizCard.astro` — library and related-quiz cards.
+- `src/components/Breadcrumbs.astro` — visible breadcrumb trail.
 - `src/components/FeedbackForm.astro` — contact form with FormSubmit and source-site fields.
+- `docs/QUIZ_CONTENT_SPEC.md` — content and scoring rules for the expanded library.
 
-The question banks are checked by `npm test`: 14 questions per quiz, four distinct axes per question, each axis eight times, all seven results reachable, tie-breaks resolvable, and seeded 100,000-run coverage of every result.
+`npm test` checks 14 questions per quiz, four options and four distinct axes per question, balanced axis counts, reachable results, tie-breaks, 100,000 seeded random runs per quiz, result/FAQ word ranges, pair-label integrity, SEO limits, and page-copy minimums.
 
 ## AI-assisted illustrations
 
-The hero portraits are AI-assisted concept art made for this project:
+The two flagship hero portraits are AI-assisted concept art:
 
 - `public/images/gen/chrome-angel.webp` — Seven Deadly Sins hero.
 - `public/images/gen/virtue-halo.webp` — 7 Heavenly Virtues hero.
 
-Prompt and model records are stored next to each image as `.webp.json`. The images contain no baked-in text or logos and were checked for face, eye, and hand issues. The footer and Privacy page disclose the AI assistance. Decorative stickers and print textures are original local SVG assets with provenance in `public/assets/zine/manifest.json`.
+Prompt and model records are stored next to each image as `.webp.json`. The other quiz pages use original typographic CSS covers. The decorative stickers and print textures are original local SVG assets; provenance is in `public/assets/zine/manifest.json`. The footer and Privacy page disclose AI assistance.
 
 ## Contact form
 
 The Contact page posts a message through FormSubmit to `yeluqi720@gmail.com`. The message is required; the reply email is optional. Hidden fields send `site_name`, `site_url`, `site_domain`, `page_url`, and `source_site`, and the subject includes the site name.
 
-FormSubmit sends a one-time activation email to the target inbox on the first submission. Until that activation is confirmed, the form is present but the delivery path must be treated as **pending activation**. The page keeps a direct email fallback.
+A real test submission was made on 2026-12-18 to trigger FormSubmit's activation email. **The form remains pending activation until the target inbox clicks that email.** Until then, the page keeps the direct email fallback and does not claim delivery confirmation. After activation, send one real test message and record the result.
 
 ## Local browser data
 
-The two quizzes use versioned keys:
+Every quiz uses a versioned key:
 
-- `funquiz.quiz.v1.seven-deadly-sins`
-- `funquiz.quiz.v1.7-heavenly-virtues`
+```text
+funquiz.quiz.v1.<slug>
+```
 
-They store answers, the current question, the tie-break state if any, and the last result. Answers are not sent to a server. Each test has a Clear local data button, and Privacy explains how to clear site data in the browser.
+Examples: `funquiz.quiz.v1.seven-deadly-sins`, `funquiz.quiz.v1.us-president`, and `funquiz.quiz.v1.love-language`. Answers are stored locally, not sent to a server. Each quiz has a Clear local data button.
 
 ## Deployment
 
@@ -92,57 +125,23 @@ They store answers, the current question, the tie-break state if any, and the la
 - GitHub repository: https://github.com/yeluqi720-maker/funquiz
 - Vercel project: `funquiz` (team scope `yelvs-projects-8fd85021`; project ID `prj_SO81beVMEtqFcKtRV2Irg7kOPPXY`)
 - Vercel settings: Astro preset; install `npm ci`; build `npm run build`; output `dist`; Node 26.x; production branch `main`; Git commit status on
-- First production deployment: `dpl_GAzTWmdM7mPW9L2tVXnaNPAAdUGk` at 2026-12-18 14:24 +08; Vercel reports Ready; GitHub commit status success
 - Production URL: https://www.funquiz.lol
-- Vercel deployment URL: https://funquiz-h3am7k70c-yelvs-projects-8fd85021.vercel.app
-- Production aliases: https://www.funquiz.lol, https://funquiz-liard.vercel.app, and https://funquiz-yelvs-projects-8fd85021.vercel.app
-- Custom domain status: **live**. `www.funquiz.lol` is verified through its CNAME; `funquiz.lol` is verified through its A records and redirects 308 to www. Vercel `domains verify` returns `configured-correctly` for both; the certificate is issued and expires 2027-03-18.
-- DNS provider: Name.com. Current records: `A @ 216.198.79.1`, `A @ 64.29.17.1`, `CNAME www 987b955c7a7cf170.vercel-dns-017.com.`; nameservers remain Name.com (`ns1cnb.name.com`, `ns2hjl.name.com`, `ns3cna.name.com`, `ns4sxy.name.com`).
-- Last production verification date: 2026-12-18. `www` returns 200, `funquiz.lol` returns 308 to `www`, `http` redirects to `https`, and the Vercel certificate is valid. The production browser smoke passed for both quizzes at 1440 and 390.
+- Custom domain: Name.com DNS remains in place; `A @ 216.198.79.1`, `A @ 64.29.17.1`, `CNAME www 987b955c7a7cf170.vercel-dns-017.com.`; Vercel verifies both domains; HTTPS certificates are issued.
 - Rollback: promote the previous production deployment in Vercel, or revert the offending Git commit and push.
 - Google Search Console: pending property/service-account access.
 
-## Production acceptance (2026-12-18)
+## Production acceptance
 
-Passed:
-
-- Home, both quiz pages, About, Contact, Privacy, Terms: 200.
-- `/this-page-does-not-exist/`: 404; `/this-page-does-not-exist/` is `noindex, follow`.
-- Apex and HTTP traffic redirect to `https://www.funquiz.lol`.
-- Sitemap index, sitemap-0, and all six sitemap URLs return 200.
-- `robots.txt`, `llms.txt`, favicons, and CSS/assets return 200.
-- All three OG images return 200 as 1200x630 PNG.
-- Canonical, title, description, `og:image:alt`, and JSON-LD are present; the home has WebSite + FAQPage, the virtues page has BreadcrumbList + FAQPage.
-- Mobile menu opens and shows the nav links; no console errors on the audited pages.
-- Full browser smoke passes: both quizzes, 1440/390, tie-break, hash results, saved resume, Retake, Clear local data, share-card downloads, and no-JS fallback.
+Initial production acceptance was recorded on 2026-12-18. The expanded library is verified by local typecheck, build, 13 unit tests, and a browser smoke across all ten quizzes at 1440 and 390. The library expansion and `vercel.json` must be included in the next production deployment before they can be checked on `www`.
 
 Open items:
 
-- FormSubmit activation is still pending; the form renders and posts correctly but delivery must not be claimed until the owner clicks the activation email.
-- The Games section is a coming-soon teaser with no playable game.
-- `/about` and `/quizzes/7-heavenly-virtues-test` without a trailing slash return 200 rather than a 308. Canonicals are correct; add `vercel.json` `trailingSlash` if the PRD's 308 behavior is required.
-- The mobile menu button remains labelled "Menu" while open; its rounded panel corner can let a sliver of hero text show through.
-- Public images and fonts are served with `max-age=0, must-revalidate`; consider long-lived cache headers (or fingerprinted paths).
-- Only HSTS is present from the common security headers; consider `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, and a tested CSP.
-- `npm audit --omit=dev` still reports the Astro 5 advisories noted below.
-
-The apex `funquiz.lol` should redirect to `www.funquiz.lol`, which is the canonical origin.
-
-## Known gaps before launch
-
-- FormSubmit activation and a real delivered test message.
+- FormSubmit activation and one real delivered test message.
 - Google Search Console verification and sitemap submission.
-- Analytics: this build does not load a third-party analytics script. The PRD lists Vercel Analytics and events for the post-launch phase; add that with matching Privacy copy before enabling it.
+- Analytics is deferred; add it with matching Privacy copy before enabling.
 - Human legal review of Privacy and Terms.
-- A basic trademark/name check for the FunQuiz name.
-- Dependency audit: `npm audit --omit=dev` reports critical advisories in the Astro 5 line and moderate transitive advisories. The site is static and does not use the affected server/SSR features, but upgrading to Astro 7 is a breaking change and should be scheduled before or immediately after launch.
-
-## Assets and licenses
-
-- OFL 1.1 fonts: Bricolage Grotesque, DM Sans, and Caveat, self-hosted under `public/fonts/`. License texts are stored beside the font files.
-- Original style-pack SVGs: see `public/assets/zine/manifest.json`.
-- AI-assisted hero art: see the `.webp.json` prompt records.
-- No remote images, remote fonts, existing anime/game characters, real celebrity likenesses, or brand logos are used.
+- A basic trademark/name check for FunQuiz.
+- Astro 5 dependency advisories; upgrade assessment is tracked in `docs/ASTRO_UPGRADE.md`.
 
 ## Verification
 

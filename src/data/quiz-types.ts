@@ -1,4 +1,61 @@
-export type QuizKind = "sin" | "virtue";
+export type QuizKind = string;
+
+export type QuizCategory =
+  | "core"
+  | "relationships"
+  | "identity"
+  | "history"
+  | "fandom";
+
+export interface QuizPoster {
+  mode: "image" | "type";
+  image?: string;
+  alt?: string;
+  kicker: string;
+  title: string;
+  mark: string;
+  background: string;
+  accent: string;
+}
+
+export interface QuizPageContent {
+  how: {
+    eyebrow: string;
+    title: string;
+    steps: Array<{ title: string; body: string }>;
+    callout: {
+      label: string;
+      title: string;
+      body: string;
+      extra?: string;
+      linkLabel?: string;
+      linkHref?: string;
+    };
+    note: string;
+  };
+  results: {
+    eyebrow: string;
+    title: string;
+    intro: string;
+  };
+  more: {
+    eyebrow: string;
+    title: string;
+    intro: string;
+  };
+  faqTitle: string;
+}
+
+export interface QuizCatalogEntry {
+  quiz: Quiz;
+  href: string;
+  blurb: string;
+  category: QuizCategory;
+  categoryLabel: string;
+  poster: QuizPoster;
+  featured: boolean;
+  order: number;
+}
 
 export interface QuizAxis {
   id: string;
@@ -60,7 +117,8 @@ export interface Quiz {
   results: QuizResult[];
   faqs: QuizFaq[];
   crossTest: { label: string; href: string; cta: string };
-  resultKindLabel: "Your sin" | "Your virtue";
-  resultRelationLabel: "The virtue that balances it" | "The sin that tests it";
+  resultKindLabel: string;
+  resultRelationLabel: string;
   ogImage: string;
+  page?: QuizPageContent;
 }

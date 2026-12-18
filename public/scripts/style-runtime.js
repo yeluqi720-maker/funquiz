@@ -10,9 +10,15 @@
     typeof window.matchMedia === "function" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  function setNavState(toggle, open) {
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = open ? "Close" : "Menu";
+    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  }
+
   function closeNav(toggle, header) {
     if (!toggle || !header) return;
-    toggle.setAttribute("aria-expanded", "false");
+    setNavState(toggle, false);
     header.removeAttribute("data-nav-open");
   }
 
@@ -24,7 +30,7 @@
 
     toggle.addEventListener("click", function () {
       var open = toggle.getAttribute("aria-expanded") === "true";
-      toggle.setAttribute("aria-expanded", String(!open));
+      setNavState(toggle, !open);
       if (open) {
         header.removeAttribute("data-nav-open");
       } else {

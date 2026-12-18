@@ -1,13 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { sinsQuiz } from "../src/data/quiz-sins.ts";
-import { virtuesQuiz } from "../src/data/quiz-virtues.ts";
+import { quizCatalog } from "../src/data/quiz-catalog.ts";
 import { scoreQuiz } from "../src/lib/quiz-engine.ts";
 
-const quizzes = [
-  { quiz: sinsQuiz, other: virtuesQuiz, titleLength: 47, descriptionLength: 144 },
-  { quiz: virtuesQuiz, other: sinsQuiz, titleLength: 46, descriptionLength: 149 },
-];
+const quizzes = quizCatalog.map((entry) => ({ quiz: entry.quiz, href: entry.href }));
 
 function answersForTarget(quiz, target) {
   return quiz.questions.map((question) => {
@@ -34,41 +30,82 @@ function resolveTie(scores, axes, pick) {
   return top.length === 1 ? top[0] : null;
 }
 
+function words(value) {
+  return value
+    .replace(/<[^>]+>/g, " ")
+    .split(/\s+/)
+    .filter(Boolean).length;
+}
+
+test("the library contains all ten quizzes", () => {
+  assert.equal(quizCatalog.length, 10);
+  assert.equal(new Set(quizCatalog.map((entry) => entry.href)).size, 10);
+  assert.equal(new Set(quizCatalog.map((entry) => entry.quiz.slug)).size, 10);
+  assert.equal(new Set(quizCatalog.map((entry) => entry.quiz.h1)).size, 10);
+});
+
 test("each quiz has the expected shape", () => {
   for (const { quiz } of quizzes) {
-    assert.equal(quiz.questions.length, 14);
-    assert.equal(quiz.axes.length, 7);
-    assert.equal(quiz.results.length, 7);
-    assert.equal(quiz.faqs.length, 8);
-    assert.equal(new Set(quiz.questions.map((question) => question.prompt)).size, 14);
-    assert.equal(new Set(quiz.results.map((result) => result.axis)).size, 7);
-    assert.equal(new Set(quiz.results.map((result) => result.name)).size, 7);
+    assert.equal(quiz.questions.length, 14, quiz.slug);
+    assert.ok([4, 5, 7].includes(quiz.axes.length), `${quiz.slug}: unexpected result count`);
+    assert.equal(quiz.results.length, quiz.axes.length, quiz.slug);
+    assert.equal(quiz.faqs.length, 8, quiz.slug);
+    assert.equal(new Set(quiz.questions.map((question) => question.prompt)).size, 14, quiz.slug);
+    assert.equal(new Set(quiz.axes.map((axis) => axis.id)).size, quiz.axes.length, quiz.slug);
+    assert.equal(new Set(quiz.results.map((result) => result.axis)).size, quiz.results.length, quiz.slug);
+    assert.equal(new Set(quiz.results.map((result) => result.name)).size, quiz.results.length, quiz.slug);
+    assert.equal(quiz.crossTest.href.startsWith("/"), true, quiz.slug);
+    if (quiz.slug !== "seven-deadly-sins") {
+      assert.ok(quiz.page, `${quiz.slug}: missing page content`);
+      assert.equal(quiz.page.how.steps.length, 3, quiz.slug);
+    }
   }
 });
 
-test("each question has four distinct axes and every axis appears eight times", () => {
+test("each question has four distinct axes and a balanced axis count", () => {
   for (const { quiz } of quizzes) {
     const counts = Object.fromEntries(quiz.axes.map((axis) => [axis.id, 0]));
     for (const question of quiz.questions) {
-      assert.equal(question.options.length, 4);
-      assert.equal(new Set(question.options.map((option) => option.text)).size, 4);
+      assert.equal(question.options.length, 4, quiz.slug);
+      assert.equal(new Set(question.options.map((option) => option.text)).size, 4, quiz.slug);
       const axes = question.options.map((option) => option.axis);
-      assert.equal(new Set(axes).size, 4);
+      assert.equal(new Set(axes).size, 4, quiz.slug);
       for (const axis of axes) {
-        assert.ok(axis in counts, `Unknown axis ${axis}`);
+        assert.ok(axis in counts, `${quiz.slug}: unknown axis ${axis}`);
         counts[axis] += 1;
       }
     }
+    const target = 56 / quiz.axes.length;
     for (const axis of quiz.axes) {
-      assert.equal(counts[axis.id], 8, `${quiz.slug}: ${axis.id} appears ${counts[axis.id]} times`);
+      assert.ok(
+        Math.abs(counts[axis.id] - target) <= 1,
+        `${quiz.slug}: ${axis.id} appears ${counts[axis.id]} times`,
+      );
     }
   }
 });
 
-test("the two quizzes do not share question prompts", () => {
-  const sinsPrompts = new Set(sinsQuiz.questions.map((question) => question.prompt));
-  for (const question of virtuesQuiz.questions) {
-    assert.equal(sinsPrompts.has(question.prompt), false, `Shared prompt: ${question.prompt}`);
+test("no quiz shares a question prompt", () => {
+  const seen = new Map();
+  for (const { quiz } of quizzes) {
+    for (const question of quiz.questions) {
+      const prior = seen.get(question.prompt);
+      assert.equal(prior, undefined, `Shared prompt in ${quiz.slug} and ${prior}`);
+      seen.set(question.prompt, quiz.slug);
+    }
+  }
+});
+
+test("results and axes agree on id, label, and colour", () => {
+  for (const { quiz } of quizzes) {
+    for (const [index, axis] of quiz.axes.entries()) {
+      const result = quiz.results[index];
+      assert.equal(result.axis, axis.id, quiz.slug);
+      assert.equal(result.label, axis.label, quiz.slug);
+      assert.equal(result.color, axis.color, quiz.slug);
+      assert.match(result.color, /^#[0-9A-Fa-f]{6}$/, quiz.slug);
+      assert.equal(result.traits.length, 3, quiz.slug);
+    }
   }
 });
 
@@ -82,12 +119,20 @@ test("every result is reachable by answering with that axis", () => {
   }
 });
 
-test("fixed pairs are bidirectional across the two quizzes", () => {
-  for (const { quiz, other } of quizzes) {
+test("every pair target exists and labels match", () => {
+  for (const { quiz } of quizzes) {
+    const targetEntry = quizCatalog.find((entry) => entry.href === quiz.crossTest.href);
+    assert.ok(targetEntry, `${quiz.slug}: missing cross-test ${quiz.crossTest.href}`);
+    assert.notEqual(targetEntry.quiz.slug, quiz.slug, `${quiz.slug}: cross-test points at itself`);
+
     for (const axis of quiz.axes) {
-      const partner = other.axes.find((candidate) => candidate.id === axis.pair);
+      const partner = targetEntry.quiz.axes.find((candidate) => candidate.id === axis.pair);
       assert.ok(partner, `${quiz.slug}: missing pair ${axis.pair}`);
-      assert.equal(partner.pair, axis.id, `${quiz.slug}: ${axis.id} <-> ${axis.pair} is not symmetrical`);
+      assert.equal(partner.label, axis.pairLabel, `${quiz.slug}: pair label mismatch for ${axis.id}`);
+
+      if (quiz.kind === "sin" || quiz.kind === "virtue") {
+        assert.equal(partner.pair, axis.id, `${quiz.slug}: ${axis.id} <-> ${axis.pair} is not symmetrical`);
+      }
     }
   }
 });
@@ -116,7 +161,7 @@ test("a tie is broken by one more point for the chosen top axis", () => {
   }
 });
 
-test("100,000 seeded random runs cover all seven results", () => {
+test("100,000 seeded random runs cover every result", () => {
   const rng = makeRng(20261218);
   for (const { quiz } of quizzes) {
     const axisIds = quiz.axes.map((axis) => axis.id);
@@ -133,37 +178,108 @@ test("100,000 seeded random runs cover all seven results", () => {
       seen.add(winner);
     }
 
-    assert.equal(seen.size, 7, `${quiz.slug}: random runs covered ${seen.size} results`);
+    assert.equal(
+      seen.size,
+      quiz.axes.length,
+      `${quiz.slug}: random runs covered ${seen.size} of ${quiz.axes.length} results`,
+    );
   }
 });
 
 test("results and FAQ answers stay inside the PRD word ranges", () => {
   for (const { quiz } of quizzes) {
     for (const result of quiz.results) {
-      const words = result.summary.split(/\s+/).filter(Boolean).length;
-      assert.ok(words >= 70 && words <= 110, `${quiz.slug}/${result.axis}: ${words} words`);
+      const count = words(result.summary);
+      assert.ok(count >= 70 && count <= 110, `${quiz.slug}/${result.axis}: ${count} words`);
     }
     for (const faq of quiz.faqs) {
-      const words = faq.answer
-        .replace(/<[^>]+>/g, " ")
-        .split(/\s+/)
-        .filter(Boolean).length;
-      assert.ok(words >= 25 && words <= 60, `${quiz.slug}/${faq.question}: ${words} words`);
+      const count = words(faq.answer);
+      assert.ok(count >= 25 && count <= 60, `${quiz.slug}/${faq.question}: ${count} words`);
       assert.equal(/<[^>]+>/.test(faq.plainAnswer), false, "plainAnswer should not contain HTML");
     }
   }
 });
 
-test("SEO titles, descriptions, and H1 lengths match the PRD", () => {
-  for (const { quiz, titleLength, descriptionLength } of quizzes) {
-    assert.equal(quiz.seoTitle.length, titleLength);
-    assert.equal(quiz.seoDescription.length, descriptionLength);
-    assert.equal(quiz.h1.length, quiz.kind === "sin" ? 22 : 23);
+test("SEO titles, descriptions, and H1 lengths fit the SERP limits", () => {
+  const exactTitleLengths = new Map([
+    ["seven-deadly-sins", 47],
+    ["7-heavenly-virtues", 46],
+  ]);
+
+  for (const { quiz } of quizzes) {
+    assert.ok(quiz.seoTitle.length < 60, `${quiz.slug}: title is ${quiz.seoTitle.length} chars`);
+    assert.ok(
+      quiz.seoDescription.length >= 120 && quiz.seoDescription.length <= 160,
+      `${quiz.slug}: description is ${quiz.seoDescription.length} chars`,
+    );
+    assert.ok(quiz.h1.length < 70, `${quiz.slug}: H1 is ${quiz.h1.length} chars`);
+    if (exactTitleLengths.has(quiz.slug)) {
+      assert.equal(quiz.seoTitle.length, exactTitleLengths.get(quiz.slug));
+    }
   }
 });
 
-test("the cross-test target exists and differs between quizzes", () => {
-  assert.equal(sinsQuiz.crossTest.href, "/quizzes/7-heavenly-virtues-test/");
-  assert.equal(virtuesQuiz.crossTest.href, "/");
-  assert.notEqual(sinsQuiz.crossTest.cta, virtuesQuiz.crossTest.cta);
+test("new quiz pages carry enough visible copy", () => {
+  for (const { quiz } of quizzes) {
+    if (!quiz.page) continue;
+    const entry = quizCatalog.find((candidate) => candidate.quiz.slug === quiz.slug);
+    const related = quizCatalog
+      .filter((candidate) => candidate.href !== entry.href)
+      .filter(
+        (candidate) =>
+          candidate.href === quiz.crossTest.href ||
+          candidate.category === entry.category ||
+          candidate.featured,
+      )
+      .sort((a, b) => {
+        const aCross = a.href === quiz.crossTest.href ? 0 : 1;
+        const bCross = b.href === quiz.crossTest.href ? 0 : 1;
+        return aCross - bCross || a.order - b.order;
+      })
+      .slice(0, 3);
+    const copy = [
+      quiz.heroEyebrow,
+      quiz.h1,
+      quiz.heroSubtitle,
+      quiz.trustLine,
+      quiz.quizHeading,
+      quiz.quizIntro,
+      ...quiz.axes.flatMap((axis) => [axis.label, axis.blurb, axis.pairLabel]),
+      pageCopyText(quiz.page),
+      ...related.flatMap((candidate) => [candidate.quiz.h1, candidate.blurb]),
+      ...quiz.faqs.flatMap((faq) => [faq.question, faq.answer]),
+    ].join(" ");
+    // This is a conservative data-only count. The rendered page adds the
+    // breadcrumb, section labels, card chrome, and the 3 related cards.
+    assert.ok(words(copy) >= 850, `${quiz.slug}: only ${words(copy)} data-copy words`);
+  }
+});
+
+function pageCopyText(page) {
+  return [
+    page.how.eyebrow,
+    page.how.title,
+    ...page.how.steps.flatMap((step) => [step.title, step.body]),
+    page.how.callout.label,
+    page.how.callout.title,
+    page.how.callout.body,
+    page.how.callout.extra ?? "",
+    page.how.callout.linkLabel ?? "",
+    page.how.note,
+    page.results.eyebrow,
+    page.results.title,
+    page.results.intro,
+    page.more.eyebrow,
+    page.more.title,
+    page.more.intro,
+    page.faqTitle,
+  ].join(" ");
+}
+
+test("cross-test targets exist and differ between the two originals", () => {
+  const sins = quizCatalog.find((entry) => entry.quiz.slug === "seven-deadly-sins");
+  const virtues = quizCatalog.find((entry) => entry.quiz.slug === "7-heavenly-virtues");
+  assert.equal(sins.quiz.crossTest.href, "/quizzes/7-heavenly-virtues-test/");
+  assert.equal(virtues.quiz.crossTest.href, "/");
+  assert.notEqual(sins.quiz.crossTest.cta, virtues.quiz.crossTest.cta);
 });

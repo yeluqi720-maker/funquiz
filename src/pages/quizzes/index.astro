@@ -1,0 +1,234 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Breadcrumbs from "@/components/Breadcrumbs.astro";
+import QuizCard from "@/components/QuizCard.astro";
+import { site } from "@/data/site";
+import { quizCatalog, quizCategories } from "@/data/quiz-catalog";
+
+const title = "All Quizzes: Find Your Next Test | FunQuiz";
+const description =
+  "Ten free FunQuiz tests: sins, virtues, love languages, attachment styles, group chat roles, core aesthetics, presidents, historical figures, and a dragon test.";
+const canonical = new URL("/quizzes/", site.url).href;
+const image = "/og.png";
+const breadcrumbs = [{ label: "Home", href: "/" }, { label: "Quizzes" }];
+
+const faqs = [
+  {
+    question: "Are the FunQuiz tests free?",
+    answer:
+      "Yes. Every test is free, runs in the browser, and does not ask for an account. There is no paywall, no email gate, and no newsletter to join.",
+  },
+  {
+    question: "Do I need to sign up or give my email?",
+    answer:
+      "No. You can start any test immediately. Answers are stored in this browser so you can come back to an unfinished test, and you can clear that data at any time.",
+  },
+  {
+    question: "How is each result calculated?",
+    answer:
+      "Each option points to one result. The test counts which result shows up most across your answers. If two results tie, you get one quick tie-breaker. There are no percentages or hidden personality scores.",
+  },
+  {
+    question: "How do I share a result?",
+    answer:
+      "After you finish, the result page gives you a link, a caption, a square card, and a tall card you can download. You can also send the result to X or Pinterest, or copy the link and paste it into a chat.",
+  },
+];
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((faq) => ({
+    "@type": "Question",
+    name: faq.question,
+    acceptedAnswer: { "@type": "Answer", text: faq.answer },
+  })),
+};
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: "Home",
+      item: new URL("/", site.url).href,
+    },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: "Quizzes",
+      item: canonical,
+    },
+  ],
+};
+
+const itemListSchema = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: "FunQuiz quiz library",
+  itemListElement: quizCatalog.map((entry, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name: entry.quiz.h1,
+    url: new URL(entry.href, site.url).href,
+  })),
+};
+
+const structuredData = [breadcrumbSchema, itemListSchema, faqSchema];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  image={image}
+  structuredData={structuredData}
+>
+  <Breadcrumbs items={breadcrumbs} />
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container zine-spread">
+      <div class="hero-copy">
+        <p class="eyebrow">10 quizzes · free · no sign-up</p>
+        <h1 id="hero-title">All Quizzes</h1>
+        <p class="hero-lede">
+          Pick the question you want answered, answer fourteen quick prompts, and get a result that
+          sounds like a person rather than a scoreboard. Every quiz has its own question bank and
+          a card you can send to the group chat.
+        </p>
+        <div class="hero-actions">
+          <a class="button button--primary" href="#library">Browse the library</a>
+          <a class="button button--secondary" href="/">Take the Seven Deadly Sins Test</a>
+        </div>
+        <p class="hero-trust">Free. No sign-up. No email.</p>
+      </div>
+      <div class="hero-art">
+        <img class="sticker-speed" src="/assets/zine/speed-lines.svg" width="320" height="320" alt="" />
+        <div class="zine-poster">
+          <div
+            class="quiz-cover"
+            style="--cover-bg:#1C1630;--cover-ink:#FFC93C"
+            aria-hidden="true"
+          >
+            <div class="quiz-cover__top">
+              <span class="quiz-cover__kicker">The library</span>
+              <span class="quiz-cover__mark">10</span>
+            </div>
+            <div class="quiz-cover__bottom">
+              <span class="quiz-cover__label">Fourteen questions each</span>
+              <strong class="quiz-cover__title">Pick a quiz. Send the result.</strong>
+            </div>
+          </div>
+        </div>
+        <img class="sticker-halo" src="/assets/zine/halo-ring.svg" width="220" height="160" alt="" />
+        <img class="sticker-spark" src="/assets/zine/spark-4.svg" width="120" height="120" alt="" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="library" aria-labelledby="library-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">The library</p>
+        <h2 id="library-title">Pick a test. Get a result.</h2>
+        <p>
+          Every quiz is a separate question bank, not a reskin of another test. Start with a
+          relationship question, a group-chat question, or the original sins and virtues.
+        </p>
+      </div>
+
+      {
+        quizCategories.map((category) => {
+          const entries = quizCatalog.filter((entry) => entry.category === category.id);
+          if (entries.length === 0) return null;
+          return (
+            <section class="library-category" aria-labelledby={`category-${category.id}`}>
+              <div class="section-head">
+                <p class="eyebrow">{String(entries.length).padStart(2, "0")} quizzes</p>
+                <h2 id={`category-${category.id}`}>{category.label}</h2>
+                <p>{category.blurb}</p>
+              </div>
+              <div class="card-grid">
+                {entries.map((entry) => (
+                  <QuizCard entry={entry} label={category.label} />
+                ))}
+              </div>
+            </section>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <section class="section" id="how" aria-labelledby="how-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">How it works</p>
+        <h2 id="how-title">Two minutes. No account.</h2>
+      </div>
+      <div class="feature-grid">
+        <div class="steps">
+          <div class="step">
+            <div>
+              <h3>Pick the quiz that sounds like today.</h3>
+              <p>You can open any test from the library and start immediately.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div>
+              <h3>Answer fourteen questions.</h3>
+              <p>Four options per question, no timer, and a Back button when you need it.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div>
+              <h3>Get a result, a partner, and a card.</h3>
+              <p>Every result includes a short read and a second test to compare against.</p>
+            </div>
+          </div>
+        </div>
+        <aside class="feature-callout" aria-labelledby="library-note-title">
+          <span class="tape-label">A small promise</span>
+          <h3 id="library-note-title">No percentages. No ranking of you.</h3>
+          <p>
+            These are conversation starters, not clinical assessments or political verdicts. A
+            result is one lens on a pattern, not a diagnosis. Take it lightly, share it with
+            someone who will argue with it, and try another test when you want a different angle.
+          </p>
+          <div class="hero-actions">
+            <a class="button button--secondary" href="/about/">How FunQuiz works</a>
+          </div>
+          <img
+            class="marker"
+            src="/assets/zine/marker-rule.svg"
+            width="520"
+            height="64"
+            alt=""
+            loading="lazy"
+          />
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">FAQ</p>
+        <h2 id="faq-title">FunQuiz questions</h2>
+      </div>
+      <div class="faq-list">
+        {
+          faqs.map((faq) => (
+            <details class="faq-item">
+              <summary>{faq.question}</summary>
+              <p>{faq.answer}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

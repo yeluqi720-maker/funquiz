@@ -1,8 +1,10 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Quiz from "@/components/Quiz.astro";
+import QuizCard from "@/components/QuizCard.astro";
 import { site } from "@/data/site";
 import { sinsQuiz } from "@/data/quiz-sins";
+import { quizCatalog } from "@/data/quiz-catalog";
 
 const title = sinsQuiz.seoTitle;
 const description = sinsQuiz.seoDescription;
@@ -129,49 +131,23 @@ const structuredData = [webSiteSchema, faqSchema];
   <section class="section" id="tests" aria-labelledby="tests-title">
     <div class="container">
       <div class="section-head">
-        <p class="eyebrow">All tests</p>
-        <h2 id="tests-title">Two ways to find out</h2>
+        <p class="eyebrow">The library</p>
+        <h2 id="tests-title">Find your next result</h2>
         <p>
-          More tests are on the way. Both tests use the same paper-and-sticker shell, but they do
-          not share questions or results.
+          Six quick tests to start with. The full library has ten, each with its own question bank
+          and its own way of reading you. Pick the question that sounds like today.
         </p>
       </div>
-      <div class="card-grid card-grid--two">
-        <article class="index-card is-current">
-          <span class="tape-label">You're here</span>
-          <span class="card-number">01</span>
-          <h3>Seven Deadly Sins Test</h3>
-          <p>
-            Which of the seven are you? Fourteen questions, one result, and a card worth sending.
-          </p>
-          <span class="card-foot"><span>Current test</span></span>
-        </article>
-        <a class="index-card index-card--link" href="/quizzes/7-heavenly-virtues-test/">
-          <span class="tape-label">Take it</span>
-          <span class="card-number">02</span>
-          <h3>7 Heavenly Virtues Test</h3>
-          <p>
-            The other side of the list. A separate question bank, one result, and the sin that
-            tests it.
-          </p>
-          <span class="card-foot">
-            <span>Take the test</span>
-            <span aria-hidden="true">→</span>
-          </span>
-        </a>
+      <div class="card-grid">
+        {
+          quizCatalog
+            .filter((entry) => entry.featured)
+            .slice(0, 6)
+            .map((entry) => <QuizCard entry={entry} label="Featured" />)
+        }
       </div>
-    </div>
-  </section>
-
-  <section class="section" id="games" aria-labelledby="games-title">
-    <div class="container">
-      <div class="game-teaser">
-        <span class="tape-label">Arcade loading</span>
-        <h2 id="games-title">The arcade is loading</h2>
-        <p>The first game is still loading. The tests are open in the meantime.</p>
-        <div class="game-bar" role="img" aria-label="Decorative arcade loading bar">
-          <span></span><span></span><span></span><span></span><span></span><span></span>
-        </div>
+      <div class="hero-actions">
+        <a class="button button--secondary" href="/quizzes/">Browse all 10 quizzes</a>
       </div>
     </div>
   </section>

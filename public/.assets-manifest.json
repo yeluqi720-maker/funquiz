@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-18T04:48:55.676Z",
-  "inputHash": "55bc8774d4b9c2e3",
+  "generatedAt": "2026-12-18T11:21:19.942Z",
+  "inputHash": "04d1dadf36f34f64",
   "inputs": {
     "name": "FunQuiz",
     "url": "https://www.funquiz.lol",
-    "description": "Free, no-sign-up quizzes for the seven deadly sins and the seven heavenly virtues. Take a test, get a result that sounds like you, and send it to the group chat.",
+    "description": "Free, no-sign-up quizzes about the seven deadly sins, the seven heavenly virtues, love languages, attachment styles, and the roles people play in the group chat. Take a test, get a result that sounds like you, and send it to the group chat.",
     "brand": {
       "ink": "#1C1630",
       "muted": "#5B5373",
@@ -23,6 +23,14 @@
     "icon-192.png",
     "icon-512.png",
     "og/seven-deadly-sins-test.png",
-    "og/7-heavenly-virtues-test.png"
+    "og/7-heavenly-virtues-test.png",
+    "og/love-language-test.png",
+    "og/attachment-style-quiz.png",
+    "og/green-flag-quiz.png",
+    "og/group-chat-role.png",
+    "og/core-aesthetic-personality-quiz.png",
+    "og/fourth-wing-dragon-quiz.png",
+    "og/which-historical-figure-are-you.png",
+    "og/us-president-quiz.png"
   ]
 }

@@ -1139,3 +1139,62 @@ type Quiz = {
 
 *本 PRD 只定义独立新站 FunQuiz 的 D0 范围与后续框架；不授权修改 Mirrorplay，也不把任何未完成项算作已上线。*
 
+---
+
+## 16. 2026-12-18 expansion shipped
+
+The original D0 shipped the home Seven Deadly Sins test and the 7 Heavenly Virtues page. The following expansion now supersedes the D0 constraints that said "no additional tests", "no `/quizzes/` list page", "six sitemap URLs", and "home Games teaser".
+
+### 16.1 New routes
+
+The eight Phase 2–4 quizzes are live in the repository:
+
+- `/quizzes/love-language-test/` — 5 results
+- `/quizzes/attachment-style-quiz/` — 4 results
+- `/quizzes/green-flag-quiz/` — 7 results
+- `/quizzes/group-chat-role/` — 7 results
+- `/quizzes/core-aesthetic-personality-quiz/` — 7 results
+- `/quizzes/fourth-wing-dragon-quiz/` — 7 results
+- `/quizzes/which-historical-figure-are-you/` — 7 results
+- `/quizzes/us-president-quiz/` — 7 results
+
+The `/quizzes/` library page is the new directory. It groups the ten tests into The originals, Relationships, Identity & style, Fandom, and History.
+
+### 16.2 Architecture and content
+
+- `src/data/quiz-catalog.ts` is the single library source: routes, categories, poster covers, featured order, and cross-test links.
+- Each quiz uses its own question bank, 14 questions × 4 options, four distinct axes per question, and a balanced axis split. Result counts are 4, 5, or 7.
+- The result pairing model is unchanged: every result has a fixed partner on another quiz; the original two are reciprocal, the new ones use one-way pair links.
+- The home now shows six featured quizzes plus a link to the library. The Games navigation and placeholder section were removed.
+- The former bespoke virtues page was migrated to the shared `QuizPage` template. The generic template supplies the hero, quiz, how-it-works, result cards, related quizzes, FAQ, breadcrumbs, and page-specific meta.
+- The new pages use original typographic CSS covers. Only the Seven Deadly Sins and 7 Heavenly Virtues flagship pages use AI-assisted hero portraits.
+- The new content rules are in `docs/QUIZ_CONTENT_SPEC.md`.
+
+### 16.3 SEO and structure
+
+- The library, all ten quiz pages, About, Contact, Privacy, and Terms have visible breadcrumbs where appropriate.
+- Schema: WebSite + FAQPage on the home; BreadcrumbList + FAQPage on quiz pages; BreadcrumbList + ItemList + FAQPage on `/quizzes/`.
+- Each quiz has its own title, description, H1, canonical, and 1200×630 OG PNG.
+- The sitemap now has 15 URLs (16 built pages, with the 404 excluded). `robots.txt` and `llms.txt` are generated from the built pages.
+- Internal links now flow from the home to six featured quizzes, from each quiz to three related quizzes, and from the library to every quiz.
+
+### 16.4 Hardening
+
+- `vercel.json` sets `trailingSlash: true`, long-lived cache headers for images, fonts, and public assets, and security headers: nosniff, referrer policy, frame options, permissions policy, and a CSP.
+- The CSP must be verified on a Vercel preview before production.
+- The mobile menu now changes its label to "Close", uses a full-width solid drawer, and closes on Escape.
+- The former Games section is gone. Empty category pages are still not allowed.
+
+### 16.5 QA
+
+- `npm test` validates all ten quizzes, including axis balance, reachability, pairing, tie-break, random coverage, word ranges, SEO limits, and page copy.
+- The browser smoke covers all ten quizzes at 1440 and 390, plus tie-break, hash results, resume, Retake, Clear, share-card downloads, the library, and no-JS.
+- The quality-gate commands and final results are recorded in the project README and the starter-library reports.
+- FormSubmit activation was triggered by one real submission on 2026-12-18. The target inbox must click the activation email before the form is treated as live.
+
+### 16.6 Astro upgrade
+
+The Astro 5 dependency advisories and the Astro 7 upgrade plan are assessed in `docs/ASTRO_UPGRADE.md`. The upgrade is deliberately separated from this content launch.
+
+*D0 constraints that conflict with this section are historical; this expansion is the current production scope.*
+

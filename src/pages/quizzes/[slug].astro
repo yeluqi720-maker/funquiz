@@ -1,0 +1,22 @@
+---
+import QuizPage from "@/components/QuizPage.astro";
+import { quizCatalog } from "@/data/quiz-catalog";
+import type { QuizCatalogEntry } from "@/data/quiz-types";
+
+export function getStaticPaths() {
+  return quizCatalog
+    .filter((entry) => entry.href !== "/")
+    .map((entry) => {
+      const slug = entry.href.replace(/^\/quizzes\//, "").replace(/\/$/, "");
+      return { params: { slug }, props: { entry } };
+    });
+}
+
+interface Props {
+  entry: QuizCatalogEntry;
+}
+
+const { entry } = Astro.props;
+---
+
+<QuizPage entry={entry} />

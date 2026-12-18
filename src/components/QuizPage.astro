@@ -1,0 +1,260 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Breadcrumbs from "@/components/Breadcrumbs.astro";
+import Quiz from "@/components/Quiz.astro";
+import QuizCard from "@/components/QuizCard.astro";
+import { site } from "@/data/site";
+import { quizCatalog } from "@/data/quiz-catalog";
+import type { QuizCatalogEntry } from "@/data/quiz-types";
+
+export interface Props {
+  entry: QuizCatalogEntry;
+}
+
+const { entry } = Astro.props;
+const { quiz, poster } = entry;
+const page = quiz.page;
+
+if (!page) {
+  throw new Error(`Quiz ${quiz.slug} is missing page content`);
+}
+
+const canonical = new URL(entry.href, site.url).href;
+const breadcrumbs = [
+  { label: "Home", href: "/" },
+  { label: "Quizzes", href: "/quizzes/" },
+  { label: quiz.h1 },
+];
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: quiz.faqs.map((faq) => ({
+    "@type": "Question",
+    name: faq.question,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: faq.plainAnswer,
+    },
+  })),
+};
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: breadcrumbs.map((item, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name: item.label,
+    item: item.href
+      ? new URL(item.href, site.url).href
+      : canonical,
+  })),
+};
+
+const related = quizCatalog
+  .filter((candidate) => candidate.href !== entry.href)
+  .filter(
+    (candidate) =>
+      candidate.href === quiz.crossTest.href ||
+      candidate.category === entry.category ||
+      candidate.featured,
+  )
+  .sort((a, b) => {
+    const aCross = a.href === quiz.crossTest.href ? 0 : 1;
+    const bCross = b.href === quiz.crossTest.href ? 0 : 1;
+    return aCross - bCross || a.order - b.order;
+  })
+  .slice(0, 3);
+
+const structuredData = [breadcrumbSchema, faqSchema];
+---
+
+<BaseLayout
+  title={quiz.seoTitle}
+  description={quiz.seoDescription}
+  canonical={canonical}
+  image={quiz.ogImage}
+  preloadImage={poster.mode === "image" ? poster.image : undefined}
+  structuredData={structuredData}
+>
+  <Breadcrumbs items={breadcrumbs} />
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container zine-spread">
+      <div class="hero-copy">
+        <p class="eyebrow">{quiz.heroEyebrow}</p>
+        <h1 id="hero-title">{quiz.h1}</h1>
+        <p class="hero-lede">{quiz.heroSubtitle}</p>
+        <div class="hero-actions">
+          <a class="button button--primary" href="#quiz">{quiz.heroPrimaryCta}</a>
+          <a class="button button--secondary" href={quiz.heroSecondaryHref}>
+            {quiz.heroSecondaryText}
+          </a>
+        </div>
+        <p class="hero-trust">{quiz.trustLine}</p>
+      </div>
+      <div class="hero-art">
+        <img
+          class="sticker-speed"
+          src="/assets/zine/speed-lines.svg"
+          width="320"
+          height="320"
+          alt=""
+        />
+        <div class="zine-poster">
+          {
+            poster.mode === "image" && poster.image ? (
+              <figure class="poster-figure">
+                <img
+                  src={poster.image}
+                  width="900"
+                  height="1125"
+                  alt={poster.alt ?? ""}
+                  fetchpriority="high"
+                />
+              </figure>
+            ) : (
+              <div
+                class="quiz-cover"
+                style={`--cover-bg:${poster.background};--cover-ink:${poster.accent}`}
+                aria-hidden="true"
+              >
+                <div class="quiz-cover__top">
+                  <span class="quiz-cover__kicker">{poster.kicker}</span>
+                  <span class="quiz-cover__mark">{poster.mark}</span>
+                </div>
+                <div class="quiz-cover__bottom">
+                  <span class="quiz-cover__label">{quiz.heroEyebrow}</span>
+                  <strong class="quiz-cover__title">{poster.title}</strong>
+                </div>
+              </div>
+            )
+          }
+        </div>
+        <img
+          class="sticker-halo"
+          src="/assets/zine/halo-ring.svg"
+          width="220"
+          height="160"
+          alt=""
+        />
+        <img
+          class="sticker-spark"
+          src="/assets/zine/spark-4.svg"
+          width="120"
+          height="120"
+          alt=""
+        />
+      </div>
+    </div>
+  </section>
+
+  <Quiz quiz={quiz} />
+
+  <section class="section" id="how" aria-labelledby="how-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{page.how.eyebrow}</p>
+        <h2 id="how-title">{page.how.title}</h2>
+      </div>
+      <div class="feature-grid">
+        <div class="steps">
+          {
+            page.how.steps.map((step) => (
+              <div class="step">
+                <div>
+                  <h3>{step.title}</h3>
+                  <p>{step.body}</p>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+        <aside class="feature-callout" aria-labelledby="callout-title">
+          <span class="tape-label">{page.how.callout.label}</span>
+          <h3 id="callout-title">{page.how.callout.title}</h3>
+          <p>{page.how.callout.body}</p>
+          {page.how.callout.extra && <p>{page.how.callout.extra}</p>}
+          {
+            page.how.callout.linkHref && page.how.callout.linkLabel && (
+              <div class="hero-actions">
+                <a class="button button--secondary" href={page.how.callout.linkHref}>
+                  {page.how.callout.linkLabel}
+                </a>
+              </div>
+            )
+          }
+          <img
+            class="marker"
+            src="/assets/zine/marker-rule.svg"
+            width="520"
+            height="64"
+            alt=""
+            loading="lazy"
+          />
+        </aside>
+      </div>
+      <p class="section-note">{page.how.note}</p>
+    </div>
+  </section>
+
+  <section class="section" id="results" aria-labelledby="results-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{page.results.eyebrow}</p>
+        <h2 id="results-title">{page.results.title}</h2>
+        <p>{page.results.intro}</p>
+      </div>
+      <div class="card-grid">
+        {
+          quiz.axes.map((axis, index) => (
+            <article class="index-card">
+              <span class="tape-label">{String(index + 1).padStart(2, "0")}</span>
+              <h3>{axis.label}</h3>
+              <p>{axis.blurb}</p>
+              <span class="card-foot">
+                <span>Paired with {axis.pairLabel}</span>
+              </span>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="more-tests" aria-labelledby="more-tests-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{page.more.eyebrow}</p>
+        <h2 id="more-tests-title">{page.more.title}</h2>
+        <p>{page.more.intro}</p>
+      </div>
+      <div class="card-grid">
+        {related.map((relatedEntry) => <QuizCard entry={relatedEntry} label={relatedEntry.categoryLabel} />)}
+      </div>
+      <div class="hero-actions">
+        <a class="button button--secondary" href="/quizzes/">All quizzes</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">FAQ</p>
+        <h2 id="faq-title">{page.faqTitle}</h2>
+      </div>
+      <div class="faq-list">
+        {
+          quiz.faqs.map((faq) => (
+            <details class="faq-item">
+              <summary>{faq.question}</summary>
+              <p set:html={faq.answer} />
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

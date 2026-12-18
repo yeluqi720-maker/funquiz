@@ -1,14 +1,30 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import FeedbackForm from "@/components/FeedbackForm.astro";
 import { site } from "@/data/site";
 
 const title = "Contact - FunQuiz";
 const description = "Send feedback, ideas, or bug reports to FunQuiz.";
 const canonical = new URL("/contact/", site.url).href;
+const breadcrumbs = [{ label: "Home", href: "/" }, { label: "Contact" }];
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", site.url).href },
+    { "@type": "ListItem", position: 2, name: "Contact", item: canonical },
+  ],
+};
 ---
 
-<BaseLayout title={title} description={description} canonical={canonical}>
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  structuredData={[breadcrumbSchema]}
+>
+  <Breadcrumbs items={breadcrumbs} />
   <section class="section">
     <div class="container contact-grid">
       <div class="contact-copy">
@@ -16,7 +32,8 @@ const canonical = new URL("/contact/", site.url).href;
         <h1>Missing something? Tell us.</h1>
         <p class="hero-lede">
           FunQuiz is new, and we change it based on what you ask for. Tell us what is missing, what
-          broke, or what you want next. We read every note.
+          broke, or what you want next. The direct email below is the fastest route if the form
+          fails.
         </p>
         <p>
           Prefer email? Write to

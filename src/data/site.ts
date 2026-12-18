@@ -2,7 +2,7 @@ export const site = {
   name: "FunQuiz",
   url: "https://www.funquiz.lol",
   description:
-    "Free, no-sign-up quizzes for the seven deadly sins and the seven heavenly virtues. Take a test, get a result that sounds like you, and send it to the group chat.",
+    "Free, no-sign-up quizzes about the seven deadly sins, the seven heavenly virtues, love languages, attachment styles, and the roles people play in the group chat. Take a test, get a result that sounds like you, and send it to the group chat.",
   contactEmail: "yeluqi720@gmail.com",
   // Drives og.png, the favicons, and the browser theme color. Run `npm run assets`
   // after changing anything in this object. Colors must be #rrggbb.
@@ -18,8 +18,6 @@ export const site = {
 };
 
 export const navItems = [
-  { href: "/#tests", label: "Tests" },
-  { href: "/#games", label: "Games" },
+  { href: "/quizzes/", label: "Quizzes" },
   { href: "/about/", label: "About" },
-  { href: "/contact/", label: "Contact" },
 ];

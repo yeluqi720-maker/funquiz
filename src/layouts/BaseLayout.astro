@@ -26,9 +26,11 @@ const {
 const jsonLd = structuredData ? JSON.stringify(structuredData) : "";
 const ogImage = new URL(image, site.url).href;
 const pathname = Astro.url.pathname;
-const isQuizPage = pathname === "/" || pathname.startsWith("/quizzes/7-heavenly-virtues-test");
+const isQuizPage =
+  pathname === "/" || (pathname.startsWith("/quizzes/") && pathname !== "/quizzes/");
 const headerCtaHref = isQuizPage ? "#quiz" : "/#quiz";
 const aboutCurrent = pathname.startsWith("/about/") ? "page" : undefined;
+const quizzesCurrent = pathname === "/quizzes/" ? "page" : pathname.startsWith("/quizzes/") ? "true" : undefined;
 ---
 
 <!doctype html>
@@ -101,13 +103,15 @@ const aboutCurrent = pathname.startsWith("/about/") ? "page" : undefined;
           data-nav-toggle
           aria-expanded="false"
           aria-controls="primary-nav"
+          aria-label="Open menu"
         >
           Menu
         </button>
         <nav class="site-nav" id="primary-nav" aria-label="Primary navigation">
           <ul class="nav-list">
-            <li><a class="nav-link" href="/#tests">Tests</a></li>
-            <li><a class="nav-link" href="/#games">Games</a></li>
+            <li>
+              <a class="nav-link" href="/quizzes/" aria-current={quizzesCurrent}>Quizzes</a>
+            </li>
             <li><a class="nav-link" href="/about/" aria-current={aboutCurrent}>About</a></li>
             <li><a class="nav-link nav-cta" href={headerCtaHref}>Take the test</a></li>
           </ul>
@@ -137,7 +141,7 @@ const aboutCurrent = pathname.startsWith("/about/") ? "page" : undefined;
           />
         </div>
         <div>
-          <h2 class="footer-heading">Tests</h2>
+          <h2 class="footer-heading">Quizzes</h2>
           <ul class="footer-links">
             <li><a class="footer-link" href="/">Seven Deadly Sins Test</a></li>
             <li>
@@ -145,12 +149,19 @@ const aboutCurrent = pathname.startsWith("/about/") ? "page" : undefined;
                 7 Heavenly Virtues Test
               </a>
             </li>
-            <li><a class="footer-link" href="/about/">About</a></li>
+            <li><a class="footer-link" href="/quizzes/love-language-test/">Love Language Test</a></li>
+            <li>
+              <a class="footer-link" href="/quizzes/attachment-style-quiz/">
+                Attachment Style Quiz
+              </a>
+            </li>
+            <li><a class="footer-link" href="/quizzes/">All quizzes</a></li>
           </ul>
         </div>
         <div>
           <h2 class="footer-heading">More</h2>
           <ul class="footer-links">
+            <li><a class="footer-link" href="/about/">About</a></li>
             <li><a class="footer-link" href="/contact/">Contact</a></li>
             <li><a class="footer-link" href="/privacy/">Privacy</a></li>
             <li><a class="footer-link" href="/terms/">Terms</a></li>

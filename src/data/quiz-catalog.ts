@@ -1,0 +1,230 @@
+import type { QuizCatalogEntry, QuizCategory } from "./quiz-types";
+import { sinsQuiz } from "./quiz-sins.ts";
+import { virtuesQuiz } from "./quiz-virtues.ts";
+import { loveLanguageQuiz } from "./quiz-love-language.ts";
+import { attachmentStyleQuiz } from "./quiz-attachment-style.ts";
+import { greenFlagQuiz } from "./quiz-green-flag.ts";
+import { groupChatQuiz } from "./quiz-group-chat.ts";
+import { coreAestheticQuiz } from "./quiz-core-aesthetic.ts";
+import { fourthWingQuiz } from "./quiz-fourth-wing.ts";
+import { historicalFigureQuiz } from "./quiz-historical-figure.ts";
+import { presidentQuiz } from "./quiz-us-president.ts";
+
+export const quizCategories: Array<{
+  id: QuizCategory;
+  label: string;
+  blurb: string;
+}> = [
+  {
+    id: "core",
+    label: "The originals",
+    blurb: "The two tests that started FunQuiz: the seven deadly sins and the seven heavenly virtues.",
+  },
+  {
+    id: "relationships",
+    label: "Relationships",
+    blurb: "Love languages, attachment styles, and the green flags you bring into a room.",
+  },
+  {
+    id: "identity",
+    label: "Identity & style",
+    blurb: "Group chat roles, core aesthetics, and the version of you that shows up online.",
+  },
+  {
+    id: "fandom",
+    label: "Fandom",
+    blurb: "An unofficial dragon test for fantasy readers, with original archetypes and no official art.",
+  },
+  {
+    id: "history",
+    label: "History",
+    blurb: "Presidents and historical figures, played for personality, not politics.",
+  },
+];
+
+export const quizCatalog: QuizCatalogEntry[] = [
+  {
+    quiz: sinsQuiz,
+    href: "/",
+    blurb:
+      "Pride, greed, envy, and the other four. Fourteen questions, one result, and a card worth sending.",
+    category: "core",
+    categoryLabel: "The originals",
+    poster: {
+      mode: "image",
+      image: "/images/gen/chrome-angel.webp",
+      alt: "Original fashion-anime portrait of a fictional young adult with a chrome halo and small horns, holographic butterfly clips, and a berry-red technical jacket.",
+      kicker: "14 questions",
+      title: "Seven Deadly Sins Test",
+      mark: "07",
+      background: "#C8283F",
+      accent: "#FFC93C",
+    },
+    featured: false,
+    order: 1,
+  },
+  {
+    quiz: virtuesQuiz,
+    href: "/quizzes/7-heavenly-virtues-test/",
+    blurb:
+      "The other side of the list. A separate question bank, one result, and the sin that tests it.",
+    category: "core",
+    categoryLabel: "The originals",
+    poster: {
+      mode: "image",
+      image: "/images/gen/virtue-halo.webp",
+      alt: "Original fashion-anime portrait of a fictional young adult with a chrome halo, holographic butterfly clips, an ivory jacket with mint lining, and a berry-red top.",
+      kicker: "14 questions",
+      title: "7 Heavenly Virtues Test",
+      mark: "07V",
+      background: "#B9A4FF",
+      accent: "#1C1630",
+    },
+    featured: true,
+    order: 2,
+  },
+  {
+    quiz: loveLanguageQuiz,
+    href: "/quizzes/love-language-test/",
+    blurb:
+      "Words, time, gifts, acts, or touch. Find the way you most clearly give and receive care.",
+    category: "relationships",
+    categoryLabel: "Relationships",
+    poster: {
+      mode: "type",
+      kicker: "14 questions",
+      title: "Love Language Test",
+      mark: "LL",
+      background: "#FFB7C9",
+      accent: "#1C1630",
+    },
+    featured: true,
+    order: 3,
+  },
+  {
+    quiz: attachmentStyleQuiz,
+    href: "/quizzes/attachment-style-quiz/",
+    blurb:
+      "Secure, anxious, avoidant, or fearful. A playful read on how you show up when a relationship gets close.",
+    category: "relationships",
+    categoryLabel: "Relationships",
+    poster: {
+      mode: "type",
+      kicker: "14 questions",
+      title: "Attachment Style Quiz",
+      mark: "AS",
+      background: "#9CC9FF",
+      accent: "#1C1630",
+    },
+    featured: true,
+    order: 4,
+  },
+  {
+    quiz: greenFlagQuiz,
+    href: "/quizzes/green-flag-quiz/",
+    blurb:
+      "What healthy trait do you bring? The calm, the honesty, the follow-through, and the other flags that make people feel safe.",
+    category: "relationships",
+    categoryLabel: "Relationships",
+    poster: {
+      mode: "type",
+      kicker: "14 questions",
+      title: "Green Flag Quiz",
+      mark: "GF",
+      background: "#9CE0C2",
+      accent: "#1C1630",
+    },
+    featured: true,
+    order: 5,
+  },
+  {
+    quiz: groupChatQuiz,
+    href: "/quizzes/group-chat-role/",
+    blurb:
+      "The organizer, the meme dealer, the ghost, the therapist. See who you are when the chat gets loud.",
+    category: "identity",
+    categoryLabel: "Identity & style",
+    poster: {
+      mode: "type",
+      kicker: "14 questions",
+      title: "Group Chat Role",
+      mark: "GC",
+      background: "#FFC93C",
+      accent: "#1C1630",
+    },
+    featured: true,
+    order: 6,
+  },
+  {
+    quiz: coreAestheticQuiz,
+    href: "/quizzes/core-aesthetic-personality-quiz/",
+    blurb:
+      "Clean, dark academia, cottagecore, Y2K, streetwear, or another entire vibe. Find the aesthetic you keep returning to.",
+    category: "identity",
+    categoryLabel: "Identity & style",
+    poster: {
+      mode: "type",
+      kicker: "14 questions",
+      title: "Core Aesthetic",
+      mark: "CA",
+      background: "#B9A4FF",
+      accent: "#1C1630",
+    },
+    featured: true,
+    order: 7,
+  },
+  {
+    quiz: fourthWingQuiz,
+    href: "/quizzes/fourth-wing-dragon-quiz/",
+    blurb:
+      "An unofficial fan test: which of seven original dragon archetypes would choose you? No official characters or art.",
+    category: "fandom",
+    categoryLabel: "Fandom",
+    poster: {
+      mode: "type",
+      kicker: "Unofficial fan test",
+      title: "Fourth Wing Dragon Quiz",
+      mark: "4W",
+      background: "#1C1630",
+      accent: "#FFC93C",
+    },
+    featured: true,
+    order: 8,
+  },
+  {
+    quiz: historicalFigureQuiz,
+    href: "/quizzes/which-historical-figure-are-you/",
+    blurb:
+      "Cleopatra, Leonardo, Ada, Joan, Marie, Marco, or Napoleon. A playful match, not a history exam.",
+    category: "history",
+    categoryLabel: "History",
+    poster: {
+      mode: "type",
+      kicker: "14 questions",
+      title: "Which Historical Figure Are You?",
+      mark: "HF",
+      background: "#E8C9A0",
+      accent: "#1C1630",
+    },
+    featured: false,
+    order: 9,
+  },
+  {
+    quiz: presidentQuiz,
+    href: "/quizzes/us-president-quiz/",
+    blurb:
+      "Washington, Lincoln, the Roosevelts, Kennedy, Reagan, or Obama. Which presidential pattern sounds like you?",
+    category: "history",
+    categoryLabel: "History",
+    poster: {
+      mode: "type",
+      kicker: "14 questions",
+      title: "US President Quiz",
+      mark: "US",
+      background: "#C8283F",
+      accent: "#FFF6EA",
+    },
+    featured: false,
+    order: 10,
+  },
+];

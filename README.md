@@ -96,9 +96,10 @@ They store answers, the current question, the tie-break state if any, and the la
 - Production URL: https://funquiz-f72hpy8mc-yelvs-projects-8fd85021.vercel.app
 - Production aliases: https://funquiz-liard.vercel.app and https://funquiz-yelvs-projects-8fd85021.vercel.app
 - Custom domain status: `www.funquiz.lol` and `funquiz.lol` are attached to the project; `funquiz.lol` redirects to `www.funquiz.lol` with 308. DNS verification is pending (`invalid-configuration` at the 2026-12-18 check).
+- DNS provider: Name.com (current nameservers `ns1cnb.name.com`, `ns2hjl.name.com`, `ns3cna.name.com`, `ns4sxy.name.com`; current A records point at `91.195.240.94`).
 - DNS changes currently recommended by Vercel:
-  - Vercel DNS (recommended when there are no other records on the domain): `ns1.vercel-dns.com` and `ns2.vercel-dns.com`.
-  - Keep Namecheap DNS: `A @ 216.198.79.1`, `A @ 64.29.17.1`, `CNAME www 987b955c7a7cf170.vercel-dns-017.com.`. Remove the existing `A @` and `A www` records that point at `91.195.240.94`. Do not mix the nameserver method with the A/CNAME method.
+  - Vercel DNS (recommended when there are no other records on the domain): at Name.com `Nameservers` → custom nameservers → `ns1.vercel-dns.com` and `ns2.vercel-dns.com`.
+  - Keep Name.com DNS: at Name.com `DNS Records`, remove the old `A @` and `A www` records, then add `A @ 216.198.79.1`, `A @ 64.29.17.1`, and `CNAME www 987b955c7a7cf170.vercel-dns-017.com.`. Do not mix the nameserver method with the A/CNAME method.
   - After saving, run `npx -y vercel@latest domains verify www.funquiz.lol --non-interactive` and the same command for `funquiz.lol`.
 - Last production verification date: 2026-12-18. The Vercel API/deployment reports Ready and the GitHub commit status is success; public HTTP checks from the build machine resolve the Vercel host to a non-Vercel address and time out, so re-run the public smoke checks after DNS is live.
 - Rollback: promote the previous production deployment in Vercel, or revert the offending Git commit and push.
@@ -109,7 +110,7 @@ The apex `funquiz.lol` should redirect to `www.funquiz.lol`, which is the canoni
 ## Known gaps before launch
 
 - FormSubmit activation and a real delivered test message.
-- Production DNS: Namecheap DNS still points at `91.195.240.94`; add `www.funquiz.lol` in Vercel and update the Namecheap records.
+- Production DNS: Name.com DNS still points at `91.195.240.94`; update the Name.com nameservers or DNS records as listed above.
 - Google Search Console verification and sitemap submission.
 - Analytics: this build does not load a third-party analytics script. The PRD lists Vercel Analytics and events for the post-launch phase; add that with matching Privacy copy before enabling it.
 - Human legal review of Privacy and Terms.

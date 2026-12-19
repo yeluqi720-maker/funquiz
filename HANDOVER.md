@@ -1,6 +1,6 @@
 # FunQuiz — Session Handover
 
-Last updated: 2026-12-18 22:57 Asia/Shanghai
+Last updated: 2026-12-19 14:20 Asia/Shanghai
 
 **One-line status:** FunQuiz is live with ten quizzes and ten custom hero posters. The next task is a **design-review UX polish (Phase A)** that has been specified but **not implemented**. The FormSubmit activation is still pending and is the only external blocker.
 
@@ -128,7 +128,7 @@ Do not add `codex-layout-check.spec.js` back to `.gitignore` or rename it back t
    - Do not claim delivery. Do not switch providers without the owner’s decision.
    - The old autonomous goal (`goal-e88389ca-dace-4b09-9ebb-240a7d692289`) was marked **blocked** at round 3 for this reason. It is not active.
 2. **GSC** is not connected; submit the sitemap when access exists.
-3. **Analytics** is deferred; add matching Privacy copy before enabling anything.
+3. **Analytics** is env-gated only. GA4 and Microsoft Clarity support is deployed but disabled until IDs are configured; add matching Privacy copy before enabling anything.
 4. **Privacy/Terms** still need owner/legal review.
 5. **Trademark/name check** for FunQuiz is open.
 6. **Astro 7 upgrade** is a separate task; do not mix it into the design pass.
@@ -197,7 +197,7 @@ When the owner confirms the Gmail activation click, send one real test message, 
 - **Do not add official IP, real-person likenesses, celebrity faces, or brand logos.** Historical/US-president art stays symbolic still life. Fourth Wing is an original dragon, unofficial fan test. Keep the existing disclaimers.
 - **Do not reintroduce the old brand.** The product is **FunQuiz**; no `SIN/SAINT`, `sinsaint`, or former working name in site copy, PRD, metadata, or art. This was a hard prior requirement.
 - **Do not add remote images/fonts.** All art is local.
-- **Do not add login, database, payment, subscriptions, ads, analytics, or a server runtime.**
+- **Do not add login, database, payment, subscriptions, ads, or a server runtime.** Analytics is limited to the env-gated GA4 / Microsoft Clarity loaders already added to BaseLayout; keep the Privacy page in sync and do not enable them without the owner's IDs.
 - **Do not re-add Games.** The Games nav/section/placeholder was intentionally removed.
 - **Do not use official character art or official sources.** AI illustrations are disclosed in footer, Privacy, Terms; prompt/model manifests live beside images.
 - **Do not “fix” the second hero button by rewriting other copy.** The owner’s exact label is `7 Heavenly Virtues Test`.

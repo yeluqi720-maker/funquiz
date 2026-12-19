@@ -737,11 +737,19 @@ export function initQuiz(): void {
       const analyticsWindow = window as unknown as {
         va?: (...args: unknown[]) => void;
         vaq?: unknown[][];
+        gtag?: (...args: unknown[]) => void;
+        clarity?: (...args: unknown[]) => void;
       };
       if (typeof analyticsWindow.va === "function") {
         analyticsWindow.va("event", { name, ...properties });
       } else if (Array.isArray(analyticsWindow.vaq)) {
         analyticsWindow.vaq.push(["event", { name, ...properties }]);
+      }
+      if (typeof analyticsWindow.gtag === "function") {
+        analyticsWindow.gtag("event", name, properties);
+      }
+      if (typeof analyticsWindow.clarity === "function") {
+        analyticsWindow.clarity("event", name);
       }
     } catch {
       // Analytics must never block the quiz.

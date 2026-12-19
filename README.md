@@ -52,6 +52,7 @@ Every quiz has its own question bank, scoring, tie-break, result copy, FAQs, and
 - Tailwind CSS 4 via Vite
 - TypeScript
 - `@astrojs/sitemap`, `astro-seo`, `sharp`, and local Playwright for QA
+- Optional GA4 and Microsoft Clarity loaders behind `PUBLIC_GA4_ID` / `PUBLIC_CLARITY_ID`; both stay off while unset
 - No login, database, payment, subscription, or server runtime
 
 ## Local commands
@@ -162,8 +163,8 @@ Phase A visual QA passed **16 routes at 390 / 768 / 1440** with **58 screenshots
 Open items:
 
 - FormSubmit activation and one real delivered test message.
-- Google Search Console verification and sitemap submission.
-- Analytics is still disabled: the Vercel Web Analytics endpoint returns 404 and this workspace has no Vercel dashboard/API credentials. Add it only with matching Privacy copy and an owner-approved provider.
+- Google Search Console: the DNS verification TXT exists, but property access, sitemap submission and service-account access are still pending.
+- Analytics IDs are not configured yet. GA4 and Microsoft Clarity support is deployed behind `PUBLIC_GA4_ID` / `PUBLIC_CLARITY_ID`; the Vercel Web Analytics endpoint is still unconfigured.
 - Human legal review of Privacy and Terms.
 - A basic trademark/name check for FunQuiz.
 - Astro 5 dependency advisories (12 total, 2 critical); the Astro 7 upgrade assessment is in `docs/ASTRO_UPGRADE.md`.

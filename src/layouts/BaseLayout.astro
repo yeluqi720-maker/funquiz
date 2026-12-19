@@ -31,6 +31,10 @@ const isQuizPage =
 const headerCtaHref = isQuizPage ? "#quiz" : "/#quiz";
 const aboutCurrent = pathname.startsWith("/about/") ? "page" : undefined;
 const quizzesCurrent = pathname === "/quizzes/" ? "page" : pathname.startsWith("/quizzes/") ? "true" : undefined;
+const ga4Id = String(import.meta.env.PUBLIC_GA4_ID ?? "").trim();
+const clarityId = String(import.meta.env.PUBLIC_CLARITY_ID ?? "").trim();
+const ga4Enabled = /^G-[A-Z0-9]+$/.test(ga4Id);
+const clarityEnabled = /^[A-Za-z0-9]+$/.test(clarityId);
 ---
 
 <!doctype html>
@@ -88,6 +92,40 @@ const quizzesCurrent = pathname === "/quizzes/" ? "page" : pathname.startsWith("
       <link rel="preload" as="image" href={preloadImage} type="image/webp" fetchpriority="high" />
     )}
     {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
+    {ga4Enabled && (
+      <>
+        <script
+          is:inline
+          async
+          src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ga4Id)}`}
+        ></script>
+        <script is:inline define:vars={{ ga4Id }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            window.dataLayer.push(arguments);
+          }
+          window.gtag = gtag;
+          gtag("js", new Date());
+          gtag("config", ga4Id, { anonymize_ip: true });
+        </script>
+      </>
+    )}
+    {clarityEnabled && (
+      <script is:inline define:vars={{ clarityId }}>
+        (function (c, l, a, r, i, t, y) {
+          c[a] =
+            c[a] ||
+            function () {
+              (c[a].q = c[a].q || []).push(arguments);
+            };
+          t = l.createElement(r);
+          t.async = 1;
+          t.src = "https://www.clarity.ms/tag/" + i;
+          y = l.getElementsByTagName(r)[0];
+          y.parentNode.insertBefore(t, y);
+        })(window, document, "clarity", "script", clarityId);
+      </script>
+    )}
     <script is:inline>document.documentElement.classList.add("js");</script>
   </head>
   <body>

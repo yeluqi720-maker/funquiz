@@ -460,7 +460,7 @@ export const historicalFigureQuiz: Quiz = {
   ],
   faqs: [
     {
-      question: "What is this test?",
+      question: "What is the Which Historical Figure Are You? quiz?",
       answer:
         "It is a fourteen-question personality quiz that matches your answers to one of seven historical figures. The figures are used as archetypes, not as historical profiles: Cleopatra, Leonardo da Vinci, Joan of Arc, Ada Lovelace, Marco Polo, Marie Curie, and Napoleon Bonaparte. It is entertainment, not a history exam, a political survey, or a claim of historical authority.",
       plainAnswer:

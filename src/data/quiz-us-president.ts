@@ -291,11 +291,11 @@ export const presidentQuiz: Quiz = {
   ],
   faqs: [
     {
-      question: "What is this test?",
+      question: "What is the US President Quiz?",
       answer:
-        "This is a 14-question entertainment quiz that uses seven US presidents as working styles. It is not a history exam, a civics test, or a voting guide. You answer everyday questions about how you handle work, arguments, and bad news.",
+        "The US President Quiz is a 14-question entertainment quiz that uses seven US presidents as working styles. It is not a history exam, a civics test, or a voting guide. You answer everyday questions about how you handle work, arguments, and bad news.",
       plainAnswer:
-        "This is a 14-question entertainment quiz that uses seven US presidents as working styles. It is not a history exam, a civics test, or a voting guide. You answer everyday questions about how you handle work, arguments, and bad news.",
+        "The US President Quiz is a 14-question entertainment quiz that uses seven US presidents as working styles. It is not a history exam, a civics test, or a voting guide. You answer everyday questions about how you handle work, arguments, and bad news.",
     },
     {
       question: "How many questions does it take?",

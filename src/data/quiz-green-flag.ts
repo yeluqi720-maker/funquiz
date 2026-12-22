@@ -574,7 +574,7 @@ export const greenFlagQuiz: Quiz = {
       eyebrow: "More tests",
       title: "Try another lens",
       intro:
-        "The Attachment Style Quiz is the closest cousin to this one and sits on the other side of the pairing. If you want a different lens, the 7 Heavenly Virtues Test asks what you give rather than what you bring to a relationship. Every test on FunQuiz has its own questions, so you can take them in any order.",
+        "The Attachment Style Quiz is the closest cousin to this one and sits on the other side of the pairing. If you want a different lens, the Seven Heavenly Virtues Test asks what you give rather than what you bring to a relationship. Every test on FunQuiz has its own questions, so you can take them in any order.",
     },
     faqTitle: "Green flag questions, answered",
   },

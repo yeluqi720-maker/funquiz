@@ -294,6 +294,22 @@ async function assertCardCovers(page, expected, label) {
   }
 }
 
+async function assertCardTitleLinks(page, expected, label) {
+  assert.equal(await page.locator(".quiz-card").count(), expected, `${label}: card count`);
+  assert.equal(await page.locator(".quiz-card > a").count(), 0, `${label}: card root must not be the anchor`);
+
+  const pairs = await page.locator(".quiz-card").evaluateAll((cards) =>
+    cards.map((card) => ({
+      title: card.querySelector("h3")?.textContent?.trim(),
+      link: card.querySelector("a.quiz-card__link")?.textContent?.trim(),
+    })),
+  );
+  assert.equal(pairs.length, expected, `${label}: title link pairs`);
+  for (const pair of pairs) {
+    assert.equal(pair.link, pair.title, `${label}: anchor text must be the quiz title`);
+  }
+}
+
 async function assertGridColumns(page, expected, label) {
   const columns = await page
     .locator(".card-grid")
@@ -533,7 +549,7 @@ async function runHomeFlow() {
       await assertHeroButtons(page, `home at ${viewport.width}px`);
       const heroButtons = page.locator(".hero .hero-actions .button");
       assert.equal(await heroButtons.nth(0).innerText(), "Start the test");
-      assert.equal(await heroButtons.nth(1).innerText(), "7 Heavenly Virtues Test");
+      assert.equal(await heroButtons.nth(1).innerText(), "Seven Heavenly Virtues Test");
       for (let index = 0; index < 2; index += 1) {
         await assertSingleLineText(heroButtons.nth(index), `home hero button ${index + 1}`);
       }
@@ -546,13 +562,23 @@ async function runHomeFlow() {
 
       const expectedColumns = viewport.width >= 1000 ? 3 : viewport.width >= 681 ? 2 : 1;
       await assertGridColumns(page, expectedColumns, `home at ${viewport.width}px`);
-      await assertCardCovers(page, 6, `home at ${viewport.width}px`);
+      await assertCardCovers(page, 9, `home at ${viewport.width}px`);
+      await assertCardTitleLinks(page, 9, `home at ${viewport.width}px`);
       assert.equal(
         await page.locator(".quiz-card .card-foot span[aria-hidden]").first().innerText(),
         "→",
         "home: card arrow encoding",
       );
       await assertNoHorizontalOverflow(page, `home after scrolling at ${viewport.width}px`);
+
+      const firstCard = page.locator("article.quiz-card").first();
+      const firstCardLink = await firstCard.locator("a.quiz-card__link").getAttribute("href");
+      await firstCard.scrollIntoViewIfNeeded();
+      const coverBox = await firstCard.locator(".quiz-card__media").boundingBox();
+      await Promise.all([
+        page.waitForURL((url) => url.pathname === firstCardLink),
+        page.mouse.click(coverBox.x + coverBox.width / 2, coverBox.y + coverBox.height / 2),
+      ]);
     } finally {
       await context.close();
     }
@@ -569,7 +595,7 @@ async function runLibraryFlow() {
     try {
       await page.goto(`${BASE}/quizzes/`, { waitUntil: "networkidle" });
       assert.equal(await page.locator("h1").innerText(), "All Quizzes");
-      assert.equal(await page.locator("a.index-card").count(), quizCatalog.length);
+      await assertCardTitleLinks(page, quizCatalog.length, `library at ${viewport.width}px`);
       assert.equal(await page.locator(".library-category").count(), 5);
       assert.equal(await page.locator("h1").count(), 1);
       await assertNoHorizontalOverflow(page, `library at ${viewport.width}px`);

@@ -8,16 +8,14 @@ export interface Props {
 }
 
 const { entry, current = false, label } = Astro.props;
-const Tag = current ? "article" : "a";
 ---
 
-<Tag
+<article
   class:list={[
     "index-card",
     "quiz-card",
     current ? "is-current" : "index-card--link",
   ]}
-  href={current ? undefined : entry.href}
 >
   <span class="tape-label">{label ?? (current ? "You're here" : "Take it")}</span>
   <span class="quiz-card__media">
@@ -32,11 +30,21 @@ const Tag = current ? "article" : "a";
   </span>
   <div class="quiz-card__body">
     <span class="quiz-card__index">No. {String(entry.order).padStart(2, "0")}</span>
-    <h3>{entry.quiz.h1}</h3>
+    <h3>
+      {
+        current ? (
+          <span class="quiz-card__title-text">{entry.quiz.h1}</span>
+        ) : (
+          <a class="card-title-link quiz-card__link" href={entry.href}>
+            <span class="quiz-card__title-text">{entry.quiz.h1}</span>
+          </a>
+        )
+      }
+    </h3>
     <p>{entry.blurb}</p>
     <span class="card-foot">
       <span>{current ? "Current test" : "Take the test"}</span>
       {!current && <span aria-hidden="true">→</span>}
     </span>
   </div>
-</Tag>
+</article>

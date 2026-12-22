@@ -10,8 +10,8 @@ The site is live. The library expansion, contact-form trigger, and production ha
 
 | Route | Quiz | Results | Main cross-test |
 |---|---|---:|---|
-| `/` | Seven Deadly Sins Test | 7 | 7 Heavenly Virtues Test |
-| `/quizzes/7-heavenly-virtues-test/` | 7 Heavenly Virtues Test | 7 | Seven Deadly Sins Test |
+| `/` | Seven Deadly Sins Test | 7 | Seven Heavenly Virtues Test |
+| `/quizzes/7-heavenly-virtues-test/` | Seven Heavenly Virtues Test | 7 | Seven Deadly Sins Test |
 | `/quizzes/love-language-test/` | Love Language Test | 5 | Attachment Style Quiz |
 | `/quizzes/attachment-style-quiz/` | Attachment Style Quiz | 4 | Love Language Test |
 | `/quizzes/green-flag-quiz/` | Green Flag Quiz | 7 | Attachment Style Quiz |
@@ -40,8 +40,8 @@ Every quiz has its own question bank, scoring, tie-break, result copy, FAQs, and
 - `/` remains the Seven Deadly Sins flagship page; `/quizzes/` is the directory.
 - Each quiz page has a unique title, description, H1, canonical, and page-specific OG image.
 - Schema: WebSite + FAQPage on the home; BreadcrumbList + FAQPage on quiz pages; BreadcrumbList + ItemList + FAQPage on the library; BreadcrumbList on inner legal pages.
-- The home links to six featured quizzes and the full library. The header and footer link to the library and the core relationships quizzes.
-- `robots.txt`, `sitemap-index.xml`, `sitemap.xml`, and `llms.txt` are generated at build.
+- The home links to the other nine quizzes and the full library. The header and footer link to the library and the core relationships quizzes.
+- `robots.txt` declares only `/sitemap.xml`; `sitemap-index.xml`, `sitemap.xml`, and `llms.txt` are generated at build.
 - The IndexNow verification key is served at `/65f9e0a4dadc4654b5ae692040cde999.txt`; the sitemap URLs are submitted to IndexNow for Bing/Yandex while GSC access is pending.
 - `vercel.json` sets `trailingSlash: true`, long-lived cache for public assets, and security headers including a tested Content-Security-Policy.
 - The former Games navigation and the “arcade loading” placeholder were removed. There is no empty Games page.
@@ -85,7 +85,7 @@ The smoke now covers all ten quizzes at 1440 and 390, tie-break, saved resume, B
 ## Content and data
 
 - `src/data/quiz-sins.ts` — Seven Deadly Sins content.
-- `src/data/quiz-virtues.ts` — 7 Heavenly Virtues content.
+- `src/data/quiz-virtues.ts` — Seven Heavenly Virtues content.
 - `src/data/quiz-*.ts` — the eight new quizzes.
 - `src/data/quiz-catalog.ts` — the library, categories, poster art, and cross-test mapping.
 - `src/data/quiz-types.ts` — shared data and page-content contracts.
@@ -105,7 +105,7 @@ The smoke now covers all ten quizzes at 1440 and 390, tie-break, saved resume, B
 All ten quiz hero posters are AI-assisted editorial illustrations in one visual system:
 
 - `public/images/gen/chrome-angel.webp` — Seven Deadly Sins hero.
-- `public/images/gen/virtue-halo.webp` — 7 Heavenly Virtues hero.
+- `public/images/gen/virtue-halo.webp` — Seven Heavenly Virtues hero.
 - `public/images/gen/love-language.webp` — Love Language Test hero.
 - `public/images/gen/attachment-style.webp` — Attachment Style Quiz hero.
 - `public/images/gen/green-flag.webp` — Green Flag Quiz hero.

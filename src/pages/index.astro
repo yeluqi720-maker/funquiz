@@ -134,20 +134,19 @@ const structuredData = [webSiteSchema, faqSchema];
         <p class="eyebrow">The library</p>
         <h2 id="tests-title">Find your next result</h2>
         <p>
-          Six quick tests to start with. The full library has ten, each with its own question bank
-          and its own way of reading you. Pick the question that sounds like today.
+          Nine more quick tests. The full library has ten, each with its own question bank and its
+          own way of reading you. Pick the question that sounds like today.
         </p>
       </div>
       <div class="card-grid">
         {
           quizCatalog
-            .filter((entry) => entry.featured)
-            .slice(0, 6)
-            .map((entry) => <QuizCard entry={entry} label="Featured" />)
+            .filter((entry) => entry.href !== "/")
+            .map((entry) => <QuizCard entry={entry} />)
         }
       </div>
       <div class="hero-actions">
-        <a class="button button--secondary" href="/quizzes/">Browse all 10 quizzes</a>
+        <a class="button button--secondary" href="/quizzes/">All Quizzes</a>
       </div>
     </div>
   </section>
@@ -194,7 +193,7 @@ const structuredData = [webSiteSchema, faqSchema];
           </p>
           <div class="hero-actions">
             <a class="button button--secondary" href="/quizzes/7-heavenly-virtues-test/">
-              Take the 7 Heavenly Virtues Test
+              Take the Seven Heavenly Virtues Test
             </a>
           </div>
           <img

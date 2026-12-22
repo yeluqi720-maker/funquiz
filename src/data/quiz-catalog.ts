@@ -81,7 +81,7 @@ export const quizCatalog: QuizCatalogEntry[] = [
       image: "/images/gen/virtue-halo.webp",
       alt: "Original fashion-anime portrait of a fictional young adult with a chrome halo, holographic butterfly clips, an ivory jacket with mint lining, and a berry-red top.",
       kicker: "14 questions",
-      title: "7 Heavenly Virtues Test",
+      title: "Seven Heavenly Virtues Test",
       mark: "07V",
       background: "#B9A4FF",
       accent: "#1C1630",
@@ -304,3 +304,29 @@ export const quizCatalog: QuizCatalogEntry[] = [
     order: 10,
   },
 ];
+
+/**
+ * Pick up to three related quizzes for a quiz page. Priority:
+ * outgoing cross-test, incoming cross-test (so one-way pairs do not leave a
+ * quiz page without a contextual return link), same category, then featured.
+ */
+export function getRelatedQuizzes(entry: QuizCatalogEntry, limit = 3): QuizCatalogEntry[] {
+  const priority = (candidate: QuizCatalogEntry) => {
+    if (candidate.href === entry.quiz.crossTest.href) return 0;
+    if (candidate.quiz.crossTest.href === entry.href) return 1;
+    if (candidate.category === entry.category) return 2;
+    return 3;
+  };
+
+  return quizCatalog
+    .filter((candidate) => candidate.href !== entry.href)
+    .filter(
+      (candidate) =>
+        candidate.href === entry.quiz.crossTest.href ||
+        candidate.quiz.crossTest.href === entry.href ||
+        candidate.category === entry.category ||
+        candidate.featured,
+    )
+    .sort((a, b) => priority(a) - priority(b) || a.order - b.order)
+    .slice(0, limit);
+}

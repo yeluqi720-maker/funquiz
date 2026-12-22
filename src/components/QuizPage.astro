@@ -4,7 +4,7 @@ import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import Quiz from "@/components/Quiz.astro";
 import QuizCard from "@/components/QuizCard.astro";
 import { site } from "@/data/site";
-import { quizCatalog } from "@/data/quiz-catalog";
+import { getRelatedQuizzes } from "@/data/quiz-catalog";
 import type { QuizCatalogEntry } from "@/data/quiz-types";
 
 export interface Props {
@@ -52,20 +52,7 @@ const breadcrumbSchema = {
   })),
 };
 
-const related = quizCatalog
-  .filter((candidate) => candidate.href !== entry.href)
-  .filter(
-    (candidate) =>
-      candidate.href === quiz.crossTest.href ||
-      candidate.category === entry.category ||
-      candidate.featured,
-  )
-  .sort((a, b) => {
-    const aCross = a.href === quiz.crossTest.href ? 0 : 1;
-    const bCross = b.href === quiz.crossTest.href ? 0 : 1;
-    return aCross - bCross || a.order - b.order;
-  })
-  .slice(0, 3);
+const related = getRelatedQuizzes(entry);
 
 const structuredData = [breadcrumbSchema, faqSchema];
 ---
@@ -234,7 +221,8 @@ const structuredData = [breadcrumbSchema, faqSchema];
         {related.map((relatedEntry) => <QuizCard entry={relatedEntry} label={relatedEntry.categoryLabel} />)}
       </div>
       <div class="hero-actions">
-        <a class="button button--secondary" href="/quizzes/">All quizzes</a>
+        <a class="button button--secondary" href="/">Seven Deadly Sins Test</a>
+        <a class="button button--secondary" href="/quizzes/">All Quizzes</a>
       </div>
     </div>
   </section>

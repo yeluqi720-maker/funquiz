@@ -729,13 +729,17 @@
 }
 
 .quiz-card h3 {
-  display: -webkit-box;
+  display: block;
   min-height: 2em;
+  line-height: 1;
+}
+
+.quiz-card__title-text {
+  display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
-  line-height: 1;
 }
 
 .quiz-card__index {
@@ -755,6 +759,15 @@
 .card-title-link:hover {
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+
+/* Keep the whole card clickable while the anchor text stays exactly the quiz title. */
+.quiz-card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
 }
 
 .prose ul,

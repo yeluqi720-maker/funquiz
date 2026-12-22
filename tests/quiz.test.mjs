@@ -5,7 +5,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { quizCatalog } from "../src/data/quiz-catalog.ts";
+import { getRelatedQuizzes, quizCatalog } from "../src/data/quiz-catalog.ts";
 import { scoreQuiz } from "../src/lib/quiz-engine.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -145,7 +145,7 @@ test("each quiz has the expected shape", () => {
     assert.equal(quiz.questions.length, 14, quiz.slug);
     assert.ok([4, 5, 7].includes(quiz.axes.length), `${quiz.slug}: unexpected result count`);
     assert.equal(quiz.results.length, quiz.axes.length, quiz.slug);
-    assert.equal(quiz.faqs.length, 8, quiz.slug);
+    assert.ok(quiz.faqs.length >= 8, quiz.slug);
     assert.equal(new Set(quiz.questions.map((question) => question.prompt)).size, 14, quiz.slug);
     assert.equal(new Set(quiz.axes.map((axis) => axis.id)).size, quiz.axes.length, quiz.slug);
     assert.equal(new Set(quiz.results.map((result) => result.axis)).size, quiz.results.length, quiz.slug);
@@ -299,7 +299,7 @@ test("results and FAQ answers stay inside the PRD word ranges", () => {
 test("SEO titles, descriptions, and H1 lengths fit the SERP limits", () => {
   const exactTitleLengths = new Map([
     ["seven-deadly-sins", 47],
-    ["7-heavenly-virtues", 46],
+    ["7-heavenly-virtues", 50],
   ]);
 
   for (const { quiz } of quizzes) {
@@ -319,20 +319,7 @@ test("new quiz pages carry enough visible copy", () => {
   for (const { quiz } of quizzes) {
     if (!quiz.page) continue;
     const entry = quizCatalog.find((candidate) => candidate.quiz.slug === quiz.slug);
-    const related = quizCatalog
-      .filter((candidate) => candidate.href !== entry.href)
-      .filter(
-        (candidate) =>
-          candidate.href === quiz.crossTest.href ||
-          candidate.category === entry.category ||
-          candidate.featured,
-      )
-      .sort((a, b) => {
-        const aCross = a.href === quiz.crossTest.href ? 0 : 1;
-        const bCross = b.href === quiz.crossTest.href ? 0 : 1;
-        return aCross - bCross || a.order - b.order;
-      })
-      .slice(0, 3);
+    const related = getRelatedQuizzes(entry);
     const copy = [
       quiz.heroEyebrow,
       quiz.h1,
@@ -371,6 +358,36 @@ function pageCopyText(page) {
     page.faqTitle,
   ].join(" ");
 }
+
+test("every quiz has a definition-style What is ...? FAQ", () => {
+  for (const { quiz } of quizzes) {
+    const definition = quiz.faqs.find((faq) => /^What is\b/.test(faq.question));
+    assert.ok(definition, `${quiz.slug}: missing a definition-style What is FAQ`);
+    assert.ok(definition.plainAnswer.length > 0, `${quiz.slug}: empty definition answer`);
+  }
+});
+
+test("every inner quiz has at least three contextual inbound links", () => {
+  const inner = quizCatalog.filter((entry) => entry.href !== "/");
+  const inbound = new Map(quizCatalog.map((entry) => [entry.href, []]));
+
+  // Homepage body cards, /quizzes/ cards, and each quiz page's More tests block.
+  for (const entry of inner) inbound.get(entry.href).push("/");
+  for (const entry of quizCatalog) inbound.get(entry.href).push("/quizzes/");
+  for (const entry of inner) {
+    for (const related of getRelatedQuizzes(entry)) {
+      inbound.get(related.href).push(entry.href);
+    }
+  }
+
+  for (const entry of inner) {
+    const links = inbound.get(entry.href);
+    assert.ok(
+      links.length >= 3,
+      `${entry.href}: only ${links.length} contextual inbound links (${links.join(", ")})`,
+    );
+  }
+});
 
 test("cross-test targets exist and differ between the two originals", () => {
   const sins = quizCatalog.find((entry) => entry.quiz.slug === "seven-deadly-sins");

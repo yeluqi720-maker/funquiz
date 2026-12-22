@@ -3,10 +3,10 @@ import type { Quiz } from "./quiz-types";
 export const virtuesQuiz: Quiz = {
   slug: "7-heavenly-virtues",
   kind: "virtue",
-  seoTitle: "7 Heavenly Virtues Test: Which Virtue Are You?",
+  seoTitle: "Seven Heavenly Virtues Test: Which Virtue Are You?",
   seoDescription:
-    "Take the 7 Heavenly Virtues test and find out which virtue leads your life. 14 quick questions, a shareable result, and the shadow sin that tests it.",
-  h1: "7 Heavenly Virtues Test",
+    "Take the Seven Heavenly Virtues test and find out which virtue leads your life. 14 quick questions, a shareable result, and the shadow sin that tests it.",
+  h1: "Seven Heavenly Virtues Test",
   heroEyebrow: "14 questions · about 2 minutes",
   heroSubtitle:
     "Kindness, patience, humility, or one of the other four. Answer 14 questions to see which virtue shows up most in your life, and which sin pushes against it.",
@@ -214,7 +214,7 @@ export const virtuesQuiz: Quiz = {
       traits: ["Makes room", "Doesn't need the mic", "Steady"],
       color: "#B9A4FF",
       shareLine:
-        "I got Humility, The Quiet Flex, on the 7 Heavenly Virtues Test. The sin that tests me? Pride.",
+        "I got Humility, The Quiet Flex, on the Seven Heavenly Virtues Test. The sin that tests me? Pride.",
     },
     {
       axis: "charity",
@@ -226,7 +226,7 @@ export const virtuesQuiz: Quiz = {
       traits: ["Shares first", "Shows up", "Practical"],
       color: "#FFD24A",
       shareLine:
-        "I got Charity, The Open Hand, on the 7 Heavenly Virtues Test. The sin that tests me? Greed.",
+        "I got Charity, The Open Hand, on the Seven Heavenly Virtues Test. The sin that tests me? Greed.",
     },
     {
       axis: "chastity",
@@ -238,7 +238,7 @@ export const virtuesQuiz: Quiz = {
       traits: ["All-in", "Closes tabs", "Loyal"],
       color: "#FFB7C9",
       shareLine:
-        "I got Chastity, The All-In, on the 7 Heavenly Virtues Test. The sin that tests me? Lust.",
+        "I got Chastity, The All-In, on the Seven Heavenly Virtues Test. The sin that tests me? Lust.",
     },
     {
       axis: "kindness",
@@ -250,7 +250,7 @@ export const virtuesQuiz: Quiz = {
       traits: ["Notices everything", "Makes room", "Low key"],
       color: "#9CE0C2",
       shareLine:
-        "I got Kindness, The Soft Landing, on the 7 Heavenly Virtues Test. The sin that tests me? Envy.",
+        "I got Kindness, The Soft Landing, on the Seven Heavenly Virtues Test. The sin that tests me? Envy.",
     },
     {
       axis: "temperance",
@@ -262,7 +262,7 @@ export const virtuesQuiz: Quiz = {
       traits: ["Knows when to stop", "Even keel", "Keeps the limit"],
       color: "#FFB067",
       shareLine:
-        "I got Temperance, The Steady Hand, on the 7 Heavenly Virtues Test. The sin that tests me? Gluttony.",
+        "I got Temperance, The Steady Hand, on the Seven Heavenly Virtues Test. The sin that tests me? Gluttony.",
     },
     {
       axis: "patience",
@@ -274,7 +274,7 @@ export const virtuesQuiz: Quiz = {
       traits: ["Lets it land", "Gives space", "Steady wait"],
       color: "#FF6B6B",
       shareLine:
-        "I got Patience, The Slow Burn, on the 7 Heavenly Virtues Test. The sin that tests me? Wrath.",
+        "I got Patience, The Slow Burn, on the Seven Heavenly Virtues Test. The sin that tests me? Wrath.",
     },
     {
       axis: "diligence",
@@ -286,12 +286,19 @@ export const virtuesQuiz: Quiz = {
       traits: ["Finishes", "Checks details", "Ships it"],
       color: "#9CC9FF",
       shareLine:
-        "I got Diligence, The Maker, on the 7 Heavenly Virtues Test. The sin that tests me? Sloth.",
+        "I got Diligence, The Maker, on the Seven Heavenly Virtues Test. The sin that tests me? Sloth.",
     },
   ],
   faqs: [
     {
-      question: "What are the 7 heavenly virtues?",
+      question: "What is the Seven Heavenly Virtues Test?",
+      answer:
+        "The Seven Heavenly Virtues Test is a free, 14-question FunQuiz that matches your answers to one of seven virtues: Humility, Charity, Chastity, Kindness, Temperance, Patience, or Diligence. Each result also names the fixed sin that tests it. It is a playful lens for everyday habits, not a religious test or a diagnosis.",
+      plainAnswer:
+        "The Seven Heavenly Virtues Test is a free, 14-question FunQuiz that matches your answers to one of seven virtues: Humility, Charity, Chastity, Kindness, Temperance, Patience, or Diligence. Each result also names the fixed sin that tests it. It is a playful lens for everyday habits, not a religious test or a diagnosis.",
+    },
+    {
+      question: "What are the Seven Heavenly Virtues?",
       answer:
         "They are Humility, Charity, Chastity, Kindness, Temperance, Patience, and Diligence. This test treats them as seven habits or instincts, not as a checklist for being good. The questions are everyday scenes, so you do not need to know the tradition behind the names.",
       plainAnswer:
@@ -382,7 +389,7 @@ export const virtuesQuiz: Quiz = {
         linkLabel: "Take the Seven Deadly Sins Test",
         linkHref: "/",
       },
-      note: "The test is not a scorecard for being good. It uses the virtues as a playful frame for everyday habits, then pairs each result with a fixed sin for contrast. There are no percentages, no rankings, and no right answers. Take it again, change an answer, or clear your local data whenever you like. The goal is a good two minutes, not a final judgment. If the result does not fit, treat it as a prompt to look again: retake the test, or try the other side and see what changes.",
+      note: "The Seven Heavenly Virtues Test is not a scorecard for being good. It uses the virtues as a playful frame for everyday habits, then pairs each result with a fixed sin for contrast. There are no percentages, no rankings, and no right answers. Take it again, change an answer, or clear your local data whenever you like. The goal is a good two minutes, not a final judgment. If the result does not fit, treat it as a prompt to look again: retake the test, or try the other side and see what changes.",
     },
     results: {
       eyebrow: "The seven",
@@ -396,6 +403,6 @@ export const virtuesQuiz: Quiz = {
       intro:
         "The other side of the list is one click away, and there are more ways to get a result. Each test has its own question bank, so pick another and see what changes.",
     },
-    faqTitle: "7 Heavenly Virtues Test FAQ",
+    faqTitle: "Seven Heavenly Virtues Test FAQ",
   },
 };

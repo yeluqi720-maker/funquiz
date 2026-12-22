@@ -283,7 +283,7 @@ async function assertHeroButtons(page, label) {
   assert.equal(metrics.gap, "12px", `${label}: hero column gap`);
   assert.equal(metrics.rowGap, "12px", `${label}: hero row gap`);
   assert.equal(metrics.buttons[0].text, "Start the test");
-  assert.equal(metrics.buttons[1].text, "7 Heavenly Virtues Test");
+  assert.equal(metrics.buttons[1].text, "Seven Heavenly Virtues Test");
   for (const button of metrics.buttons) {
     assert.ok(
       ["flex", "inline-flex"].includes(button.display),

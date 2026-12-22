@@ -11,7 +11,7 @@ export const sinsQuiz: Quiz = {
   heroSubtitle:
     "Pride or sloth? Pick the answer that sounds most like you and find out which of the seven sins fits. You'll also meet the virtue that balances it.",
   heroPrimaryCta: "Start the test",
-  heroSecondaryText: "7 Heavenly Virtues Test",
+  heroSecondaryText: "Seven Heavenly Virtues Test",
   heroSecondaryHref: "/quizzes/7-heavenly-virtues-test/",
   trustLine: "Free. No sign-up. No email.",
   quizHeading: "Which of the seven are you?",
@@ -335,15 +335,15 @@ export const sinsQuiz: Quiz = {
     {
       question: "What is the balancing virtue?",
       answer:
-        "Each sin has a fixed virtue partner: Pride with Humility, Greed with Charity, Lust with Chastity, Envy with Kindness, Gluttony with Temperance, Wrath with Patience, and Sloth with Diligence. The pairing is not scored; you can <a href=\"/quizzes/7-heavenly-virtues-test/\">take the 7 Heavenly Virtues test</a> to see the other side.",
+        "Each sin has a fixed virtue partner: Pride with Humility, Greed with Charity, Lust with Chastity, Envy with Kindness, Gluttony with Temperance, Wrath with Patience, and Sloth with Diligence. The pairing is not scored; you can <a href=\"/quizzes/7-heavenly-virtues-test/\">take the Seven Heavenly Virtues Test</a> to see the other side.",
       plainAnswer:
-        "Each sin has a fixed virtue partner: Pride with Humility, Greed with Charity, Lust with Chastity, Envy with Kindness, Gluttony with Temperance, Wrath with Patience, and Sloth with Diligence. The pairing is not scored; you can take the 7 Heavenly Virtues test to see the other side.",
+        "Each sin has a fixed virtue partner: Pride with Humility, Greed with Charity, Lust with Chastity, Envy with Kindness, Gluttony with Temperance, Wrath with Patience, and Sloth with Diligence. The pairing is not scored; you can take the Seven Heavenly Virtues Test to see the other side.",
     },
   ],
   crossTest: {
-    label: "7 Heavenly Virtues Test",
+    label: "Seven Heavenly Virtues Test",
     href: "/quizzes/7-heavenly-virtues-test/",
-    cta: "Take the 7 Heavenly Virtues Test",
+    cta: "Take the Seven Heavenly Virtues Test",
   },
   resultKindLabel: "Your sin",
   resultRelationLabel: "The virtue that balances it",

@@ -70,7 +70,7 @@ writing. Do not add fields that the type does not allow.
 - The site uses **no** official film, TV, anime, game, book, or celebrity art.
   Do not add remote images, image URLs, or real-person likenesses. All ten quiz
   pages use approved local editorial posters from the quiz catalog; prompt and
-  model manifests live beside them in `public/images/gen/`.
+  model manifests live under `docs/art-manifests/` and are not public.
 
 ### Word limits
 

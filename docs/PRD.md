@@ -1167,7 +1167,7 @@ The `/quizzes/` library page is the new directory. It groups the ten tests into 
 - The result pairing model is unchanged: every result has a fixed partner on another quiz; the original two are reciprocal, the new ones use one-way pair links.
 - The home now shows six featured quizzes plus a link to the library. The Games navigation and placeholder section were removed.
 - The former bespoke virtues page was migrated to the shared `QuizPage` template. The generic template supplies the hero, quiz, how-it-works, result cards, related quizzes, FAQ, breadcrumbs, and page-specific meta.
-- All ten quiz pages now use theme-specific AI-assisted editorial posters in the same Chrome Angel / Chrome Halo visual system. The eight new posters depict original fictional characters, one original dragon, and symbolic still lifes for the historical-figure and US-president quizzes. They contain no real-person likenesses, official characters, remote images, or text. Prompt and model manifests are stored beside each file in `public/images/gen/`.
+- All ten quiz pages now use theme-specific AI-assisted editorial posters in the same Chrome Angel / Chrome Halo visual system. The eight new posters depict original fictional characters, one original dragon, and symbolic still lifes for the historical-figure and US-president quizzes. They contain no real-person likenesses, official characters, remote images, or text. Prompt and model manifests are stored under `docs/art-manifests/` and are not publicly served.
 - The new content rules are in `docs/QUIZ_CONTENT_SPEC.md`.
 
 ### 16.3 SEO and structure

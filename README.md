@@ -98,7 +98,7 @@ The smoke now covers all ten quizzes at 1440 and 390, tie-break, saved resume, B
 - `src/components/FeedbackForm.astro` — contact form with FormSubmit and source-site fields.
 - `docs/QUIZ_CONTENT_SPEC.md` — content and scoring rules for the expanded library.
 
-`npm test` checks 14 questions per quiz, four options and four distinct axes per question, balanced axis counts, reachable results, tie-breaks, 100,000 seeded random runs per quiz, result/FAQ word ranges, pair-label integrity, SEO limits, page-copy minimums, and the ten local 4:5 hero posters and ten local 16:10 card covers with their prompt manifests.
+`npm test` checks 14 questions per quiz, four options and four distinct axes per question, balanced axis counts, reachable results, tie-breaks, 100,000 seeded random runs per quiz, result/FAQ word ranges, pair-label integrity, SEO limits, page-copy minimums, and the ten local 4:5 hero posters and ten local 16:10 card covers with their prompt manifests under `docs/art-manifests/`.
 
 ## AI-assisted illustrations
 
@@ -115,7 +115,7 @@ All ten quiz hero posters are AI-assisted editorial illustrations in one visual 
 - `public/images/gen/historical-figure.webp` — Which Historical Figure Are You? hero.
 - `public/images/gen/us-president.webp` — US President Quiz hero.
 
-The eight new posters use original fictional characters, an original dragon, and symbolic still lifes for history and presidents; none depicts real people. Prompt and model records are stored next to each image as `.webp.json`. Each quiz also has a dedicated 16:10 card cover in `public/images/gen/covers/`, generated in the same visual system with its own `.webp.json` manifest. The decorative stickers and print textures are original local SVG assets; provenance is in `public/assets/zine/manifest.json`. The footer, Privacy page, and Terms page disclose AI assistance.
+The eight new posters use original fictional characters, an original dragon, and symbolic still lifes for history and presidents; none depicts real people. Prompt and model records are stored under `docs/art-manifests/` (mirroring the `public/images/gen/` layout) as `.webp.json` and are not served. Each quiz also has a dedicated 16:10 card cover in `public/images/gen/covers/`, generated in the same visual system with its own manifest under `docs/art-manifests/covers/`. The decorative stickers and print textures are original local SVG assets; provenance is in `public/assets/zine/manifest.json`. The Privacy and Terms pages disclose AI assistance; the footer uses a short free/no-sign-up note.
 
 ## Contact form
 

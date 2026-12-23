@@ -23,7 +23,7 @@ FunQuiz is a static Astro quiz library with ten browser-only quizzes:
 - Keep Retake, Clear local data, resume, tie-break, and local share-card downloads working without a backend.
 - Keep the cross-test pair targets valid. The two original quizzes are reciprocal; the new quizzes use one-way pair links.
 - Keep the Contact feedback form with FormSubmit, `yeluqi720@gmail.com` as the target, source-site fields, and the direct email fallback.
-- Keep the footer and Privacy disclosure for AI-assisted illustrations. Every quiz hero poster and 16:10 quiz-card cover is an AI-assisted editorial illustration in the same visual system, recorded with its prompt and model manifest. Historical and president posters and covers stay symbolic still lifes; never depict real people.
+- Keep the Privacy disclosure for AI-assisted illustrations. Do not put AI-assisted wording in the footer. Every quiz hero poster and 16:10 quiz-card cover is an AI-assisted editorial illustration in the same visual system, recorded with its prompt and model manifest under `docs/art-manifests/` (not public). Historical and president posters and covers stay symbolic still lifes; never depict real people.
 - Keep all art, fonts, and scripts local. Do not add remote images, remote fonts, official characters, logos, or existing-game assets.
 - The Fourth Wing, Love Language, Attachment, historical, and US-president quizzes must keep their respective unofficial / not-a-diagnosis / not-a-political-survey disclaimers.
 - Do not add login, database, payment, subscriptions, advertising, or a server runtime.

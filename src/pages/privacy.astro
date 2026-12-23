@@ -5,7 +5,7 @@ import { site } from "@/data/site";
 
 const title = "Privacy Policy - FunQuiz";
 const description =
-  "How FunQuiz handles browser storage, the contact form, and AI-assisted illustrations.";
+  "How FunQuiz handles browser storage, the contact form, and your data.";
 const canonical = new URL("/privacy/", site.url).href;
 const breadcrumbs = [{ label: "Home", href: "/" }, { label: "Privacy" }];
 const breadcrumbSchema = {
@@ -78,14 +78,14 @@ const analyticsLabels = [
       </p>
       <p>
         You can also email <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> directly.
-        We do not promise a response time.
+        We read every message and reply as soon as we can.
       </p>
 
       <h2>AI-assisted illustrations</h2>
       <p>
         The quiz hero posters and the 16:10 quiz-card covers are AI-assisted editorial illustrations
-        made in one visual system. Prompt and model records are stored next to each image file. They
-        are not photos of real people, are not based on an existing anime, game, film, or franchise
+        made in one visual system. Prompt and model records are kept internally with the site's art
+        records. They are not photos of real people, are not based on an existing anime, game, film, or franchise
         character, and contain no user data. The historical-figure and US-president posters and
         covers use symbolic still lifes rather than likenesses. The result cards are generated in
         your browser, and the decorative stickers and print textures are original local SVG assets.

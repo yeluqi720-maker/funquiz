@@ -11,6 +11,10 @@ import { scoreQuiz } from "../src/lib/quiz-engine.ts";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const quizzes = quizCatalog.map((entry) => ({ quiz: entry.quiz, href: entry.href }));
 
+function manifestPathFor(imagePath) {
+  return `${path.join(root, "docs", "art-manifests", imagePath.replace(/^\/images\/gen\//, ""))}.json`;
+}
+
 function answersForTarget(quiz, target) {
   return quiz.questions.map((question) => {
     const matching = question.options.find((option) => option.axis === target);
@@ -68,7 +72,8 @@ test("every quiz has a local 4:5 editorial hero poster with provenance", async (
 
     const imageFile = path.join(root, "public", entry.poster.image.replace(/^\//, ""));
     assert.ok(existsSync(imageFile), `${entry.href}: missing ${entry.poster.image}`);
-    assert.ok(existsSync(`${imageFile}.json`), `${entry.href}: missing poster prompt manifest`);
+    assert.ok(existsSync(manifestPathFor(entry.poster.image)), `${entry.href}: missing poster prompt manifest`);
+    assert.ok(!existsSync(`${imageFile}.json`), `${entry.href}: poster manifest must not be public`);
 
     const stats = statSync(imageFile);
     assert.ok(stats.size <= 250 * 1024, `${entry.href}: poster is ${(stats.size / 1024).toFixed(0)} KB`);
@@ -101,7 +106,8 @@ test("every quiz card has a local 16:10 cover with provenance", async () => {
 
     const imageFile = path.join(root, "public", cover.image.replace(/^\//, ""));
     assert.ok(existsSync(imageFile), `${entry.href}: missing ${cover.image}`);
-    assert.ok(existsSync(`${imageFile}.json`), `${entry.href}: missing cover prompt manifest`);
+    assert.ok(existsSync(manifestPathFor(cover.image)), `${entry.href}: missing cover prompt manifest`);
+    assert.ok(!existsSync(`${imageFile}.json`), `${entry.href}: cover manifest must not be public`);
 
     const stats = statSync(imageFile);
     assert.ok(stats.size <= 250 * 1024, `${entry.href}: cover is ${(stats.size / 1024).toFixed(0)} KB`);
@@ -112,7 +118,7 @@ test("every quiz card has a local 16:10 cover with provenance", async () => {
     assert.equal(metadata.height, 750, `${entry.href}: cover height`);
     assert.equal(metadata.width * 10, metadata.height * 16, `${entry.href}: cover ratio`);
 
-    const manifest = JSON.parse(readFileSync(`${imageFile}.json`, "utf8"));
+    const manifest = JSON.parse(readFileSync(manifestPathFor(cover.image), "utf8"));
     const sha256 = crypto.createHash("sha256").update(readFileSync(imageFile)).digest("hex");
     assert.equal(manifest.sha256, sha256, `${entry.href}: cover manifest hash`);
   }

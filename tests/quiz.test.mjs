@@ -129,7 +129,17 @@ test("quiz cards render cover images instead of typographic initials", () => {
 test("footer labels stay outside the page heading outline", () => {
   const source = readFileSync(path.join(root, "src/layouts/BaseLayout.astro"), "utf8");
   assert.doesNotMatch(source, /<h2 class="footer-heading">/);
-  assert.equal((source.match(/<p class="footer-heading">/g) ?? []).length, 2);
+  assert.equal((source.match(/<p class="footer-heading">/g) ?? []).length, 3);
+});
+
+test("footer links every quiz in the catalog", () => {
+  const source = readFileSync(path.join(root, "src/layouts/BaseLayout.astro"), "utf8");
+  for (const entry of quizCatalog) {
+    assert.ok(
+      source.includes(`href="${entry.href}"`),
+      `footer is missing a link to ${entry.href}`,
+    );
+  }
 });
 
 test("the IndexNow key file is present at the site root", () => {

@@ -1270,6 +1270,18 @@ a {
   text-transform: none;
 }
 
+.footer-base .footer-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.footer-base .footer-badge img {
+  display: block;
+  height: 40px;
+  width: auto;
+}
+
 @supports not (overflow: clip) {
   html,
   body {

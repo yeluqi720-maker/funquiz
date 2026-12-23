@@ -11,6 +11,7 @@ export interface Props {
   preloadImage?: string;
   noindex?: boolean;
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
+  backlinkBadge?: boolean;
 }
 
 const {
@@ -21,6 +22,7 @@ const {
   preloadImage,
   noindex = false,
   structuredData,
+  backlinkBadge = false,
 } = Astro.props;
 
 const jsonLd = structuredData ? JSON.stringify(structuredData) : "";
@@ -211,6 +213,23 @@ const clarityEnabled = /^[A-Za-z0-9]+$/.test(clarityId);
       </div>
       <div class="container footer-base">
         <p class="footer-note">For fun, not a diagnosis. Some illustrations are AI-assisted.</p>
+        {
+          backlinkBadge && (
+            <a
+              class="footer-badge"
+              href="https://backlinkdirs.com/item/funquiz"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <img
+                src="https://backlinkdirs.com/badges/badge-listed-dark.svg"
+                alt="Listed on Backlink Dirs"
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+          )
+        }
         <p>&copy; <span data-year></span> {site.name}</p>
       </div>
     </footer>

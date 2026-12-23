@@ -1282,6 +1282,10 @@ a {
   width: auto;
 }
 
+.footer-base .footer-badge--xinquji img {
+  height: 54px;
+}
+
 @supports not (overflow: clip) {
   html,
   body {

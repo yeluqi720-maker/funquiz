@@ -215,19 +215,36 @@ const clarityEnabled = /^[A-Za-z0-9]+$/.test(clarityId);
         <p class="footer-note">For fun, not a diagnosis. Some illustrations are AI-assisted.</p>
         {
           backlinkBadge && (
-            <a
-              class="footer-badge"
-              href="https://backlinkdirs.com/item/funquiz"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <img
-                src="https://backlinkdirs.com/badges/badge-listed-dark.svg"
-                alt="Listed on Backlink Dirs"
-                loading="lazy"
-                decoding="async"
-              />
-            </a>
+            <>
+              <a
+                class="footer-badge"
+                href="https://backlinkdirs.com/item/funquiz"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <img
+                  src="https://backlinkdirs.com/badges/badge-listed-dark.svg"
+                  alt="Listed on Backlink Dirs"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </a>
+              <a
+                class="footer-badge footer-badge--xinquji"
+                href="https://xinquji.com"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <img
+                  src="https://xinquji.com/badge"
+                  alt="Featured on 新趣集"
+                  width="200"
+                  height="54"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </a>
+            </>
           )
         }
         <p>&copy; <span data-year></span> {site.name}</p>

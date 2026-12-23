@@ -1245,6 +1245,34 @@ a {
   color: var(--color-accent2);
 }
 
+.footer-more-tests summary {
+  list-style: none;
+  cursor: default;
+}
+
+.footer-more-tests summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .footer-more-tests summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+  }
+
+  .footer-more-tests summary::after {
+    content: "+";
+    font-size: 0.9rem;
+    line-height: 1;
+  }
+
+  .footer-more-tests[open] summary::after {
+    content: "−";
+  }
+}
+
 .footer-base {
   display: flex;
   flex-wrap: wrap;

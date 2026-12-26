@@ -41,7 +41,7 @@ Every quiz has its own question bank, scoring, tie-break, result copy, FAQs, and
 - Each quiz page has a unique title, description, H1, canonical, and page-specific OG image.
 - Schema: WebSite + FAQPage on the home; BreadcrumbList + FAQPage on quiz pages; BreadcrumbList + ItemList + FAQPage on the library; BreadcrumbList on inner legal pages.
 - The home links to the other nine quizzes and the full library. The header and footer link to the library and the core relationships quizzes.
-- `robots.txt` declares only `https://www.funquiz.lol/sitemap/sitemap.xml`; the sitemap under `/sitemap/` (with `/sitemap/sitemap-index.xml`) and `llms.txt` are generated at build. The legacy `/sitemap.xml`, `/sitemap-index.xml`, and `/sitemap-0.xml` copies stay reachable for older submissions.
+- `robots.txt` declares only `https://www.funquiz.lol/sitemap/sitemap.xml`; the sitemap under `/sitemap/` and `llms.txt` are generated at build. `/sitemap.xml` remains as the default-path copy; the old `/sitemap-index.xml`, `/sitemap-0.xml`, `/sitemap/sitemap-index.xml`, and `/sitemap/sitemap-0.xml` URLs 308-redirect to the canonical sitemap so Google does not crawl them as content.
 - The IndexNow verification key is served at `/65f9e0a4dadc4654b5ae692040cde999.txt`; the sitemap URLs are submitted to IndexNow for Bing/Yandex while GSC access is pending.
 - `vercel.json` sets `trailingSlash: true`, long-lived cache for public assets, and security headers including a tested Content-Security-Policy.
 - The former Games navigation and the “arcade loading” placeholder were removed. There is no empty Games page.

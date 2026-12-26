@@ -8,10 +8,13 @@
  *   https://<domain>/sitemap/sitemap.xml
  *
  * For a single chunk that file is the urlset itself (all URLs, no index hop);
- * for a multi-chunk site it is the sitemap index. The legacy root paths
- * (/sitemap.xml, /sitemap-index.xml, /sitemap-N.xml) remain as copies so older
- * submissions keep resolving. The build output is still the only source of
- * truth: this script only copies and relocates, never invents URLs.
+ * for a multi-chunk site it is the sitemap index. Only the default-path
+ * /sitemap.xml is kept as a copy. The old index and chunk URLs
+ * (/sitemap-index.xml, /sitemap-0.xml, /sitemap/sitemap-index.xml) are removed
+ * from the build and 308-redirected in vercel.json to the canonical file, so
+ * Google stops treating them as crawlable content URLs. The build output is
+ * still the only source of truth: this script only copies and relocates, never
+ * invents URLs.
  *
  * Usage: node scripts/sitemap-alias.mjs [--dist dist]
  * Exit codes: 0 ok, 1 missing or invalid build output.
@@ -107,28 +110,32 @@ async function main() {
   await fs.rm(outputDir, { recursive: true, force: true });
   await fs.mkdir(outputDir, { recursive: true });
 
-  for (const name of chunkNames) {
-    await fs.writeFile(path.join(outputDir, name), chunks.get(name), "utf8");
+  const singleChunk = chunkNames.length === 1;
+  let canonicalXml;
+
+  if (singleChunk) {
+    canonicalXml = chunks.get(chunkNames[0]);
+  } else {
+    for (const name of chunkNames) {
+      await fs.writeFile(path.join(outputDir, name), chunks.get(name), "utf8");
+    }
+    canonicalXml = buildIndex(siteOrigin, chunkNames);
   }
 
-  const singleChunk = chunkNames.length === 1;
-  const indexXml = singleChunk
-    ? buildIndex(siteOrigin, ["sitemap.xml"])
-    : buildIndex(siteOrigin, chunkNames);
-  const canonicalXml = singleChunk ? chunks.get(chunkNames[0]) : indexXml;
-
   await fs.writeFile(path.join(outputDir, "sitemap.xml"), canonicalXml, "utf8");
-  await fs.writeFile(path.join(outputDir, "sitemap-index.xml"), indexXml, "utf8");
 
-  // Legacy aliases from the previous /sitemap.xml setup.
+  // Keep only the default-path copy; the old index/chunk URLs are redirected.
   await fs.writeFile(path.join(distDir, "sitemap.xml"), canonicalXml, "utf8");
-  await fs.writeFile(path.join(distDir, "sitemap-index.xml"), indexXml, "utf8");
+  for (const name of ["sitemap-index.xml", ...chunkNames]) {
+    await fs.rm(path.join(distDir, name), { force: true });
+  }
 
   console.log(
     `sitemap/sitemap.xml -> ${singleChunk ? `urlset (${seen.size} URLs)` : `sitemap index (${chunkNames.length} chunks, ${seen.size} URLs)`}`,
   );
   console.log(`robots/canonical origin: ${siteOrigin}`);
-  console.log("legacy aliases: /sitemap.xml, /sitemap-index.xml, /sitemap-N.xml");
+  console.log("default-path copy: /sitemap.xml");
+  console.log("legacy sitemap-index.xml and sitemap-N.xml removed; vercel.json redirects them");
   return 0;
 }
 

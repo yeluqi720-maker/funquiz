@@ -12,7 +12,7 @@ export const GET: APIRoute = ({ site }) => {
     "",
     "# AI crawlers: retrieval and citation allowed. Remove a block to opt out.",
     ...AI_CRAWLERS.flatMap((bot) => [`User-agent: ${bot}`, "Allow: /", ""]),
-    `Sitemap: ${new URL("sitemap.xml", siteUrl).toString()}`,
+    `Sitemap: ${new URL("sitemap/sitemap.xml", siteUrl).toString()}`,
     "",
   ].join("\n");
 

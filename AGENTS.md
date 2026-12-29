@@ -63,6 +63,6 @@ Run the library's project quality gate from `D:\知识库\tools\codex-starter-li
 - The site is deployed on Vercel at https://www.funquiz.lol; DNS is verified for www and apex. `vercel.json` uses explicit 301s for the four legacy sitemap URLs; the apex → www redirect is handled at the Vercel domain layer (currently 308, not app-defined).
 - The ten-quiz library, Phase A design fixes, and `vercel.json` hardening are deployed and verified; the production smoke passes all ten quizzes under the CSP.
 - Google Search Console property `sc-domain:funquiz.lol` exists, but API/service-account access is not configured in this workspace. The IndexNow key is live and the 15 sitemap URLs are submitted for Bing/Yandex.
-- Analytics is disabled: no GA4/Clarity IDs are configured and the Vercel Web Analytics endpoint is not enabled. Vercel CLI access is available for project settings.
+- Vercel Web Analytics is enabled in Production via `PUBLIC_VERCEL_ANALYTICS=1` (cookieless; matches the PRD's no-GA4 rule). GA4 and Clarity IDs are not configured. Vercel CLI access is available for project settings.
 - Privacy and Terms still need owner/legal review.
 - The Astro 5 dependency advisories are tracked in `docs/ASTRO_UPGRADE.md`; the Astro 7 upgrade is a separate task.

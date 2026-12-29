@@ -741,9 +741,9 @@ export function initQuiz(): void {
         clarity?: (...args: unknown[]) => void;
       };
       if (typeof analyticsWindow.va === "function") {
-        analyticsWindow.va("event", { name, ...properties });
+        analyticsWindow.va("event", { name, data: properties });
       } else if (Array.isArray(analyticsWindow.vaq)) {
-        analyticsWindow.vaq.push(["event", { name, ...properties }]);
+        analyticsWindow.vaq.push(["event", { name, data: properties }]);
       }
       if (typeof analyticsWindow.gtag === "function") {
         analyticsWindow.gtag("event", name, properties);

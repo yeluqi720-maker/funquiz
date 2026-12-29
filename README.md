@@ -52,7 +52,7 @@ Every quiz has its own question bank, scoring, tie-break, result copy, FAQs, and
 - Tailwind CSS 4 via Vite
 - TypeScript
 - `@astrojs/sitemap`, `astro-seo`, `sharp`, and local Playwright for QA
-- Optional GA4 and Microsoft Clarity loaders behind `PUBLIC_GA4_ID` / `PUBLIC_CLARITY_ID`; both stay off while unset
+- Vercel Web Analytics (cookieless) behind `PUBLIC_VERCEL_ANALYTICS=1`; optional GA4 and Microsoft Clarity loaders behind `PUBLIC_GA4_ID` / `PUBLIC_CLARITY_ID` remain off while unset
 - No login, database, payment, subscription, or server runtime
 
 ## Local commands
@@ -164,7 +164,7 @@ Open items:
 
 - FormSubmit activation and one real delivered test message.
 - Google Search Console: property `sc-domain:funquiz.lol` exists, but API/service-account access is not configured in this workspace; sitemap submission and readback remain owner-side actions.
-- Analytics IDs are not configured yet. GA4 and Microsoft Clarity support is deployed behind `PUBLIC_GA4_ID` / `PUBLIC_CLARITY_ID`; the Vercel Web Analytics endpoint is still unconfigured.
+- Vercel Web Analytics is enabled in Production via `PUBLIC_VERCEL_ANALYTICS=1` (cookieless). GA4 and Microsoft Clarity remain unconfigured behind `PUBLIC_GA4_ID` / `PUBLIC_CLARITY_ID`.
 - Human legal review of Privacy and Terms.
 - A basic trademark/name check for FunQuiz.
 - Astro 5 dependency advisories (12 total, 2 critical); the Astro 7 upgrade assessment is in `docs/ASTRO_UPGRADE.md`.

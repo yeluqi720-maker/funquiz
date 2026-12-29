@@ -37,6 +37,7 @@ const ga4Id = String(import.meta.env.PUBLIC_GA4_ID ?? "").trim();
 const clarityId = String(import.meta.env.PUBLIC_CLARITY_ID ?? "").trim();
 const ga4Enabled = /^G-[A-Z0-9]+$/.test(ga4Id);
 const clarityEnabled = /^[A-Za-z0-9]+$/.test(clarityId);
+const vercelAnalytics = String(import.meta.env.PUBLIC_VERCEL_ANALYTICS ?? "").trim() === "1";
 ---
 
 <!doctype html>
@@ -127,6 +128,14 @@ const clarityEnabled = /^[A-Za-z0-9]+$/.test(clarityId);
           y.parentNode.insertBefore(t, y);
         })(window, document, "clarity", "script", clarityId);
       </script>
+    )}
+    {vercelAnalytics && (
+      <>
+        <script is:inline>
+          window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+        </script>
+        <script is:inline defer src="/_vercel/insights/script.js"></script>
+      </>
     )}
     <script is:inline>document.documentElement.classList.add("js");</script>
   </head>

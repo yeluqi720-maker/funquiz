@@ -20,7 +20,9 @@ const ga4Id = String(import.meta.env.PUBLIC_GA4_ID ?? "").trim();
 const clarityId = String(import.meta.env.PUBLIC_CLARITY_ID ?? "").trim();
 const ga4Enabled = /^G-[A-Z0-9]+$/.test(ga4Id);
 const clarityEnabled = /^[A-Za-z0-9]+$/.test(clarityId);
+const vercelAnalytics = String(import.meta.env.PUBLIC_VERCEL_ANALYTICS ?? "").trim() === "1";
 const analyticsLabels = [
+  ...(vercelAnalytics ? ["Vercel Web Analytics"] : []),
   ...(ga4Enabled ? ["Google Analytics 4"] : []),
   ...(clarityEnabled ? ["Microsoft Clarity"] : []),
 ];
@@ -37,7 +39,7 @@ const analyticsLabels = [
     <div class="container narrow">
       <p class="eyebrow">Trust</p>
       <h1>Privacy Policy</h1>
-      <p class="legal-meta">Last updated: December 19, 2026</p>
+      <p class="legal-meta">Last updated: December 29, 2026</p>
 
       <h2>What stays in your browser</h2>
       <p>
@@ -56,10 +58,11 @@ const analyticsLabels = [
       <h2>Analytics</h2>
       {analyticsLabels.length > 0 ? (
         <p>
-          This build loads {analyticsLabels.join(", ")}. Google Analytics 4 and Microsoft Clarity
-          may set cookies or similar identifiers and receive page views and interaction events such
-          as quiz starts, results, shares and downloads. They do not receive your quiz answers or
-          local browser data.
+          This build loads {analyticsLabels.join(", ")}. Vercel Web Analytics is cookieless and does
+          not set cookies. Google Analytics 4 and Microsoft Clarity may set cookies or similar
+          identifiers and receive page views and interaction events such as quiz starts, results,
+          shares and downloads. These providers do not receive your quiz answers or local browser
+          data.
         </p>
       ) : (
         <p>

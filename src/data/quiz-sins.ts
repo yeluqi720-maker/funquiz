@@ -3,9 +3,9 @@ import type { Quiz } from "./quiz-types";
 export const sinsQuiz: Quiz = {
   slug: "seven-deadly-sins",
   kind: "sin",
-  seoTitle: "Seven Deadly Sins Test: Which of the 7 Are You?",
+  seoTitle: "Seven Deadly Sins Test & Quiz: Which of the 7 Are You?",
   seoDescription:
-    "Find out which of the Seven Deadly Sins you are in 14 quick questions. Get a shareable result and the virtue that balances it. Free, no sign-up.",
+    "Take the Seven Deadly Sins test or quiz: 14 quick questions reveal which sin fits you. Get a shareable result and the balancing virtue. Free, no sign-up.",
   h1: "Seven Deadly Sins Test",
   heroEyebrow: "14 questions · about 2 minutes",
   heroSubtitle:
@@ -284,14 +284,14 @@ export const sinsQuiz: Quiz = {
   ],
   faqs: [
     {
-      question: "What is the Seven Deadly Sins test?",
+      question: "Seven deadly sins quiz: what is it?",
       answer:
         "It is a 14-question personality quiz that matches your answers to one of the seven deadly sins: Pride, Greed, Lust, Envy, Gluttony, Wrath, or Sloth. It is written for fun, not as a religious test or a diagnosis.",
       plainAnswer:
         "It is a 14-question personality quiz that matches your answers to one of the seven deadly sins: Pride, Greed, Lust, Envy, Gluttony, Wrath, or Sloth. It is written for fun, not as a religious test or a diagnosis.",
     },
     {
-      question: "How many questions are in the test?",
+      question: "How many questions are in the seven deadly sins quiz?",
       answer:
         "There are 14 questions, each with four options, and no timer. You can go back and change an answer before you finish. The whole thing takes about two minutes.",
       plainAnswer:

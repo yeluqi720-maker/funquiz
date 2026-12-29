@@ -11,7 +11,7 @@
  * for a multi-chunk site it is the sitemap index. Only the default-path
  * /sitemap.xml is kept as a copy. The old index and chunk URLs
  * (/sitemap-index.xml, /sitemap-0.xml, /sitemap/sitemap-index.xml) are removed
- * from the build and 308-redirected in vercel.json to the canonical file, so
+ * from the build and 301-redirected in vercel.json to the canonical file, so
  * Google stops treating them as crawlable content URLs. The build output is
  * still the only source of truth: this script only copies and relocates, never
  * invents URLs.
@@ -135,7 +135,7 @@ async function main() {
   );
   console.log(`robots/canonical origin: ${siteOrigin}`);
   console.log("default-path copy: /sitemap.xml");
-  console.log("legacy sitemap-index.xml and sitemap-N.xml removed; vercel.json redirects them");
+  console.log("legacy sitemap-index.xml and sitemap-N.xml removed; vercel.json 301-redirects them");
   return 0;
 }
 

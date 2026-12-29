@@ -128,7 +128,7 @@ const structuredData = [breadcrumbSchema, itemListSchema, faqSchema];
     </div>
   </section>
 
-  <section class="section" id="library" aria-labelledby="library-title">
+  <section class="section" id="library" aria-labelledby="library-title" data-module="catalog">
     <div class="container">
       <div class="section-head">
         <p class="eyebrow">The library</p>
@@ -144,7 +144,7 @@ const structuredData = [breadcrumbSchema, itemListSchema, faqSchema];
           const entries = quizCatalog.filter((entry) => entry.category === category.id);
           if (entries.length === 0) return null;
           return (
-            <section class="library-category" aria-labelledby={`category-${category.id}`}>
+            <section class="library-category" aria-labelledby={`category-${category.id}`} data-module="categories">
               <div class="section-head">
                 <p class="eyebrow">{String(entries.length).padStart(2, "0")} quizzes</p>
                 <h2 id={`category-${category.id}`}>{category.label}</h2>
@@ -162,7 +162,7 @@ const structuredData = [breadcrumbSchema, itemListSchema, faqSchema];
     </div>
   </section>
 
-  <section class="section" id="how" aria-labelledby="how-title">
+  <section class="section" id="how" aria-labelledby="how-title" data-module="how-to">
     <div class="container">
       <div class="section-head">
         <p class="eyebrow">How it works</p>
@@ -212,7 +212,7 @@ const structuredData = [breadcrumbSchema, itemListSchema, faqSchema];
     </div>
   </section>
 
-  <section class="section" id="faq" aria-labelledby="faq-title">
+  <section class="section" id="faq" aria-labelledby="faq-title" data-module="faq">
     <div class="container">
       <div class="section-head">
         <p class="eyebrow">FAQ</p>

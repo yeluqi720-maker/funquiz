@@ -281,7 +281,7 @@ const PAGE_CARDS = [
   },
   {
     file: "og/7-heavenly-virtues-test.png",
-    name: "7 Heavenly Virtues Test",
+    name: "Seven Heavenly Virtues Test",
     description:
       "14 quick questions. One of the seven virtues. A shareable result and the sin that tests it.",
   },

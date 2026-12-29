@@ -41,7 +41,7 @@ Every quiz has its own question bank, scoring, tie-break, result copy, FAQs, and
 - Each quiz page has a unique title, description, H1, canonical, and page-specific OG image.
 - Schema: WebSite + FAQPage on the home; BreadcrumbList + FAQPage on quiz pages; BreadcrumbList + ItemList + FAQPage on the library; BreadcrumbList on inner legal pages.
 - The home links to the other nine quizzes and the full library. The header and footer link to the library and the core relationships quizzes.
-- `robots.txt` declares only `https://www.funquiz.lol/sitemap/sitemap.xml`; the sitemap under `/sitemap/` and `llms.txt` are generated at build. `/sitemap.xml` remains as the default-path copy; the old `/sitemap-index.xml`, `/sitemap-0.xml`, `/sitemap/sitemap-index.xml`, and `/sitemap/sitemap-0.xml` URLs 308-redirect to the canonical sitemap so Google does not crawl them as content.
+- `robots.txt` declares only `https://www.funquiz.lol/sitemap/sitemap.xml`; the sitemap under `/sitemap/` and `llms.txt` are generated at build. `/sitemap.xml` remains as the default-path copy; the old `/sitemap-index.xml`, `/sitemap-0.xml`, `/sitemap/sitemap-index.xml`, and `/sitemap/sitemap-0.xml` URLs 301-redirect to the canonical sitemap so Google does not crawl them as content.
 - The IndexNow verification key is served at `/65f9e0a4dadc4654b5ae692040cde999.txt`; the sitemap URLs are submitted to IndexNow for Bing/Yandex while GSC access is pending.
 - `vercel.json` sets `trailingSlash: true`, long-lived cache for public assets, and security headers including a tested Content-Security-Policy.
 - The former Games navigation and the “arcade loading” placeholder were removed. There is no empty Games page.
@@ -135,35 +135,35 @@ Examples: `funquiz.quiz.v1.seven-deadly-sins`, `funquiz.quiz.v1.us-president`, a
 
 ## Deployment
 
-- Production domain: `https://www.funquiz.lol` (www canonical; apex redirects 308 to www)
+- Production domain: `https://www.funquiz.lol` (www canonical; apex redirects to www at the Vercel domain layer, currently 308)
 - GitHub repository: https://github.com/yeluqi720-maker/funquiz
 - Vercel project: `funquiz` (team scope `yelvs-projects-8fd85021`; project ID `prj_SO81beVMEtqFcKtRV2Irg7kOPPXY`)
 - Vercel settings: Astro preset; install `npm ci`; build `npm run build`; output `dist`; Node 26.x; production branch `main`; Git commit status on
 - Production URL: https://www.funquiz.lol
 - Custom domain: Name.com DNS remains in place; `A @ 216.198.79.1`, `A @ 64.29.17.1`, `CNAME www 987b955c7a7cf170.vercel-dns-017.com.`; Vercel verifies both domains; HTTPS certificates are issued.
 - Rollback: promote the previous production deployment in Vercel, or revert the offending Git commit and push.
-- Google Search Console: pending property/service-account access.
+- Google Search Console: property `sc-domain:funquiz.lol` exists; API/service-account access is not configured in this workspace.
 
 ## Production acceptance
 
-The ten-quiz library, Phase A design fixes, and `vercel.json` hardening are deployed to production. Verified on 2026-12-18:
+The ten-quiz library, Phase A design fixes, SEO/redirect update, and `vercel.json` hardening are deployed to production. Verified on 2026-12-29:
 
-- `www.funquiz.lol` returns 200; apex and HTTP redirect to HTTPS.
-- `/about` and `/quizzes/us-president-quiz` without a trailing slash return 308 to the slash version.
+- `www.funquiz.lol` returns 200; apex and HTTP redirect to HTTPS. The apex → www redirect is a Vercel domain-layer 308, not an app-defined redirect.
+- `/about` and `/quizzes/us-president-quiz` without a trailing slash return 308 to the slash version (Vercel `trailingSlash` platform normalisation, not an app-defined redirect).
 - CSP, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`, and HSTS are present.
 - Images cache for 30 days, fonts for one year immutable, OG cards for 7 days.
 - Home, `/quizzes/`, all ten quizzes, About, Contact, Privacy, and Terms return 200; the 404 returns 404.
-- The sitemap has 15 URLs. The build has 16 pages (the 404 is excluded).
-- 18 unit tests pass, including the ten poster and ten 16:10 cover file/dimension/provenance guards. The production browser smoke passes all ten quizzes at 1440 and 390 with tie-break, resume, Back, Clear, share cards, cover cards, mobile navigation, and the no-JavaScript fallback.
+- The sitemap has 15 URLs. The build has 16 pages (the 404 is excluded). The canonical sitemap is `/sitemap/sitemap.xml`; `/sitemap.xml` is a copy, and the four legacy sitemap URLs return 301 to the canonical file.
+- 21 unit tests pass, including the ten poster and ten 16:10 cover file/dimension/provenance guards. The production browser smoke passes all ten quizzes at 1440 and 390 with tie-break, resume, Back, Clear, share cards, cover cards, mobile navigation, and the no-JavaScript fallback.
 - 16 assets are current: favicons, `og.png`, and ten page-specific OG cards.
-- The production audit has no P0 failures; indexability, unique page metadata, sitemap, robots, llms, 404 behavior, canonical URLs, JSON-LD, and security headers pass. The remaining SiteGate P1s are the sampled TTFB measurement and the still-disabled analytics endpoint.
+- The production audit has no P0 failures; indexability, unique page metadata, sitemap, robots, llms, 404 behavior, canonical URLs, JSON-LD, and security headers pass. The remaining SiteGate P1 is the still-disabled analytics endpoint.
 
 Phase A visual QA passed **16 routes at 390 / 768 / 1440** with **58 screenshots** and zero layout failures. The first-screen poster, card-cover, mobile-navigation, quiz-chrome, heading, and contrast checks are implemented in `tests/phase-a-visual-qa.mjs`.
 
 Open items:
 
 - FormSubmit activation and one real delivered test message.
-- Google Search Console: the DNS verification TXT exists, but property access, sitemap submission and service-account access are still pending.
+- Google Search Console: property `sc-domain:funquiz.lol` exists, but API/service-account access is not configured in this workspace; sitemap submission and readback remain owner-side actions.
 - Analytics IDs are not configured yet. GA4 and Microsoft Clarity support is deployed behind `PUBLIC_GA4_ID` / `PUBLIC_CLARITY_ID`; the Vercel Web Analytics endpoint is still unconfigured.
 - Human legal review of Privacy and Terms.
 - A basic trademark/name check for FunQuiz.

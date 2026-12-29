@@ -218,7 +218,7 @@
 
 ### 4.5 路由与 URL 规则
 
-- 全域用 `www`：`https://www.funquiz.lol`；apex `funquiz.lol` 308 到 `www`。
+- 全域用 `www`：`https://www.funquiz.lol`；apex `funquiz.lol` 301 到 `www`。
 - 所有 URL 统一结尾斜杠；内部链接用绝对路径或站点根相对路径。
 - 测试答题和结果**不生成新 URL**：用 `#quiz`、`#result-<axis>` 之类的 hash 状态；canonical 始终指回干净落地页。
 - 不用 query 参数承载结果，避免重复收录。

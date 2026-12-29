@@ -543,7 +543,10 @@ async function runHomeFlow() {
     const { context, page } = await openPage(viewport);
     try {
       await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
-      assert.equal(await page.locator("h1").innerText(), "Seven Deadly Sins Test");
+      assert.equal(
+        await page.locator("h1").innerText(),
+        "Seven Deadly Sins Quiz (14 Questions): Which Sin Are You?",
+      );
       assert.equal(await page.locator('meta[charset="utf-8"]').count(), 1, "home: UTF-8 charset meta");
       await assertNoHorizontalOverflow(page, `home at ${viewport.width}px`);
       await assertHeroButtons(page, `home at ${viewport.width}px`);

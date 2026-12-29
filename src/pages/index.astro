@@ -48,7 +48,7 @@ const structuredData = [webSiteSchema, faqSchema];
     <div class="container zine-spread">
       <div class="hero-copy">
         <p class="eyebrow">{sinsQuiz.heroEyebrow}</p>
-        <h1 id="hero-title">{sinsQuiz.h1}</h1>
+        <h1 id="hero-title">Seven Deadly Sins Quiz (14 Questions): Which Sin Are You?</h1>
         <p class="hero-lede">{sinsQuiz.heroSubtitle}</p>
         <div class="hero-actions">
           <a class="button button--primary" href="#quiz">{sinsQuiz.heroPrimaryCta}</a>
@@ -97,7 +97,7 @@ const structuredData = [webSiteSchema, faqSchema];
 
   <Quiz quiz={sinsQuiz} />
 
-  <section class="brand-band" aria-labelledby="brand-title">
+  <section class="brand-band" aria-labelledby="brand-title" data-module="use-cases">
     <div class="container brand-band-grid">
       <div>
         <span class="tape-label">The idea</span>
@@ -129,7 +129,7 @@ const structuredData = [webSiteSchema, faqSchema];
     </div>
   </section>
 
-  <section class="section" id="tests" aria-labelledby="tests-title">
+  <section class="section" id="tests" aria-labelledby="tests-title" data-module="related">
     <div class="container">
       <div class="section-head">
         <p class="eyebrow">The library</p>
@@ -152,7 +152,7 @@ const structuredData = [webSiteSchema, faqSchema];
     </div>
   </section>
 
-  <section class="section" id="how" aria-labelledby="how-title">
+  <section class="section" id="how" aria-labelledby="how-title" data-module="how-to">
     <div class="container">
       <div class="section-head">
         <p class="eyebrow">How it works</p>
@@ -215,7 +215,7 @@ const structuredData = [webSiteSchema, faqSchema];
     </div>
   </section>
 
-  <section class="section" id="seven" aria-labelledby="seven-title">
+  <section class="section" id="seven" aria-labelledby="seven-title" data-module="examples">
     <div class="container">
       <div class="section-head">
         <p class="eyebrow">The seven</p>
@@ -242,11 +242,11 @@ const structuredData = [webSiteSchema, faqSchema];
     </div>
   </section>
 
-  <section class="section" id="faq" aria-labelledby="faq-title">
+  <section class="section" id="faq" aria-labelledby="faq-title" data-module="faq">
     <div class="container">
       <div class="section-head">
         <p class="eyebrow">FAQ</p>
-        <h2 id="faq-title">Seven Deadly Sins Test FAQ</h2>
+        <h2 id="faq-title">Seven Deadly Sins Quiz FAQ</h2>
       </div>
       <div class="faq-list">
         {

@@ -314,7 +314,7 @@ test("results and FAQ answers stay inside the PRD word ranges", () => {
 
 test("SEO titles, descriptions, and H1 lengths fit the SERP limits", () => {
   const exactTitleLengths = new Map([
-    ["seven-deadly-sins", 47],
+    ["seven-deadly-sins", 54],
     ["7-heavenly-virtues", 50],
   ]);
 

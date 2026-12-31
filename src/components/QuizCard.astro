@@ -42,6 +42,7 @@ const { entry, current = false, label } = Astro.props;
       }
     </h3>
     <p>{entry.blurb}</p>
+    <span class="quiz-card__results">{entry.quiz.results.length} results</span>
     <span class="card-foot">
       <span>{current ? "Current test" : "Take the test"}</span>
       {!current && <span aria-hidden="true">→</span>}

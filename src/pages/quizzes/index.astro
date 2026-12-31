@@ -88,7 +88,7 @@ const structuredData = [breadcrumbSchema, itemListSchema, faqSchema];
 >
   <Breadcrumbs items={breadcrumbs} />
 
-  <section class="hero" aria-labelledby="hero-title">
+  <section class="hero hero--library" aria-labelledby="hero-title">
     <div class="container zine-spread">
       <div class="hero-copy">
         <p class="eyebrow">10 quizzes · free · no sign-up</p>
@@ -128,7 +128,7 @@ const structuredData = [breadcrumbSchema, itemListSchema, faqSchema];
     </div>
   </section>
 
-  <section class="section" id="library" aria-labelledby="library-title" data-module="catalog">
+  <section class="section library-section" aria-labelledby="library-title" data-module="catalog">
     <div class="container">
       <div class="section-head">
         <p class="eyebrow">The library</p>
@@ -139,26 +139,28 @@ const structuredData = [breadcrumbSchema, itemListSchema, faqSchema];
         </p>
       </div>
 
-      {
-        quizCategories.map((category) => {
-          const entries = quizCatalog.filter((entry) => entry.category === category.id);
-          if (entries.length === 0) return null;
-          return (
-            <section class="library-category" aria-labelledby={`category-${category.id}`} data-module="categories">
-              <div class="section-head">
-                <p class="eyebrow">{String(entries.length).padStart(2, "0")} quizzes</p>
-                <h2 id={`category-${category.id}`}>{category.label}</h2>
-                <p>{category.blurb}</p>
-              </div>
-              <div class="card-grid">
-                {entries.map((entry) => (
-                  <QuizCard entry={entry} label={category.label} />
-                ))}
-              </div>
-            </section>
-          );
-        })
-      }
+      <div class="library-list" id="library">
+        {
+          quizCategories.map((category) => {
+            const entries = quizCatalog.filter((entry) => entry.category === category.id);
+            if (entries.length === 0) return null;
+            return (
+              <section class="library-category" aria-labelledby={`category-${category.id}`} data-module="categories">
+                <div class="section-head">
+                  <p class="eyebrow">{String(entries.length).padStart(2, "0")} quizzes</p>
+                  <h2 id={`category-${category.id}`}>{category.label}</h2>
+                  <p>{category.blurb}</p>
+                </div>
+                <div class="card-grid">
+                  {entries.map((entry) => (
+                    <QuizCard entry={entry} label={category.label} />
+                  ))}
+                </div>
+              </section>
+            );
+          })
+        }
+      </div>
     </div>
   </section>
 

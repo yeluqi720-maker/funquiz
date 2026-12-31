@@ -51,6 +51,7 @@ function routeName(route) {
 async function openPage(viewport) {
   const browser = await chromium.launch({
     headless: true,
+    channel: process.env.QUIZ_BROWSER_CHANNEL || undefined,
     args: ["--no-sandbox", "--disable-gpu"],
   });
   const context = await browser.newContext({ viewport, reducedMotion: "reduce" });
@@ -136,6 +137,7 @@ async function assertMobileType(page, label) {
 async function assertPoster(page, viewport, label) {
   const poster = page.locator(".hero .poster-figure img").first();
   if ((await poster.count()) === 0) return;
+  if (!(await poster.isVisible())) return;
   const metrics = await poster.evaluate((image) => {
     const rect = image.getBoundingClientRect();
     const visible = Math.max(0, Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0));
@@ -312,54 +314,48 @@ async function assertQuizChrome(page, label) {
       const element = document.querySelector(selector);
       return element ? getComputedStyle(element) : null;
     };
-    const clearRow = document.querySelector(".quiz-clear-row")?.getBoundingClientRect();
-    const quizTop = document.querySelector(".quiz-top")?.getBoundingClientRect();
     const track = style(".quiz-progress-track");
     const fill = style(".quiz-progress-fill");
-    const clear = style(".quiz-clear");
-    const next = style(".quiz-actions .button");
+    const progress = style(".quiz-progress-label");
     const back = style(".quiz-back");
     const meta = style(".quiz-meta");
+    const clear = document.querySelector("[data-quiz-clear]");
+    const undo = document.querySelector("[data-quiz-undo]");
+    const next = document.querySelector("[data-quiz-next]");
     return {
       trackHeight: track?.height,
       trackRadius: track?.borderRadius,
       fillRadius: fill?.borderRadius,
-      clearBackground: clear?.backgroundColor,
-      clearBorder: clear?.borderTopWidth,
-      clearMinHeight: clear?.minHeight,
-      clearGap: clearRow && quizTop ? clearRow.top - quizTop.bottom : null,
-      clearInsideTop: document.querySelectorAll(".quiz-top [data-quiz-clear]").length,
-      actionButtons: document.querySelectorAll(".quiz-actions button").length,
-      actionJustify: style(".quiz-actions")?.justifyContent,
-      nextBackground: next?.backgroundColor,
-      nextHeight: next?.minHeight,
-      nextPadding: [next?.paddingLeft, next?.paddingRight],
+      progressSize: progress?.fontSize,
       backBackground: back?.backgroundColor,
       backBorder: back?.borderTopWidth,
       backHeight: back?.minHeight,
-      backInActions: document.querySelectorAll(".quiz-actions [data-quiz-back]").length,
+      backWidth: back?.minWidth,
       metaAlign: meta?.alignItems,
+      clearHidden: clear?.hasAttribute("hidden"),
+      clearText: clear?.textContent?.trim(),
+      undoHidden: undo?.hasAttribute("hidden"),
+      nextCount: document.querySelectorAll("[data-quiz-next]").length,
+      nextHidden: next?.hasAttribute("hidden"),
+      actionsCount: document.querySelectorAll(".quiz-actions").length,
     };
   });
 
   assert.equal(metrics.trackHeight, "7px", `${label}: track height`);
   assert.equal(metrics.trackRadius, "999px", `${label}: track radius`);
   assert.equal(metrics.fillRadius, "999px", `${label}: fill radius`);
-  assert.equal(metrics.clearBackground, "rgba(0, 0, 0, 0)", `${label}: clear background`);
-  assert.equal(metrics.clearBorder, "0px", `${label}: clear border`);
-  assert.equal(metrics.clearMinHeight, "44px", `${label}: clear height`);
-  assert.equal(metrics.clearInsideTop, 0, `${label}: clear is in the progress row`);
-  assert.ok(metrics.clearGap !== null && Math.abs(metrics.clearGap - 16) <= 0.6, `${label}: clear gap ${metrics.clearGap}`);
-  assert.equal(metrics.actionButtons, 1, `${label}: primary actions`);
-  assert.equal(metrics.actionJustify, "flex-end", `${label}: primary action alignment`);
-  assert.equal(metrics.nextBackground, "rgb(200, 40, 63)", `${label}: Next color`);
-  assert.equal(metrics.nextHeight, "44px", `${label}: Next height`);
-  assert.deepEqual(metrics.nextPadding, ["20px", "20px"], `${label}: Next padding`);
+  assert.equal(metrics.progressSize, "12.48px", `${label}: progress label size`);
   assert.equal(metrics.backBackground, "rgba(0, 0, 0, 0)", `${label}: Back background`);
   assert.equal(metrics.backBorder, "0px", `${label}: Back border`);
   assert.equal(metrics.backHeight, "44px", `${label}: Back height`);
-  assert.equal(metrics.backInActions, 0, `${label}: Back in primary actions`);
-  assert.equal(metrics.metaAlign, "baseline", `${label}: meta baseline`);
+  assert.equal(metrics.backWidth, "44px", `${label}: Back width`);
+  assert.equal(metrics.metaAlign, "center", `${label}: meta alignment`);
+  assert.equal(metrics.clearHidden, true, `${label}: Start over hidden on fresh quiz`);
+  assert.equal(metrics.clearText, "Start over", `${label}: reset label`);
+  assert.equal(metrics.undoHidden, true, `${label}: undo hidden on fresh quiz`);
+  assert.equal(metrics.nextCount, 1, `${label}: conditional Next exists`);
+  assert.equal(metrics.nextHidden, true, `${label}: Next hidden on fresh quiz`);
+  assert.equal(metrics.actionsCount, 0, `${label}: old action row removed`);
 }
 
 async function assertHomeIdea(page, viewport, label) {
@@ -391,7 +387,7 @@ async function assertHomeIdea(page, viewport, label) {
   }
 }
 
-async function assertSectionRhythm(page, label) {
+async function assertSectionRhythm(page, label, viewport) {
   const metrics = await page.evaluate(() => {
     const read = (selector) => {
       const element = document.querySelector(selector);
@@ -404,13 +400,19 @@ async function assertSectionRhythm(page, label) {
         paddingBottom: style.paddingBottom,
       };
     };
-    return { hero: read(".hero"), section: read(".section"), brand: read(".brand-band") };
+    return {
+      hero: read(".hero"),
+      section: read(".section"),
+      brand: read(".brand-band"),
+      librarySection: Boolean(document.querySelector(".library-section")),
+    };
   });
   if (metrics.hero) {
     assert.equal(metrics.hero.borderBottomWidth, "1px", `${label}: hero divider width`);
     assert.equal(metrics.hero.borderBottomColor, "rgba(27, 23, 54, 0.12)", `${label}: hero divider color`);
   }
-  if (metrics.section) {
+  const compactLibrary = metrics.librarySection && viewport && viewport.width <= 680;
+  if (metrics.section && !compactLibrary) {
     for (const [key, value] of [
       ["top", metrics.section.paddingTop],
       ["bottom", metrics.section.paddingBottom],
@@ -537,7 +539,7 @@ try {
         await assertHeading(page, viewport, label);
         if (viewport.width === 390) await assertMobileType(page, label);
         await assertPoster(page, viewport, label);
-        await assertSectionRhythm(page, label);
+        await assertSectionRhythm(page, label, viewport);
         if (route === "/") {
           await assertHomeIdea(page, viewport, label);
           await assertHeroButtons(page, label);

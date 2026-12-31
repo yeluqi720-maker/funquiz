@@ -29,8 +29,8 @@ Every quiz has its own question bank, scoring, tie-break, result copy, FAQs, and
 
 - 14 questions per quiz, four options per question, no timer.
 - Hash result URLs such as `/#result-wrath` and `/quizzes/us-president-quiz/#result-lincoln`.
-- Local resume, saved result, Retake, Clear local data, and a no-JavaScript fallback.
-- Local 1:1 and 9:16 result cards, native share with copy fallback, copy link/caption, X, and Pinterest.
+- Local resume, saved result, Retake and Start over with confirmation, a Privacy-page saved-data delete, and a no-JavaScript fallback.
+- Local 1:1 and 9:16 result cards, native share with copy fallback, copy link/caption, X, and Pinterest. Own results lead with Share result; shared results lead with Take the test.
 - Visible breadcrumbs on quiz, library, About, Contact, Privacy, and Terms pages.
 - Internal related-quiz cards, a full quiz library, and category-based discovery.
 - A clear AI-assisted-art disclosure, plus disclaimers for attachment, love-language, political, and fan content.
@@ -68,6 +68,7 @@ npm run assets
 npm run assets:check
 npm run smoke
 npm run visual:qa
+npm run test:mobile
 ```
 
 For the browser smoke test, start a preview server first, then point the smoke at it:
@@ -78,9 +79,11 @@ $env:QUIZ_SMOKE_URL = "http://localhost:4332"
 npm run smoke
 ```
 
-The smoke now covers all ten quizzes at 1440 and 390, tie-break, saved resume, Back, Retake, Clear local data, 1:1 and 9:16 downloads, hash results, the library page, all ten lazy 16:10 card covers, the mobile header CTA, and the no-JavaScript fallback.
+The smoke now covers all ten quizzes at 1440 and 390, tie-break, saved resume, Back, Undo, Retake/Start over confirmation, 1:1 and 9:16 downloads, read-only hash results, the library page, all ten lazy 16:10 card covers, the mobile header CTA, and the no-JavaScript fallback.
 
 `npm run visual:qa` checks all content routes at 390, 768, and 1440, captures the Phase A review screenshots, and verifies the contrast, heading, poster, cover, navigation, and section-rhythm checks. It writes local artifacts under `artifacts/phase-a/`; point it at a preview with `QUIZ_SMOKE_URL`.
+
+`npm run test:mobile` runs the focused mobile regression: read-only shared results (Chromium and WebKit), state preservation, the header CTA, share-first own results, the library first screen, the 14-question Undo/Back/resume flow, tie-break wording, Privacy data deletion, and 320/360/390 overflow checks. It writes screenshots under `artifacts/mobile-regression/`. Set `QUIZ_BROWSER_CHANNEL=chromium` to use the full Chromium channel instead of the bundled headless shell.
 
 ## Content and data
 
@@ -131,7 +134,7 @@ Every quiz uses a versioned key:
 funquiz.quiz.v1.<slug>
 ```
 
-Examples: `funquiz.quiz.v1.seven-deadly-sins`, `funquiz.quiz.v1.us-president`, and `funquiz.quiz.v1.love-language`. Answers are stored locally, not sent to a server. Each quiz has a Clear local data button.
+Examples: `funquiz.quiz.v1.seven-deadly-sins`, `funquiz.quiz.v1.us-president`, and `funquiz.quiz.v1.love-language`. Answers are stored locally, not sent to a server. While answering, Start over clears the current quiz after confirmation; the Privacy page can delete every saved FunQuiz quiz. Opening a shared result never writes to local storage.
 
 ## Deployment
 

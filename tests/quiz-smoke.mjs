@@ -6,6 +6,7 @@ import { scoreQuiz } from "../src/lib/quiz-engine.ts";
 const BASE = process.env.QUIZ_SMOKE_URL || "http://localhost:4321";
 const browser = await chromium.launch({
   headless: true,
+  channel: process.env.QUIZ_BROWSER_CHANNEL || undefined,
   args: ["--no-sandbox", "--disable-gpu"],
 });
 
@@ -152,68 +153,54 @@ async function assertQuizChrome(page, label) {
     };
     const track = style(".quiz-progress-track");
     const fill = style(".quiz-progress-fill");
-    const clear = style(".quiz-clear");
-    const actions = style(".quiz-actions");
-    const next = style(".quiz-actions .button");
+    const progress = style(".quiz-progress-label");
     const back = style(".quiz-back");
     const meta = style(".quiz-meta");
-    const clearRow = document.querySelector(".quiz-clear-row")?.getBoundingClientRect();
-    const quizTop = document.querySelector(".quiz-top")?.getBoundingClientRect();
+    const clear = document.querySelector("[data-quiz-clear]");
+    const undo = document.querySelector("[data-quiz-undo]");
+    const next = document.querySelector("[data-quiz-next]");
+    const headerCta = document.querySelector(".site-header .nav-cta");
 
     return {
       trackHeight: track?.height,
       trackRadius: track?.borderRadius,
       fillRadius: fill?.borderRadius,
-      clearBackground: clear?.backgroundColor,
-      clearBorder: clear?.borderTopWidth,
-      clearMinHeight: clear?.minHeight,
-      clearColor: clear?.color,
-      clearInsideTop: document.querySelectorAll(".quiz-top [data-quiz-clear]").length,
-      clearGap: clearRow && quizTop ? clearRow.top - quizTop.bottom : null,
-      actionsButtons: document.querySelectorAll(".quiz-actions button").length,
-      actionsJustify: actions?.justifyContent,
-      nextBackground: next?.backgroundColor,
-      nextMinHeight: next?.minHeight,
-      nextPaddingLeft: next?.paddingLeft,
-      nextPaddingRight: next?.paddingRight,
-      nextDisplay: next?.display,
+      progressSize: progress?.fontSize,
       backBackground: back?.backgroundColor,
       backBorder: back?.borderTopWidth,
       backMinHeight: back?.minHeight,
-      backInActions: document.querySelectorAll(".quiz-actions [data-quiz-back]").length,
+      backMinWidth: back?.minWidth,
       metaAlign: meta?.alignItems,
-      nextLabel: document.querySelector("[data-quiz-next]")?.textContent?.trim(),
+      clearHidden: clear?.hasAttribute("hidden"),
+      clearText: clear?.textContent?.trim(),
+      undoHidden: undo?.hasAttribute("hidden"),
+      nextCount: document.querySelectorAll("[data-quiz-next]").length,
+      nextHidden: next?.hasAttribute("hidden"),
+      nextText: next?.textContent?.trim(),
+      actionsCount: document.querySelectorAll(".quiz-actions").length,
+      headerCtaText: headerCta?.textContent?.trim(),
+      headerCtaHref: headerCta?.getAttribute("href"),
     };
   });
 
   assert.equal(metrics.trackHeight, "7px", `${label}: progress track height`);
   assert.equal(metrics.trackRadius, "999px", `${label}: progress track radius`);
   assert.equal(metrics.fillRadius, "999px", `${label}: progress fill radius`);
-  assert.equal(metrics.clearBackground, "rgba(0, 0, 0, 0)", `${label}: clear background`);
-  assert.equal(metrics.clearBorder, "0px", `${label}: clear border`);
-  assert.equal(metrics.clearMinHeight, "44px", `${label}: clear tap height`);
-  assert.equal(metrics.clearColor, "rgb(59, 53, 84)", `${label}: clear color`);
-  assert.equal(metrics.clearInsideTop, 0, `${label}: clear is still in the progress row`);
-  assert.ok(
-    metrics.clearGap !== null && Math.abs(metrics.clearGap - 16) <= 0.6,
-    `${label}: clear gap is ${metrics.clearGap}px`,
-  );
-  assert.equal(metrics.actionsButtons, 1, `${label}: quiz actions should contain one button`);
-  assert.equal(metrics.actionsJustify, "flex-end", `${label}: quiz actions alignment`);
-  assert.equal(metrics.nextBackground, "rgb(200, 40, 63)", `${label}: Next background`);
-  assert.equal(metrics.nextMinHeight, "44px", `${label}: Next height`);
-  assert.equal(metrics.nextPaddingLeft, "20px", `${label}: Next left padding`);
-  assert.equal(metrics.nextPaddingRight, "20px", `${label}: Next right padding`);
-  assert.ok(
-    ["flex", "inline-flex"].includes(metrics.nextDisplay),
-    `${label}: Next display is ${metrics.nextDisplay}`,
-  );
+  assert.equal(metrics.progressSize, "12.48px", `${label}: progress label size`);
   assert.equal(metrics.backBackground, "rgba(0, 0, 0, 0)", `${label}: Back background`);
   assert.equal(metrics.backBorder, "0px", `${label}: Back border`);
   assert.equal(metrics.backMinHeight, "44px", `${label}: Back tap height`);
-  assert.equal(metrics.backInActions, 0, `${label}: Back is still in the primary action row`);
-  assert.equal(metrics.metaAlign, "baseline", `${label}: meta baseline alignment`);
-  assert.equal(metrics.nextLabel, "Next", `${label}: Next label`);
+  assert.equal(metrics.backMinWidth, "44px", `${label}: Back tap width`);
+  assert.equal(metrics.metaAlign, "center", `${label}: meta alignment`);
+  assert.equal(metrics.clearHidden, true, `${label}: Start over should be hidden on a fresh quiz`);
+  assert.equal(metrics.clearText, "Start over", `${label}: reset label`);
+  assert.equal(metrics.undoHidden, true, `${label}: undo should start hidden`);
+  assert.equal(metrics.nextCount, 1, `${label}: conditional Next should exist`);
+  assert.equal(metrics.nextHidden, true, `${label}: Next stays hidden until needed`);
+  assert.equal(metrics.nextText, "Next", `${label}: Next label`);
+  assert.equal(metrics.actionsCount, 0, `${label}: the old action row should be gone`);
+  assert.equal(metrics.headerCtaText, "Take the test", `${label}: header CTA on a fresh quiz`);
+  assert.equal(metrics.headerCtaHref, "#quiz", `${label}: header CTA fallback`);
 }
 
 async function assertSingleLineText(locator, label) {
@@ -372,6 +359,9 @@ async function checkResultChrome(page, entry) {
   }));
   assert.deepEqual(preview, { width: 1080, height: 1080 });
 
+  await page.locator(".share-more summary").click();
+  assert.equal(await page.locator('[data-share="copy-link"]').isVisible(), true, "More options should expand");
+
   const x = await page.locator('[data-share="x"]').getAttribute("href");
   const pinterest = await page.locator('[data-share="pinterest"]').getAttribute("href");
   assert.ok(x?.startsWith("https://x.com/intent/tweet?"));
@@ -434,9 +424,14 @@ async function runMainFlow(entry, viewport, picks, expectedName) {
 
     await page.reload({ waitUntil: "networkidle" });
     assert.equal(await page.locator("#result-title").innerText(), expectedName);
+    assert.equal(await page.locator("[data-result]").getAttribute("data-result-mode"), "own");
     await page.locator("[data-retake]").click();
+    const retakeDialog = page.locator("[data-quiz-confirm]");
+    await retakeDialog.waitFor({ state: "visible" });
+    await retakeDialog.locator("[data-quiz-confirm-ok]").click();
     await page.locator("[data-quiz-question]:not([hidden])").waitFor({ state: "visible" });
     assert.equal(await page.locator("[data-progress-label]").textContent(), "Question 1 of 14");
+    assert.equal(await page.locator("[data-result]").isHidden(), true);
 
     await page.locator("[data-quiz-question]:not([hidden]) .quiz-option").first().click();
     await page.waitForFunction(
@@ -456,12 +451,23 @@ async function runMainFlow(entry, viewport, picks, expectedName) {
     );
     assert.equal(await page.locator("[data-quiz-back]").isDisabled(), true, "Back should be disabled at question 1");
 
-    await page.locator("[data-quiz-clear]").click();
+    const startOver = page.locator("[data-quiz-clear]");
+    assert.equal(await startOver.isVisible(), true, "Start over should appear once there is progress");
+    await startOver.click();
+    const startDialog = page.locator("[data-quiz-confirm]");
+    await startDialog.waitFor({ state: "visible" });
+    await startDialog.locator("[data-quiz-confirm-cancel]").click();
+    assert.equal(await page.locator("[data-progress-label]").textContent(), "Question 1 of 14");
+    assert.equal(await startOver.isVisible(), true, "Cancel keeps the saved progress");
+    await startOver.click();
+    await startDialog.waitFor({ state: "visible" });
+    await startDialog.locator("[data-quiz-confirm-ok]").click();
     assert.equal(await page.locator("[data-progress-label]").textContent(), "Question 1 of 14");
     assert.equal(
       await page.evaluate((key) => window.localStorage.getItem(key), `funquiz.quiz.v1.${quiz.slug}`),
       null,
     );
+    assert.equal(await startOver.isVisible(), false, "Start over is hidden again after reset");
   } finally {
     await context.close();
   }
@@ -485,6 +491,15 @@ async function runHashResultFlow(entry, axisId, expectedName) {
     const result = page.locator("[data-result]:not([hidden])");
     await result.waitFor({ state: "visible" });
     assert.equal(await page.locator("#result-title").innerText(), expectedName);
+    assert.equal(await result.getAttribute("data-result-mode"), "shared");
+    assert.ok(
+      (await page.locator(".result-head").innerText()).toLowerCase().includes("a friend's result"),
+    );
+    assert.equal(
+      await page.evaluate((key) => window.localStorage.getItem(key), `funquiz.quiz.v1.${entry.quiz.slug}`),
+      null,
+      "a shared result must not write localStorage",
+    );
   } finally {
     await context.close();
   }

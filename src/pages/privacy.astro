@@ -39,7 +39,7 @@ const analyticsLabels = [
     <div class="container narrow">
       <p class="eyebrow">Trust</p>
       <h1>Privacy Policy</h1>
-      <p class="legal-meta">Last updated: December 29, 2026</p>
+      <p class="legal-meta">Last updated: December 31, 2026</p>
 
       <h2>What stays in your browser</h2>
       <p>
@@ -50,10 +50,23 @@ const analyticsLabels = [
         no account, no cloud sync, and no public profile.
       </p>
       <p>
-        Each test has a <strong>Clear local data</strong> button. You can also clear site data in
-        your browser settings. Clearing it removes saved answers and the last result from this
-        browser.
+        While you are answering, you can use <strong>Start over</strong> to clear the current test.
+        On a result page, <strong>Retake</strong> clears the saved result after you confirm. You can
+        also delete every saved quiz from this page, or clear site data in your browser settings.
+        Clearing it removes saved answers and the last result from this browser.
       </p>
+
+      <h2>Delete saved data</h2>
+      <p>
+        Remove every saved FunQuiz answer and result from this browser. This only affects this
+        device and cannot be undone.
+      </p>
+      <div class="privacy-data">
+        <button class="button button--secondary" type="button" data-delete-local-data>
+          Delete saved data
+        </button>
+        <p class="privacy-data__status" data-delete-local-data-status role="status" aria-live="polite"></p>
+      </div>
 
       <h2>Analytics</h2>
       {analyticsLabels.length > 0 ? (
@@ -112,3 +125,29 @@ const analyticsLabels = [
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>("[data-delete-local-data]");
+  const status = document.querySelector<HTMLElement>("[data-delete-local-data-status]");
+
+  button?.addEventListener("click", () => {
+    let removed = 0;
+    try {
+      const keys: string[] = [];
+      for (let index = 0; index < window.localStorage.length; index += 1) {
+        const key = window.localStorage.key(index);
+        if (key?.startsWith("funquiz.quiz.v1.")) keys.push(key);
+      }
+      keys.forEach((key) => window.localStorage.removeItem(key));
+      removed = keys.length;
+    } catch {
+      removed = 0;
+    }
+    if (status) {
+      status.textContent =
+        removed > 0
+          ? "Saved quiz data deleted from this browser."
+          : "No saved quiz data was found in this browser.";
+    }
+  });
+</script>

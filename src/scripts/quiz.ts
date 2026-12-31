@@ -18,6 +18,8 @@ interface QuizData {
 
 type Phase = "question" | "tiebreak" | "result";
 type CardFormat = "1x1" | "9x16";
+type ResultMode = "own" | "shared";
+type UndoTarget = { kind: "question"; index: number } | { kind: "tiebreak" };
 
 interface QuizState {
   answers: Array<string | null>;
@@ -29,6 +31,8 @@ interface QuizState {
 }
 
 const STORAGE_VERSION = 1;
+const ADVANCE_DELAY = 400;
+const UNDO_VISIBLE_MS = 3200;
 
 function freshState(data: QuizData): QuizState {
   return {
@@ -92,10 +96,17 @@ export function initQuiz(): void {
   const resumeGo = app.querySelector<HTMLButtonElement>("[data-quiz-resume-go]")!;
   const resumeRestart = app.querySelector<HTMLButtonElement>("[data-quiz-resume-restart]")!;
   const stage = app.querySelector<HTMLElement>("[data-quiz-stage]")!;
-  const actions = app.querySelector<HTMLElement>("[data-quiz-actions]")!;
   const back = app.querySelector<HTMLButtonElement>("[data-quiz-back]")!;
   const next = app.querySelector<HTMLButtonElement>("[data-quiz-next]")!;
   const clearButton = app.querySelector<HTMLButtonElement>("[data-quiz-clear]")!;
+  const undoEl = app.querySelector<HTMLElement>("[data-quiz-undo]")!;
+  const undoText = app.querySelector<HTMLElement>("[data-quiz-undo-text]")!;
+  const undoButton = app.querySelector<HTMLButtonElement>("[data-quiz-undo-button]")!;
+  const confirmDialog = app.querySelector<HTMLDialogElement>("[data-quiz-confirm]")!;
+  const confirmTitle = app.querySelector<HTMLElement>("[data-quiz-confirm-title]")!;
+  const confirmCopy = app.querySelector<HTMLElement>("[data-quiz-confirm-copy]")!;
+  const confirmCancel = app.querySelector<HTMLButtonElement>("[data-quiz-confirm-cancel]")!;
+  const confirmOk = app.querySelector<HTMLButtonElement>("[data-quiz-confirm-ok]")!;
   const progressFill = app.querySelector<HTMLElement>("[data-progress-fill]")!;
   const progressLabel = app.querySelector<HTMLElement>("[data-progress-label]")!;
   const statusEl = app.querySelector<HTMLElement>("[data-quiz-status]")!;
@@ -103,6 +114,7 @@ export function initQuiz(): void {
   const tiebreakEl = app.querySelector<HTMLElement>("[data-quiz-tiebreak]")!;
   const tiebreakOptions = app.querySelector<HTMLElement>("[data-quiz-tiebreak-options]")!;
   const questionEls = Array.from(app.querySelectorAll<HTMLElement>("[data-quiz-question]"));
+  const headerCta = document.querySelector<HTMLAnchorElement>(".site-header .nav-cta");
 
   if (
     !shell ||
@@ -111,10 +123,17 @@ export function initQuiz(): void {
     !resumeGo ||
     !resumeRestart ||
     !stage ||
-    !actions ||
     !back ||
     !next ||
     !clearButton ||
+    !undoEl ||
+    !undoText ||
+    !undoButton ||
+    !confirmDialog ||
+    !confirmTitle ||
+    !confirmCopy ||
+    !confirmCancel ||
+    !confirmOk ||
     !progressFill ||
     !progressLabel ||
     !statusEl ||
@@ -134,14 +153,52 @@ export function initQuiz(): void {
   let state = freshState(data);
   let pendingResume: QuizState | null = null;
   let advanceTimer: number | null = null;
+  let undoTimer: number | null = null;
+  let undoTarget: UndoTarget | null = null;
+  let undoTiebreak: { axes: string[]; pick: string | null } | null = null;
+  let confirmAction: (() => void) | null = null;
   let started = false;
   let currentResult: QuizResult | null = null;
+  let resultMode: ResultMode | null = null;
 
   function clearTimer(): void {
     if (advanceTimer !== null) {
       window.clearTimeout(advanceTimer);
       advanceTimer = null;
     }
+  }
+
+  function clearUndoTimer(): void {
+    if (undoTimer !== null) {
+      window.clearTimeout(undoTimer);
+      undoTimer = null;
+    }
+  }
+
+  function hideUndo(): void {
+    clearUndoTimer();
+    undoTarget = null;
+    undoEl.hidden = true;
+  }
+
+  function showUndo(target: UndoTarget, message: string): void {
+    clearUndoTimer();
+    undoTarget = target;
+    undoText.textContent = message;
+    undoEl.hidden = false;
+    undoTimer = window.setTimeout(() => {
+      undoTimer = null;
+      undoTarget = null;
+      undoEl.hidden = true;
+    }, UNDO_VISIBLE_MS);
+  }
+
+  function hasProgress(candidate: QuizState): boolean {
+    return (
+      candidate.phase !== "question" ||
+      candidate.current > 0 ||
+      candidate.answers.some((answer) => Boolean(answer))
+    );
   }
 
   function loadStored(): QuizState | null {
@@ -242,31 +299,69 @@ export function initQuiz(): void {
     });
   }
 
+  function updateHeaderCta(): void {
+    if (!headerCta) return;
+    let label = "Take the test";
+    if (resultMode === "shared") {
+      label = "Take the test";
+    } else if (resultMode === "own" || state.phase === "result") {
+      label = "Retake";
+    } else if (hasProgress(state)) {
+      label = "Continue";
+    }
+    headerCta.textContent = label;
+    headerCta.dataset.ctaState = label.toLowerCase().replace(/\s+/g, "-");
+    headerCta.setAttribute("href", "#quiz");
+  }
+
   function updateActions(): void {
     if (state.phase === "tiebreak") {
       back.disabled = false;
-      next.disabled = !state.tiebreakPick;
-      next.textContent = "See result";
-      return;
+    } else {
+      back.disabled = state.current === 0;
     }
-
-    const answered = Boolean(state.answers[state.current]);
-    back.disabled = state.current === 0;
-    next.disabled = !answered;
-    next.textContent = state.current === data.questions.length - 1 ? "See result" : "Next";
+    // Auto-advance is the primary path. This compact Next only appears when the
+    // user came back to an already answered question, or for keyboard users.
+    const pending = advanceTimer !== null;
+    const answeredCurrent =
+      state.phase === "tiebreak" ? Boolean(state.tiebreakPick) : Boolean(state.answers[state.current]);
+    next.hidden = !answeredCurrent || pending;
+    next.disabled = !answeredCurrent;
+    next.textContent = state.phase === "tiebreak" ? "See result" : "Next";
+    clearButton.hidden = !hasProgress(state) || state.phase === "result";
+    updateHeaderCta();
   }
 
   function focusCurrent(): void {
-    if (state.phase === "tiebreak") {
-      tiebreakEl.querySelector<HTMLElement>("legend")?.focus();
-      return;
-    }
-    questionEls[state.current]?.querySelector<HTMLElement>("legend")?.focus();
+    const target =
+      state.phase === "tiebreak"
+        ? tiebreakEl.querySelector<HTMLElement>("legend")
+        : questionEls[state.current]?.querySelector<HTMLElement>("legend");
+    target?.focus({ preventScroll: true });
+    revealQuizTop();
+  }
+
+  function revealElement(element: HTMLElement | null): void {
+    if (!element) return;
+    const root = document.documentElement;
+    const previous = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    element.scrollIntoView({ block: "start" });
+    root.style.scrollBehavior = previous;
+  }
+
+  function revealResultHead(): void {
+    revealElement(resultEl.querySelector<HTMLElement>(".result-head"));
+  }
+
+  function revealQuizTop(): void {
+    revealElement(app!.querySelector<HTMLElement>(".quiz-top"));
   }
 
   function focusQuizStart(): void {
     if (!resultEl.hidden) {
-      resultEl.querySelector<HTMLElement>("#result-title")?.focus();
+      resultEl.querySelector<HTMLElement>("#result-title")?.focus({ preventScroll: true });
+      revealResultHead();
       return;
     }
     if (!resumePanel.hidden) {
@@ -302,6 +397,14 @@ export function initQuiz(): void {
       label.append(input, text);
       tiebreakOptions.append(label);
     });
+
+    const legend = tiebreakEl.querySelector<HTMLElement>("[data-quiz-tiebreak-legend]");
+    if (legend) {
+      legend.textContent =
+        state.tiebreakAxes.length > 2
+          ? "A few results are tied. Which of these is more you?"
+          : "One quick tie-breaker. Which of these is more you?";
+    }
   }
 
   function renderCurrent(focus: boolean): void {
@@ -311,7 +414,9 @@ export function initQuiz(): void {
     resumePanel.hidden = true;
     resultEl.hidden = true;
     stage.hidden = false;
-    actions.hidden = false;
+    currentResult = null;
+    resultMode = null;
+    delete app!.dataset.resultMode;
 
     if (state.phase === "tiebreak") {
       questionEls.forEach((element) => {
@@ -339,21 +444,28 @@ export function initQuiz(): void {
   }
 
   function showResume(saved: QuizState): void {
+    state = saved;
     pendingResume = saved;
     clearTimer();
+    hideUndo();
     shell.hidden = false;
     resultEl.hidden = true;
     resumePanel.hidden = false;
     stage.hidden = true;
-    actions.hidden = true;
     resultEl.innerHTML = "";
+    resultEl.removeAttribute("id");
+    resultEl.removeAttribute("aria-labelledby");
+    resultEl.style.removeProperty("--result-color");
     currentResult = null;
+    resultMode = null;
+    delete app!.dataset.resultMode;
 
     if (saved.phase === "result") {
       resumeCopy.textContent = "Your last result is saved in this browser.";
       resumeGo.textContent = "View result";
       progressFill.style.width = "100%";
       progressLabel.textContent = "Saved result";
+      updateHeaderCta();
       return;
     }
 
@@ -362,6 +474,7 @@ export function initQuiz(): void {
       resumeGo.textContent = "Continue";
       progressFill.style.width = "100%";
       progressLabel.textContent = "Tie-break saved";
+      updateHeaderCta();
       return;
     }
 
@@ -369,20 +482,33 @@ export function initQuiz(): void {
     resumeGo.textContent = "Continue";
     progressFill.style.width = `${((saved.current + 1) / data.questions.length) * 100}%`;
     progressLabel.textContent = `Question ${saved.current + 1} of ${data.questions.length}`;
+    updateHeaderCta();
+  }
+
+  function clearResultView(): void {
+    resultEl.hidden = true;
+    resultEl.innerHTML = "";
+    resultEl.removeAttribute("id");
+    resultEl.removeAttribute("aria-labelledby");
+    resultEl.style.removeProperty("--result-color");
+    currentResult = null;
+    resultMode = null;
+    delete app!.dataset.resultMode;
+    updateHeaderCta();
   }
 
   function startFresh(focus: boolean): void {
     clearTimer();
+    hideUndo();
+    undoTiebreak = null;
     clearStored();
     state = freshState(data);
     pendingResume = null;
-    currentResult = null;
-    resultEl.innerHTML = "";
-    resultEl.hidden = true;
+    started = false;
     shell.hidden = false;
     resumePanel.hidden = true;
     stage.hidden = false;
-    actions.hidden = false;
+    clearResultView();
     setHash(null);
     renderCurrent(focus);
   }
@@ -394,7 +520,7 @@ export function initQuiz(): void {
         advanceTimer = null;
         advance();
       },
-      reducedMotion ? 0 : 220,
+      reducedMotion ? ADVANCE_DELAY : ADVANCE_DELAY,
     );
   }
 
@@ -412,6 +538,7 @@ export function initQuiz(): void {
       data.axes.map((axis) => axis.id),
       state.answers,
     );
+    const lastIndex = data.questions.length - 1;
 
     if (topAxes.length > 1) {
       state.phase = "tiebreak";
@@ -420,15 +547,21 @@ export function initQuiz(): void {
       state.resultAxis = null;
       saveState();
       renderCurrent(true);
+      showUndo({ kind: "question", index: lastIndex }, `Back to question ${lastIndex + 1}`);
       return;
     }
 
-    showResult(topAxes[0], { focus: true, fromHash: false });
+    showOwnResult(topAxes[0], { focus: true, fromHash: false, persist: true });
+    showUndo({ kind: "question", index: lastIndex }, `Back to question ${lastIndex + 1}`);
   }
 
   function advance(): void {
     if (state.phase === "tiebreak") {
-      if (state.tiebreakPick) showResult(state.tiebreakPick, { focus: true, fromHash: false });
+      if (state.tiebreakPick) {
+        undoTiebreak = { axes: [...state.tiebreakAxes], pick: state.tiebreakPick };
+        showOwnResult(state.tiebreakPick, { focus: true, fromHash: false, persist: true });
+        showUndo({ kind: "tiebreak" }, "Tie-break saved. Undo");
+      }
       return;
     }
     if (state.phase !== "question") return;
@@ -436,10 +569,12 @@ export function initQuiz(): void {
     const answer = state.answers[state.current];
     if (!answer) return;
 
-    if (state.current < data.questions.length - 1) {
-      state.current += 1;
+    const answeredIndex = state.current;
+    if (answeredIndex < data.questions.length - 1) {
+      state.current = answeredIndex + 1;
       saveState();
       renderCurrent(true);
+      showUndo({ kind: "question", index: answeredIndex }, `Back to question ${answeredIndex + 1}`);
       return;
     }
 
@@ -640,9 +775,40 @@ export function initQuiz(): void {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  function resultMarkup(result: QuizResult): string {
+  function shareSection(result: QuizResult, mode: ResultMode, xHref: string, pinterestHref: string): string {
+    const shareText = result.shareLine;
+    const shared = mode === "shared";
+    return `<section class="share-section" aria-labelledby="share-title">
+    <div class="share-controls">
+      <h3 id="share-title">${shared ? "Share this result" : "Share your result"}</h3>
+      <p class="share-caption">${escapeHtml(shareText)}</p>
+      <div class="share-actions share-actions--primary">
+        <button class="share-button share-button--primary" type="button" data-share="native">Share result</button>
+        <button class="share-button share-button--secondary" type="button" data-share="download-9x16">Save story card (9:16)</button>
+      </div>
+      <details class="share-more">
+        <summary>More sharing options</summary>
+        <div class="share-actions">
+          <button class="share-button" type="button" data-share="copy-link">Copy link</button>
+          <button class="share-button" type="button" data-share="copy-caption">Copy caption</button>
+          <button class="share-button" type="button" data-share="download-1x1">Download square card (1:1)</button>
+          <a class="share-button" data-share="x" href="${escapeHtml(xHref)}" target="_blank" rel="noopener noreferrer">X</a>
+          <a class="share-button" data-share="pinterest" href="${escapeHtml(pinterestHref)}" target="_blank" rel="noopener noreferrer">Pinterest</a>
+        </div>
+      </details>
+      <p class="share-status" role="status" aria-live="polite"></p>
+      <p class="share-note">Cards are generated in your browser. Nothing is uploaded.</p>
+    </div>
+    <div class="share-preview">
+      <canvas class="share-canvas" width="1080" height="1080" role="img" aria-label="Preview of the downloadable result card"></canvas>
+    </div>
+  </section>`;
+  }
+
+  function resultMarkup(result: QuizResult, mode: ResultMode): string {
     const axis = axisById.get(result.axis);
     if (!axis) return "";
+    const shared = mode === "shared";
     const crossHref = `${data.crossTest.href}#result-${axis.pair}`;
     const resultUrl = `${window.location.origin}${window.location.pathname}#result-${result.axis}`;
     const shareText = result.shareLine;
@@ -651,75 +817,91 @@ export function initQuiz(): void {
     const traits = result.traits
       .map((trait) => `<li>${escapeHtml(trait)}</li>`)
       .join("");
+    const kindLabel = data.resultKindLabel.replace(/^Your\s+/i, "");
+    const shortKind = kindLabel.charAt(0).toUpperCase() + kindLabel.slice(1);
+    const eyebrow = shared
+      ? "A friend's result"
+      : `${data.resultKindLabel}: ${result.label}`;
+    const sharedNote = shared
+      ? `<p class="result-shared-note">A friend got: <strong>${escapeHtml(result.name)}</strong>. Take the test to get yours.</p>`
+      : "";
+    const shortKindLine = shared
+      ? `<p class="result-kind">${escapeHtml(shortKind)}: ${escapeHtml(result.label)}</p>`
+      : "";
 
-    return `<div class="result-head">
-  <p class="eyebrow">${escapeHtml(data.resultKindLabel)}: ${escapeHtml(result.label)}</p>
+    const head = `<div class="result-head">
+  <p class="eyebrow">${escapeHtml(eyebrow)}</p>
+  ${sharedNote}
   <h2 class="result-name" id="result-title" tabindex="-1">${escapeHtml(result.name)}</h2>
+  ${shortKindLine}
   <p class="result-hook">${escapeHtml(result.hook)}</p>
-</div>
-<div class="result-body">
+</div>`;
+
+    const sharedStart = shared
+      ? `<div class="result-start">
+    <button class="button button--primary" type="button" data-start-quiz>Take the test</button>
+    <p>14 questions. No sign-up. Your result stays in your browser.</p>
+  </div>`
+      : "";
+
+    const bodyActions = shared
+      ? `<div class="result-actions">
+      <a class="button button--secondary" href="${escapeHtml(data.crossTest.href)}" data-cross-test>${escapeHtml(data.crossTest.cta)}</a>
+    </div>`
+      : `<div class="result-actions">
+      <a class="button button--primary" href="${escapeHtml(data.crossTest.href)}" data-cross-test>${escapeHtml(data.crossTest.cta)}</a>
+      <button class="button button--secondary" type="button" data-retake>Retake</button>
+    </div>`;
+
+    const body = `<div class="result-body">
   <p class="result-summary">${escapeHtml(result.summary)}</p>
   <ul class="traits" aria-label="Result traits">${traits}</ul>
   <div class="result-pair">
     <p class="eyebrow">${escapeHtml(data.resultRelationLabel)}</p>
     <a class="pair-link" href="${escapeHtml(crossHref)}" data-cross-link>${escapeHtml(axis.pairLabel)}</a>
   </div>
-  <div class="result-actions">
-    <a class="button button--primary" href="${escapeHtml(data.crossTest.href)}" data-cross-test>${escapeHtml(data.crossTest.cta)}</a>
-    <button class="button button--secondary" type="button" data-retake>Retake</button>
-    <button class="button button--secondary" type="button" data-result-clear>Clear local data</button>
-  </div>
-  <section class="share-section" aria-labelledby="share-title">
-    <div class="share-preview">
-      <canvas class="share-canvas" width="1080" height="1080" role="img" aria-label="Preview of the downloadable result card"></canvas>
-    </div>
-    <div class="share-controls">
-      <h3 id="share-title">Share this result</h3>
-      <p class="share-caption">${escapeHtml(shareText)}</p>
-      <div class="share-actions">
-        <button class="share-button" type="button" data-share="native">Share</button>
-        <button class="share-button" type="button" data-share="copy-link">Copy link</button>
-        <button class="share-button" type="button" data-share="copy-caption">Copy caption</button>
-        <button class="share-button" type="button" data-share="download-1x1">Download 1:1</button>
-        <button class="share-button" type="button" data-share="download-9x16">Download 9:16</button>
-        <a class="share-button" data-share="x" href="${escapeHtml(xHref)}" target="_blank" rel="noopener noreferrer">X</a>
-        <a class="share-button" data-share="pinterest" href="${escapeHtml(pinterestHref)}" target="_blank" rel="noopener noreferrer">Pinterest</a>
-      </div>
-      <p class="share-status" role="status" aria-live="polite"></p>
-      <p class="share-note">Cards are generated in your browser. Nothing is uploaded.</p>
-    </div>
-  </section>
+  ${bodyActions}
   <p class="result-note">For fun, not a diagnosis. <a href="/privacy/">Privacy</a></p>
 </div>`;
+
+    const share = shareSection(result, mode, xHref, pinterestHref);
+
+    return shared ? `${head}${sharedStart}${body}${share}` : `${head}${share}${body}`;
   }
 
-  function renderResult(result: QuizResult, options: { focus: boolean; fromHash: boolean }): void {
-    const html = resultMarkup(result);
+  function renderResult(
+    result: QuizResult,
+    options: { focus: boolean; mode: ResultMode },
+  ): void {
+    const html = resultMarkup(result, options.mode);
     if (!html) return;
 
     currentResult = result;
+    resultMode = options.mode;
     resultEl.innerHTML = html;
     resultEl.id = `result-${result.axis}`;
     resultEl.style.setProperty("--result-color", result.color);
     resultEl.hidden = false;
     resultEl.setAttribute("aria-labelledby", "result-title");
+    resultEl.dataset.resultMode = options.mode;
+    app!.dataset.resultMode = options.mode;
     shell.hidden = true;
     resumePanel.hidden = true;
 
     document.fonts.ready.then(() => drawPreview(result));
     setHash(result.axis);
+    updateHeaderCta();
 
     if (options.focus) {
-      resultEl.querySelector<HTMLElement>("#result-title")?.focus();
+      resultEl.querySelector<HTMLElement>("#result-title")?.focus({ preventScroll: true });
+      revealResultHead();
     }
-
-    if (!options.fromHash) {
-      track("quiz_complete", { quiz: data.slug, result: result.axis });
-    }
-    track("result_view", { quiz: data.slug, result: result.axis });
   }
 
-  function showResult(axis: string, options: { focus: boolean; fromHash: boolean }): void {
+  function showOwnResult(
+    axis: string,
+    options: { focus: boolean; fromHash: boolean; persist: boolean },
+  ): void {
     const result = resultByAxis.get(axis);
     if (!result) return;
     clearTimer();
@@ -727,8 +909,22 @@ export function initQuiz(): void {
     state.resultAxis = axis;
     state.tiebreakAxes = [];
     state.tiebreakPick = null;
-    saveState();
-    renderResult(result, options);
+    if (options.persist) saveState();
+    renderResult(result, { focus: options.focus, mode: "own" });
+    if (!options.fromHash) {
+      track("quiz_complete", { quiz: data.slug, result: result.axis });
+    }
+    track("result_view", { quiz: data.slug, result: result.axis });
+  }
+
+  function showSharedResult(axis: string, options: { focus: boolean }): void {
+    const result = resultByAxis.get(axis);
+    if (!result) return;
+    // A shared result is read-only: never read, write, or clear the receiver's state.
+    clearTimer();
+    hideUndo();
+    renderResult(result, { focus: options.focus, mode: "shared" });
+    track("result_view", { quiz: data.slug, result: result.axis });
   }
 
   function track(name: string, properties: Record<string, string | number | undefined> = {}): void {
@@ -820,12 +1016,111 @@ export function initQuiz(): void {
       } catch {
         setShareStatus("The tall card could not be created.");
       }
-      return;
     }
 
     if (mode === "x" || mode === "pinterest") {
       track("share_method", { quiz: data.slug, result: result.axis, method: mode });
     }
+  }
+
+  function closeConfirmDialog(): void {
+    confirmAction = null;
+    if (confirmDialog.open) {
+      confirmDialog.close();
+    } else {
+      confirmDialog.removeAttribute("open");
+    }
+  }
+
+  function requestConfirm(title: string, copy: string, action: () => void): void {
+    clearTimer();
+    confirmTitle.textContent = title;
+    confirmCopy.textContent = copy;
+    confirmAction = action;
+    if (!confirmDialog.open) {
+      if (typeof confirmDialog.showModal === "function") {
+        confirmDialog.showModal();
+      } else {
+        confirmDialog.setAttribute("open", "");
+      }
+    }
+    confirmCancel.focus();
+  }
+
+  function requestReset(kind: "progress" | "result"): void {
+    const isResult = kind === "result";
+    requestConfirm(
+      isResult ? "Retake the test?" : "Start over?",
+      isResult
+        ? "This clears your saved result and starts again from question 1 in this browser."
+        : "This clears your current answers and starts again from question 1 in this browser.",
+      () => {
+        startFresh(true);
+        track(isResult ? "retake" : "local_data_clear", {
+          quiz: data.slug,
+          source: isResult ? "result" : "quiz",
+        });
+      },
+    );
+  }
+
+  function resumeSavedState(): void {
+    if (!pendingResume) return;
+    const saved = pendingResume;
+    pendingResume = null;
+    state = saved;
+    resumePanel.hidden = true;
+    resultEl.hidden = true;
+    if (saved.phase === "result" && saved.resultAxis) {
+      hideUndo();
+      showOwnResult(saved.resultAxis, { focus: true, fromHash: true, persist: false });
+      return;
+    }
+    renderCurrent(true);
+  }
+
+  function leaveSharedResult(): void {
+    clearResultView();
+    shell.hidden = false;
+    resumePanel.hidden = true;
+    stage.hidden = false;
+    setHash(null);
+    renderCurrent(true);
+  }
+
+  function startFromCta(): void {
+    if (resultMode === "shared") {
+      if (state.phase === "result") {
+        requestReset("result");
+        return;
+      }
+      if (hasProgress(state)) {
+        leaveSharedResult();
+        return;
+      }
+      startFresh(true);
+      return;
+    }
+
+    if (resultMode === "own") {
+      requestReset("result");
+      return;
+    }
+
+    if (state.phase === "result") {
+      requestReset("result");
+      return;
+    }
+
+    if (!resumePanel.hidden && pendingResume) {
+      resumeSavedState();
+      return;
+    }
+
+    shell.hidden = false;
+    resumePanel.hidden = true;
+    stage.hidden = false;
+    renderCurrent(true);
   }
 
   app.addEventListener("change", (event) => {
@@ -842,26 +1137,30 @@ export function initQuiz(): void {
         track("quiz_start", { quiz: data.slug });
       }
       saveState();
-      updateActions();
+      showUndo({ kind: "question", index }, "Answer saved. Undo");
       scheduleAdvance();
+      updateActions();
       return;
     }
 
     if (target.name === "tiebreak") {
       state.tiebreakPick = target.value;
       saveState();
-      updateActions();
+      showUndo({ kind: "tiebreak" }, "Tie-break saved. Undo");
       scheduleAdvance();
+      updateActions();
     }
   });
 
   back.addEventListener("click", () => {
     clearTimer();
+    hideUndo();
     if (state.phase === "tiebreak") {
       state.phase = "question";
       state.current = data.questions.length - 1;
       state.tiebreakAxes = [];
       state.tiebreakPick = null;
+      undoTiebreak = null;
       saveState();
       renderCurrent(true);
       return;
@@ -875,30 +1174,76 @@ export function initQuiz(): void {
 
   next.addEventListener("click", () => {
     clearTimer();
+    hideUndo();
     advance();
   });
 
-  clearButton.addEventListener("click", () => {
-    startFresh(true);
-    track("local_data_clear", { quiz: data.slug, source: "quiz" });
-  });
+  undoButton.addEventListener("click", () => {
+    const target = undoTarget;
+    clearTimer();
+    hideUndo();
+    if (!target) return;
 
-  resumeGo.addEventListener("click", () => {
-    if (!pendingResume) return;
-    const saved = pendingResume;
-    pendingResume = null;
-    state = saved;
-    resumePanel.hidden = true;
-    resultEl.hidden = true;
-    if (saved.phase === "result" && saved.resultAxis) {
-      showResult(saved.resultAxis, { focus: true, fromHash: false });
-      return;
+    if (target.kind === "question") {
+      state.phase = "question";
+      state.current = target.index;
+      state.tiebreakAxes = [];
+      state.tiebreakPick = null;
+      state.resultAxis = null;
+      undoTiebreak = null;
+    } else if (undoTiebreak) {
+      state.phase = "tiebreak";
+      state.tiebreakAxes = [...undoTiebreak.axes];
+      state.tiebreakPick = undoTiebreak.pick;
+      state.resultAxis = null;
+      undoTiebreak = null;
+    } else {
+      state.phase = "question";
+      state.current = data.questions.length - 1;
+      state.tiebreakAxes = [];
+      state.tiebreakPick = null;
+      state.resultAxis = null;
     }
+
+    clearResultView();
+    shell.hidden = false;
+    resumePanel.hidden = true;
+    stage.hidden = false;
+    setHash(null);
+    saveState();
     renderCurrent(true);
   });
 
+  clearButton.addEventListener("click", () => {
+    requestReset("progress");
+  });
+
+  confirmCancel.addEventListener("click", () => {
+    closeConfirmDialog();
+  });
+
+  confirmOk.addEventListener("click", () => {
+    const action = confirmAction;
+    confirmAction = null;
+    if (confirmDialog.open) {
+      confirmDialog.close();
+    } else {
+      confirmDialog.removeAttribute("open");
+    }
+    action?.();
+  });
+
+  confirmDialog.addEventListener("close", () => {
+    confirmAction = null;
+  });
+
+  resumeGo.addEventListener("click", () => {
+    resumeSavedState();
+  });
+
   resumeRestart.addEventListener("click", () => {
-    startFresh(true);
+    if (!pendingResume) return;
+    requestReset(pendingResume.phase === "result" ? "result" : "progress");
   });
 
   app.addEventListener("click", (event) => {
@@ -913,14 +1258,7 @@ export function initQuiz(): void {
     }
 
     if (target.closest("[data-retake]")) {
-      startFresh(true);
-      track("retake", { quiz: data.slug });
-      return;
-    }
-
-    if (target.closest("[data-result-clear]")) {
-      startFresh(true);
-      track("local_data_clear", { quiz: data.slug, source: "result" });
+      requestReset("result");
       return;
     }
 
@@ -929,17 +1267,34 @@ export function initQuiz(): void {
     }
   });
 
-  document.querySelectorAll<HTMLAnchorElement>('a[href="#quiz"]').forEach((link) => {
-    link.addEventListener("click", () => {
-      window.setTimeout(() => focusQuizStart(), 80);
-    });
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const startLink = target.closest<HTMLAnchorElement>('a[href="#quiz"]');
+    if (startLink) {
+      event.preventDefault();
+      startFromCta();
+      return;
+    }
+
+    if (target.closest("[data-start-quiz]")) {
+      event.preventDefault();
+      startFromCta();
+    }
   });
 
   window.addEventListener("hashchange", () => {
     const hash = window.location.hash;
     if (hash.startsWith("#result-")) {
       const axis = hash.slice("#result-".length);
-      if (resultByAxis.has(axis)) showResult(axis, { focus: true, fromHash: true });
+      if (!resultByAxis.has(axis)) return;
+      if (state.phase === "result" && state.resultAxis === axis) {
+        hideUndo();
+        showOwnResult(axis, { focus: true, fromHash: true, persist: false });
+      } else {
+        showSharedResult(axis, { focus: true });
+      }
       return;
     }
     if (hash === "#quiz") focusQuizStart();
@@ -954,24 +1309,29 @@ export function initQuiz(): void {
   });
 
   const initialHash = window.location.hash;
+  const saved = loadStored();
+  if (saved) state = saved;
+
   if (initialHash.startsWith("#result-")) {
     const axis = initialHash.slice("#result-".length);
     if (resultByAxis.has(axis)) {
-      showResult(axis, { focus: true, fromHash: true });
+      if (saved && saved.phase === "result" && saved.resultAxis === axis) {
+        showOwnResult(axis, { focus: true, fromHash: true, persist: false });
+      } else {
+        showSharedResult(axis, { focus: true });
+      }
       return;
     }
     window.history.replaceState(null, "", window.location.pathname + window.location.search);
   }
 
+  if (saved) {
+    showResume(saved);
+  } else {
+    renderCurrent(false);
+  }
+
   if (initialHash === "#quiz") {
     window.requestAnimationFrame(() => focusQuizStart());
   }
-
-  const saved = loadStored();
-  if (saved) {
-    showResume(saved);
-    return;
-  }
-
-  renderCurrent(false);
 }

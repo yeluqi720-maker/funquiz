@@ -47,10 +47,6 @@ const clientData = {
           </div>
         </div>
 
-        <div class="quiz-clear-row">
-          <button class="quiz-clear" type="button" data-quiz-clear>Clear local data</button>
-        </div>
-
         <div class="quiz-resume" data-quiz-resume hidden>
           <p data-quiz-resume-copy></p>
           <div class="quiz-resume-actions">
@@ -93,26 +89,45 @@ const clientData = {
           <div class="quiz-tiebreak" data-quiz-tiebreak hidden>
             <p class="eyebrow">Tie-break</p>
             <fieldset>
-              <legend tabindex="-1">One quick tie-breaker. Which of these is more you?</legend>
+              <legend tabindex="-1" data-quiz-tiebreak-legend>One quick tie-breaker. Which of these is more you?</legend>
               <div class="quiz-options" data-quiz-tiebreak-options></div>
             </fieldset>
           </div>
         </div>
 
-        <div class="quiz-actions" data-quiz-actions>
-          <button class="button button--primary" type="button" data-quiz-next disabled>Next</button>
-        </div>
-
         <p class="quiz-status" data-quiz-status role="status" aria-live="polite"></p>
         <div class="quiz-meta">
           <button class="quiz-back" type="button" data-quiz-back disabled>Back</button>
+          <button class="quiz-next" type="button" data-quiz-next hidden>Next</button>
           <p class="quiz-note">
             Your answers stay in this browser. You can clear them at any time.
           </p>
+          <button class="quiz-clear" type="button" data-quiz-clear hidden>Start over</button>
         </div>
       </div>
 
+      <div class="quiz-undo" data-quiz-undo hidden>
+        <span data-quiz-undo-text></span>
+        <button class="quiz-undo-button" type="button" data-quiz-undo-button>Undo</button>
+      </div>
+
       <div class="result-panel" data-result hidden></div>
+
+      <dialog
+        class="quiz-confirm"
+        data-quiz-confirm
+        aria-labelledby="quiz-confirm-title"
+        aria-describedby="quiz-confirm-copy"
+      >
+        <h3 id="quiz-confirm-title" data-quiz-confirm-title>Start over?</h3>
+        <p data-quiz-confirm-copy>
+          This clears your current answers and starts again from question 1 in this browser.
+        </p>
+        <div class="quiz-confirm-actions">
+          <button class="button button--secondary" type="button" data-quiz-confirm-cancel>Cancel</button>
+          <button class="button button--primary" type="button" data-quiz-confirm-ok>Start over</button>
+        </div>
+      </dialog>
     </div>
   </div>
 </section>

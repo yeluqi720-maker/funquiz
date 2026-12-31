@@ -92,7 +92,7 @@ a {
   position: sticky;
   top: 0;
   z-index: 80;
-  background: rgba(255, 246, 234, 0.96);
+  background: var(--color-bg);
   border-bottom: var(--zine-line);
 }
 
@@ -101,6 +101,7 @@ a {
 }
 
 .brand {
+  min-height: 44px;
   font-size: 1.12rem;
   letter-spacing: -0.03em;
   text-transform: uppercase;
@@ -120,6 +121,8 @@ a {
 }
 
 .nav-toggle {
+  min-width: 44px;
+  min-height: 44px;
   background: var(--color-surface);
   border: var(--zine-thin);
   border-radius: var(--radius-button);
@@ -1246,6 +1249,9 @@ a {
 }
 
 .footer-more-tests summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
   list-style: none;
   cursor: default;
 }

@@ -1,0 +1,15 @@
+{
+  "tool": "image-gen",
+  "generatedAt": "2026-12-31T16:16:25.855Z",
+  "model": "tt-image-2.6",
+  "apiBase": "https://api.lk888.ai/v1",
+  "requestedSize": "1024x1024",
+  "outputSize": "1024x1024",
+  "format": "webp",
+  "bytes": 321202,
+  "sha256": "1b6506e7a8c7e3b2ce2b8c5725d1ae58c9b765014278926131a05c939eb4a958",
+  "preset": null,
+  "palette": "#FFF6EA,#C8283F,#FFC93C,#1C1630,#9CE0C2",
+  "prompt": "Modern Western comic book illustration, American editorial cartoon style, bold black ink outlines, flat cel shading, subtle halftone dots, hand-inked linework, cream paper texture. Symbolic still life, no people, no faces, no portraits: glass flasks, a glowing sample, and a notebook on a lab bench. Dynamic comic-panel composition. Visual mood: \"The Slow Proof\" — You stay with the boring part until it tells the truth. Cream paper background (#FFF6EA), berry red (#C8283F), marigold (#FFC93C), ink black (#1C1630), accent #9CE0C2. No text, no letters, no numbers, no logos, no watermark, no speech balloons with writing.. color palette limited to #FFF6EA, #C8283F, #FFC93C, #1C1630, #9CE0C2. no text, no lettering, no numbers, no watermark, no signature, no logo, no UI screenshot, no browser chrome, no distorted hands",
+  "note": "AI-generated. Keep this file with the image so you can audit or regenerate it."
+}

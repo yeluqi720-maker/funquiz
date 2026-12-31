@@ -1,0 +1,15 @@
+{
+  "tool": "image-gen",
+  "generatedAt": "2026-12-31T16:12:04.329Z",
+  "model": "tt-image-2.6",
+  "apiBase": "https://api.lk888.ai/v1",
+  "requestedSize": "1024x1024",
+  "outputSize": "1024x1024",
+  "format": "webp",
+  "bytes": 198902,
+  "sha256": "e343929e513f954eb0d6d6bdb8c6aa401e68887b01cfcbf2556114b4463749ed",
+  "preset": null,
+  "palette": "#FFF6EA,#C8283F,#FFC93C,#1C1630,#FFB067",
+  "prompt": "Modern Western comic book illustration, American editorial cartoon style, bold black ink outlines, flat cel shading, subtle halftone dots, hand-inked linework, cream paper texture. Original fictional young adult character, a fictional young adult cheering with both arms up, confetti, huge proud grin. Waist-up three-quarter portrait, expressive face, dynamic comic-panel composition, modern stylish outfit. Visual mood: \"The Front Row\" — You show up loud when someone you like has good news, and mean every decibel. Key traits: Loud on purpose, Remembers details, Sends the text. Cream paper background (#FFF6EA), berry red (#C8283F), marigold (#FFC93C), ink black (#1C1630), accent #FFB067. No text, no letters, no numbers, no logos, no watermark, no speech balloons with writing. No real person, no celebrity likeness.. color palette limited to #FFF6EA, #C8283F, #FFC93C, #1C1630, #FFB067. no text, no lettering, no numbers, no watermark, no signature, no logo, no UI screenshot, no browser chrome, no distorted hands",
+  "note": "AI-generated. Keep this file with the image so you can audit or regenerate it."
+}

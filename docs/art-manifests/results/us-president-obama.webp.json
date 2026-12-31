@@ -1,0 +1,15 @@
+{
+  "tool": "image-gen",
+  "generatedAt": "2026-12-31T16:17:43.167Z",
+  "model": "tt-image-2.6",
+  "apiBase": "https://api.lk888.ai/v1",
+  "requestedSize": "1024x1024",
+  "outputSize": "1024x1024",
+  "format": "webp",
+  "bytes": 234408,
+  "sha256": "e1bc0ca829aaeb9155d0b3c454094eeb2195650f203ccffdf7c6d46e6b0bbd5a",
+  "preset": null,
+  "palette": "#FFF6EA,#C8283F,#FFC93C,#1C1630,#B7A4FF",
+  "prompt": "Modern Western comic book illustration, American editorial cartoon style, bold black ink outlines, flat cel shading, subtle halftone dots, hand-inked linework, cream paper texture. Symbolic still life, no people, no faces, no portraits: a stack of briefing folders, a microphone, and a cup of coffee. Dynamic comic-panel composition. Visual mood: \"The Long Answer\" — You would rather give the full answer than the fast one. Cream paper background (#FFF6EA), berry red (#C8283F), marigold (#FFC93C), ink black (#1C1630), accent #B7A4FF. No text, no letters, no numbers, no logos, no watermark, no speech balloons with writing.. color palette limited to #FFF6EA, #C8283F, #FFC93C, #1C1630, #B7A4FF. no text, no lettering, no numbers, no watermark, no signature, no logo, no UI screenshot, no browser chrome, no distorted hands",
+  "note": "AI-generated. Keep this file with the image so you can audit or regenerate it."
+}

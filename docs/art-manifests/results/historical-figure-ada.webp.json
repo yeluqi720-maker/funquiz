@@ -1,0 +1,15 @@
+{
+  "tool": "image-gen",
+  "generatedAt": "2026-12-31T16:15:25.897Z",
+  "model": "tt-image-2.6",
+  "apiBase": "https://api.lk888.ai/v1",
+  "requestedSize": "1024x1024",
+  "outputSize": "1024x1024",
+  "format": "webp",
+  "bytes": 300344,
+  "sha256": "43924d0a69ad9009530e85094cffa2f5ddb2172eab67fe13bc1792f1c4cba657",
+  "preset": null,
+  "palette": "#FFF6EA,#C8283F,#FFC93C,#1C1630,#B9A4FF",
+  "prompt": "Modern Western comic book illustration, American editorial cartoon style, bold black ink outlines, flat cel shading, subtle halftone dots, hand-inked linework, cream paper texture. Symbolic still life, no people, no faces, no portraits: punch cards, brass gears, and a small mechanical loom on a worktable. Dynamic comic-panel composition. Visual mood: \"The Pattern Translator\" — You see the rule behind the mess before anyone else does. Cream paper background (#FFF6EA), berry red (#C8283F), marigold (#FFC93C), ink black (#1C1630), accent #B9A4FF. No text, no letters, no numbers, no logos, no watermark, no speech balloons with writing.. color palette limited to #FFF6EA, #C8283F, #FFC93C, #1C1630, #B9A4FF. no text, no lettering, no numbers, no watermark, no signature, no logo, no UI screenshot, no browser chrome, no distorted hands",
+  "note": "AI-generated. Keep this file with the image so you can audit or regenerate it."
+}

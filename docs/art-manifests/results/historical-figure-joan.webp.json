@@ -1,0 +1,15 @@
+{
+  "tool": "image-gen",
+  "generatedAt": "2026-12-31T16:14:56.135Z",
+  "model": "tt-image-2.6",
+  "apiBase": "https://api.lk888.ai/v1",
+  "requestedSize": "1024x1024",
+  "outputSize": "1024x1024",
+  "format": "webp",
+  "bytes": 243676,
+  "sha256": "bd2163da01f7d0ace85c39fc20f058170a923847e1cca0377aa2d3a9d174668f",
+  "preset": null,
+  "palette": "#FFF6EA,#C8283F,#FFC93C,#1C1630,#FF6B6B",
+  "prompt": "Modern Western comic book illustration, American editorial cartoon style, bold black ink outlines, flat cel shading, subtle halftone dots, hand-inked linework, cream paper texture. Symbolic still life, no people, no faces, no portraits: a plain banner, a torch, and a simple sword resting on a stone floor. Dynamic comic-panel composition. Visual mood: \"The First Volunteer\" — You say the thing out loud, then pick up the hard part. Cream paper background (#FFF6EA), berry red (#C8283F), marigold (#FFC93C), ink black (#1C1630), accent #FF6B6B. No text, no letters, no numbers, no logos, no watermark, no speech balloons with writing.. color palette limited to #FFF6EA, #C8283F, #FFC93C, #1C1630, #FF6B6B. no text, no lettering, no numbers, no watermark, no signature, no logo, no UI screenshot, no browser chrome, no distorted hands",
+  "note": "AI-generated. Keep this file with the image so you can audit or regenerate it."
+}

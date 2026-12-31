@@ -1,0 +1,15 @@
+{
+  "tool": "image-gen",
+  "generatedAt": "2026-12-31T16:11:38.406Z",
+  "model": "tt-image-2.6",
+  "apiBase": "https://api.lk888.ai/v1",
+  "requestedSize": "1024x1024",
+  "outputSize": "1024x1024",
+  "format": "webp",
+  "bytes": 261498,
+  "sha256": "c72e09c2f6783ab72d0ae2c10478f99976598797ef7b13dffe1e27b087b2aaf8",
+  "preset": null,
+  "palette": "#FFF6EA,#C8283F,#FFC93C,#1C1630,#FF9C7A",
+  "prompt": "Modern Western comic book illustration, American editorial cartoon style, bold black ink outlines, flat cel shading, subtle halftone dots, hand-inked linework, cream paper texture. Original fictional young adult character, a fictional young adult leaning a shoulder against a close friend, gentle and comfortable. Waist-up three-quarter portrait, expressive face, dynamic comic-panel composition, modern stylish outfit. Visual mood: \"The Shoulder Lean\" — You say more with a shoulder lean than most people say in a paragraph. Key traits: Hugs hello twice, Leans in close, Stays in reach. Cream paper background (#FFF6EA), berry red (#C8283F), marigold (#FFC93C), ink black (#1C1630), accent #FF9C7A. No text, no letters, no numbers, no logos, no watermark, no speech balloons with writing. No real person, no celebrity likeness.. color palette limited to #FFF6EA, #C8283F, #FFC93C, #1C1630, #FF9C7A. no text, no lettering, no numbers, no watermark, no signature, no logo, no UI screenshot, no browser chrome, no distorted hands",
+  "note": "AI-generated. Keep this file with the image so you can audit or regenerate it."
+}

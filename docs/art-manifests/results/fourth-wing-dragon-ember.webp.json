@@ -1,0 +1,15 @@
+{
+  "tool": "image-gen",
+  "generatedAt": "2026-12-31T16:14:25.382Z",
+  "model": "tt-image-2.6",
+  "apiBase": "https://api.lk888.ai/v1",
+  "requestedSize": "1024x1024",
+  "outputSize": "1024x1024",
+  "format": "webp",
+  "bytes": 341606,
+  "sha256": "042b7eca8ecde8817fbcded1ce98100798f83da511a670dcf526731d09b466a4",
+  "preset": null,
+  "palette": "#FFF6EA,#C8283F,#FFC93C,#1C1630,#FF6B4A",
+  "prompt": "Modern Western comic book illustration, American editorial cartoon style, bold black ink outlines, flat cel shading, subtle halftone dots, hand-inked linework, cream paper texture. Original fictional young adult character, a fictional young adult beside an original ember dragon with warm sparks, firelight on faces. Waist-up three-quarter portrait, expressive face, dynamic comic-panel composition, modern stylish outfit. Visual mood: \"The Kept Flame\" — You are the reason the group chat still has a pulse. Key traits: Runs hot, Rallies people, Restarts fast. Cream paper background (#FFF6EA), berry red (#C8283F), marigold (#FFC93C), ink black (#1C1630), accent #FF6B4A. No text, no letters, no numbers, no logos, no watermark, no speech balloons with writing. No real person, no celebrity likeness.. color palette limited to #FFF6EA, #C8283F, #FFC93C, #1C1630, #FF6B4A. no text, no lettering, no numbers, no watermark, no signature, no logo, no UI screenshot, no browser chrome, no distorted hands",
+  "note": "AI-generated. Keep this file with the image so you can audit or regenerate it."
+}

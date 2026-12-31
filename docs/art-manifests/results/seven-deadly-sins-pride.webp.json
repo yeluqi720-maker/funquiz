@@ -1,0 +1,15 @@
+{
+  "tool": "image-gen",
+  "generatedAt": "2026-12-31T16:04:57.477Z",
+  "model": "tt-image-2.6",
+  "apiBase": "https://api.lk888.ai/v1",
+  "requestedSize": "1024x1024",
+  "outputSize": "1024x1024",
+  "format": "webp",
+  "bytes": 262864,
+  "sha256": "346e556031f2b3d4deb91446a3d0418d15006fcc7f6c5454ed8021d68faab567",
+  "preset": null,
+  "palette": "#FFF6EA,#C8283F,#FFC93C,#1C1630",
+  "prompt": "Modern Western comic book illustration, American editorial cartoon style, bold black ink outlines, flat cel shading, subtle halftone dots. A confident fictional young adult, mid-twenties, stylish berry-red jacket and marigold accessories, holding a phone like a spotlight, self-assured smirk, waist-up three-quarter portrait, dynamic comic panel composition. Cream paper background (#FFF6EA) with berry red (#C8283F) and marigold (#FFC93C) accents, ink black (#1C1630) linework. No text, no letters, no logos, no watermark.. color palette limited to #FFF6EA, #C8283F, #FFC93C, #1C1630. no text, no lettering, no numbers, no watermark, no signature, no logo, no UI screenshot, no browser chrome, no distorted hands",
+  "note": "AI-generated. Keep this file with the image so you can audit or regenerate it."
+}

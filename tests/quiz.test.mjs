@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { getRelatedQuizzes, quizCatalog } from "../src/data/quiz-catalog.ts";
 import { scoreQuiz } from "../src/lib/quiz-engine.ts";
+import { resultArt } from "../src/data/result-art.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const quizzes = quizCatalog.map((entry) => ({ quiz: entry.quiz, href: entry.href }));
@@ -122,6 +123,66 @@ test("every quiz card has a local 16:10 cover with provenance", async () => {
     const sha256 = crypto.createHash("sha256").update(readFileSync(imageFile)).digest("hex");
     assert.equal(manifest.sha256, sha256, `${entry.href}: cover manifest hash`);
   }
+});
+
+test("every quiz result has a local comic illustration with provenance", async () => {
+  const total = quizCatalog.reduce((sum, entry) => sum + entry.quiz.results.length, 0);
+  assert.equal(total, 65, "the library should have 65 results");
+  const seen = new Set();
+  let count = 0;
+
+  for (const entry of quizCatalog) {
+    for (const result of entry.quiz.results) {
+      const art = resultArt[entry.quiz.slug]?.[result.axis];
+      assert.ok(art, `${entry.quiz.slug}/${result.axis}: missing result art`);
+      assert.equal(
+        art.image,
+        `/images/gen/results/${entry.quiz.slug}-${result.axis}.webp`,
+        `${entry.quiz.slug}/${result.axis}: result art path`,
+      );
+      assert.ok(art.alt.length >= 60, `${entry.quiz.slug}/${result.axis}: result art alt`);
+      assert.equal(seen.has(art.image), false, `${entry.quiz.slug}/${result.axis}: duplicate result art`);
+      seen.add(art.image);
+      count += 1;
+
+      const imageFile = path.join(root, "public", art.image.replace(/^\//, ""));
+      const manifestFile = manifestPathFor(art.image);
+      assert.ok(existsSync(imageFile), `${entry.quiz.slug}/${result.axis}: missing ${art.image}`);
+      assert.ok(existsSync(manifestFile), `${entry.quiz.slug}/${result.axis}: missing result art manifest`);
+      assert.ok(!existsSync(`${imageFile}.json`), `${entry.quiz.slug}/${result.axis}: manifest must not be public`);
+
+      const stats = statSync(imageFile);
+      assert.ok(
+        stats.size <= 500 * 1024,
+        `${entry.quiz.slug}/${result.axis}: result art is ${(stats.size / 1024).toFixed(0)} KB`,
+      );
+      const metadata = await sharp(imageFile).metadata();
+      assert.equal(metadata.format, "webp", `${entry.quiz.slug}/${result.axis}: result art format`);
+      assert.equal(metadata.width, 1024, `${entry.quiz.slug}/${result.axis}: result art width`);
+      assert.equal(metadata.height, 1024, `${entry.quiz.slug}/${result.axis}: result art height`);
+
+      const manifest = JSON.parse(readFileSync(manifestFile, "utf8"));
+      const sha256 = crypto.createHash("sha256").update(readFileSync(imageFile)).digest("hex");
+      assert.equal(manifest.sha256, sha256, `${entry.quiz.slug}/${result.axis}: result art manifest hash`);
+      assert.ok(
+        typeof manifest.prompt === "string" && manifest.prompt.length > 80,
+        `${entry.quiz.slug}/${result.axis}: result art manifest prompt`,
+      );
+
+      if (entry.quiz.slug === "historical-figure" || entry.quiz.slug === "us-president") {
+        assert.match(art.alt, /still life/i, `${entry.quiz.slug}/${result.axis}: historical art must be a still life`);
+        assert.match(
+          art.alt,
+          /No people are depicted/,
+          `${entry.quiz.slug}/${result.axis}: historical art must not depict people`,
+        );
+      } else {
+        assert.match(art.alt, /illustration/i, `${entry.quiz.slug}/${result.axis}: result art alt`);
+      }
+    }
+  }
+
+  assert.equal(count, total, "every result should have one illustration");
 });
 
 test("quiz cards render cover images instead of typographic initials", () => {

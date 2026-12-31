@@ -1,0 +1,15 @@
+{
+  "tool": "image-gen",
+  "generatedAt": "2026-12-31T16:14:16.636Z",
+  "model": "tt-image-2.6",
+  "apiBase": "https://api.lk888.ai/v1",
+  "requestedSize": "1024x1024",
+  "outputSize": "1024x1024",
+  "format": "webp",
+  "bytes": 224210,
+  "sha256": "57bfda25f7b3f2b73b054250c9ba2b05fe759113167bfcd1f110fd2e86641fbc",
+  "preset": null,
+  "palette": "#FFF6EA,#C8283F,#FFC93C,#1C1630,#FFB067",
+  "prompt": "Modern Western comic book illustration, American editorial cartoon style, bold black ink outlines, flat cel shading, subtle halftone dots, hand-inked linework, cream paper texture. Original fictional young adult character, a fictional young adult cheering like a publicist, arms wide, big all-caps energy without any letters. Waist-up three-quarter portrait, expressive face, dynamic comic-panel composition, modern stylish outfit. Visual mood: \"The All-Caps Publicist\" — You reply first, in all caps, and you mean it every time. Key traits: Replies first, Requests the details, Means the caps. Cream paper background (#FFF6EA), berry red (#C8283F), marigold (#FFC93C), ink black (#1C1630), accent #FFB067. No text, no letters, no numbers, no logos, no watermark, no speech balloons with writing. No real person, no celebrity likeness.. color palette limited to #FFF6EA, #C8283F, #FFC93C, #1C1630, #FFB067. no text, no lettering, no numbers, no watermark, no signature, no logo, no UI screenshot, no browser chrome, no distorted hands",
+  "note": "AI-generated. Keep this file with the image so you can audit or regenerate it."
+}

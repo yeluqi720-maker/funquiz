@@ -1,0 +1,15 @@
+{
+  "tool": "image-gen",
+  "generatedAt": "2026-12-31T16:18:43.435Z",
+  "model": "tt-image-2.6",
+  "apiBase": "https://api.lk888.ai/v1",
+  "requestedSize": "1024x1024",
+  "outputSize": "1024x1024",
+  "format": "webp",
+  "bytes": 271272,
+  "sha256": "23ada1a7f8e45a0921697d6c7854e3fa90cfe0ee6a90a3811675a5182820fe49",
+  "preset": null,
+  "palette": "#FFF6EA,#C8283F,#FFC93C,#1C1630,#9CE0C2",
+  "prompt": "Modern Western comic book illustration, American editorial cartoon style, bold black ink outlines, flat cel shading, subtle halftone dots, hand-inked linework, cream paper texture. Original fictional young adult character, a fictional young adult holding a warm lamp and a blanket, sitting with a friend who is confiding in them. Waist-up three-quarter portrait, expressive face, dynamic comic-panel composition, modern stylish outfit. Visual mood: \"The Place People Land\" — You are the person people call when the news is bad. Your calm makes the truth easier to say. Key traits: Easy to tell, Steady, Doesn't flinch. Cream paper background (#FFF6EA), berry red (#C8283F), marigold (#FFC93C), ink black (#1C1630), accent #9CE0C2. No text, no letters, no numbers, no logos, no watermark, no speech balloons with writing. No real person, no celebrity likeness.. color palette limited to #FFF6EA, #C8283F, #FFC93C, #1C1630, #9CE0C2. no text, no lettering, no numbers, no watermark, no signature, no logo, no UI screenshot, no browser chrome, no distorted hands",
+  "note": "AI-generated. Keep this file with the image so you can audit or regenerate it."
+}

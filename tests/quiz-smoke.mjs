@@ -353,6 +353,10 @@ async function checkResultChrome(page, entry) {
     "canonical must remain clean while the hash changes",
   );
 
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector(".share-canvas");
+    return canvas instanceof HTMLCanvasElement && canvas.toDataURL("image/png").length > 10000;
+  });
   const preview = await page.locator(".share-canvas").evaluate((canvas) => ({
     width: canvas.width,
     height: canvas.height,
@@ -419,6 +423,18 @@ async function runMainFlow(entry, viewport, picks, expectedName) {
 
     await finishQuiz(page, picks, false);
     assert.equal(await page.locator("#result-title").innerText(), expectedName);
+    await page.waitForFunction(() => {
+      const image = document.querySelector(".result-portrait img");
+      return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0;
+    });
+    const portrait = await page.locator(".result-portrait img").evaluate((image) => ({
+      width: image.naturalWidth,
+      height: image.naturalHeight,
+      alt: image.getAttribute("alt"),
+    }));
+    assert.equal(portrait.width, 1024, `${entry.href}: result art width`);
+    assert.equal(portrait.height, 1024, `${entry.href}: result art height`);
+    assert.ok((portrait.alt ?? "").length >= 60, `${entry.href}: result art alt`);
     await assertNoHorizontalOverflow(page, `${entry.href} result at ${viewport.width}px`);
     if (viewport.width >= 1000) await checkResultChrome(page, entry);
 
@@ -495,6 +511,11 @@ async function runHashResultFlow(entry, axisId, expectedName) {
     assert.ok(
       (await page.locator(".result-head").innerText()).toLowerCase().includes("a friend's result"),
     );
+    await page.waitForFunction(() => {
+      const image = document.querySelector(".result-portrait img");
+      return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0;
+    });
+    assert.equal(await page.locator(".result-portrait img").count(), 1);
     assert.equal(
       await page.evaluate((key) => window.localStorage.getItem(key), `funquiz.quiz.v1.${entry.quiz.slug}`),
       null,

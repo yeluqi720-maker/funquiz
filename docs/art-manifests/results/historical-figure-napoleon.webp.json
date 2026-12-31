@@ -1,0 +1,15 @@
+{
+  "tool": "image-gen",
+  "generatedAt": "2026-12-31T16:15:19.530Z",
+  "model": "tt-image-2.6",
+  "apiBase": "https://api.lk888.ai/v1",
+  "requestedSize": "1024x1024",
+  "outputSize": "1024x1024",
+  "format": "webp",
+  "bytes": 310870,
+  "sha256": "e3a47075694dfbce0b9508bbead493dedd00961acb5cce9f24223a5690975bd0",
+  "preset": null,
+  "palette": "#FFF6EA,#C8283F,#FFC93C,#1C1630,#FFB7C9",
+  "prompt": "Modern Western comic book illustration, American editorial cartoon style, bold black ink outlines, flat cel shading, subtle halftone dots, hand-inked linework, cream paper texture. Symbolic still life, no people, no faces, no portraits: a rolled map, a compass, a chess piece, and a stack of sealed letters. Dynamic comic-panel composition. Visual mood: \"The Grand Plan\" — You turn a vague goal into a map with deadlines. Cream paper background (#FFF6EA), berry red (#C8283F), marigold (#FFC93C), ink black (#1C1630), accent #FFB7C9. No text, no letters, no numbers, no logos, no watermark, no speech balloons with writing.. color palette limited to #FFF6EA, #C8283F, #FFC93C, #1C1630, #FFB7C9. no text, no lettering, no numbers, no watermark, no signature, no logo, no UI screenshot, no browser chrome, no distorted hands",
+  "note": "AI-generated. Keep this file with the image so you can audit or regenerate it."
+}

@@ -31,6 +31,7 @@ Every quiz has its own question bank, scoring, tie-break, result copy, FAQs, and
 - Hash result URLs such as `/#result-wrath` and `/quizzes/us-president-quiz/#result-lincoln`.
 - Local resume, saved result, Retake and Start over with confirmation, a Privacy-page saved-data delete, and a no-JavaScript fallback.
 - Local 1:1 and 9:16 result cards, native share with copy fallback, copy link/caption, X, and Pinterest. Own results lead with Share result; shared results lead with Take the test.
+- Every quiz result has its own local Western-comic illustration. The result page and both share cards use it, with original fictional characters for the eight character quizzes and symbolic still lifes for the historical and US-president results.
 - Visible breadcrumbs on quiz, library, About, Contact, Privacy, and Terms pages.
 - Internal related-quiz cards, a full quiz library, and category-based discovery.
 - A clear AI-assisted-art disclosure, plus disclaimers for attachment, love-language, political, and fan content.
@@ -79,7 +80,7 @@ $env:QUIZ_SMOKE_URL = "http://localhost:4332"
 npm run smoke
 ```
 
-The smoke now covers all ten quizzes at 1440 and 390, tie-break, saved resume, Back, Undo, Retake/Start over confirmation, 1:1 and 9:16 downloads, read-only hash results, the library page, all ten lazy 16:10 card covers, the mobile header CTA, and the no-JavaScript fallback.
+The smoke now covers all ten quizzes at 1440 and 390, tie-break, saved resume, Back, Undo, Retake/Start over confirmation, 1:1 and 9:16 downloads, read-only hash results, the result illustrations, the library page, all ten lazy 16:10 card covers, the mobile header CTA, and the no-JavaScript fallback.
 
 `npm run visual:qa` checks all content routes at 390, 768, and 1440, captures the Phase A review screenshots, and verifies the contrast, heading, poster, cover, navigation, and section-rhythm checks. It writes local artifacts under `artifacts/phase-a/`; point it at a preview with `QUIZ_SMOKE_URL`.
 
@@ -91,6 +92,8 @@ The smoke now covers all ten quizzes at 1440 and 390, tie-break, saved resume, B
 - `src/data/quiz-virtues.ts` — Seven Heavenly Virtues content.
 - `src/data/quiz-*.ts` — the eight new quizzes.
 - `src/data/quiz-catalog.ts` — the library, categories, poster art, and cross-test mapping.
+- `src/data/result-art.ts` — generated result-illustration map (one 1024×1024 comic image per result).
+- `scripts/result-art.mjs` — builds the result-art prompt specs, the typed map, and moves manifests.
 - `src/data/quiz-types.ts` — shared data and page-content contracts.
 - `src/lib/quiz-engine.ts` — scoring and unique-top calculation.
 - `src/scripts/quiz.ts` — browser behavior, local storage, result rendering, share cards, and share actions.
@@ -101,7 +104,7 @@ The smoke now covers all ten quizzes at 1440 and 390, tie-break, saved resume, B
 - `src/components/FeedbackForm.astro` — contact form with FormSubmit and source-site fields.
 - `docs/QUIZ_CONTENT_SPEC.md` — content and scoring rules for the expanded library.
 
-`npm test` checks 14 questions per quiz, four options and four distinct axes per question, balanced axis counts, reachable results, tie-breaks, 100,000 seeded random runs per quiz, result/FAQ word ranges, pair-label integrity, SEO limits, page-copy minimums, and the ten local 4:5 hero posters and ten local 16:10 card covers with their prompt manifests under `docs/art-manifests/`.
+`npm test` checks 14 questions per quiz, four options and four distinct axes per question, balanced axis counts, reachable results, tie-breaks, 100,000 seeded random runs per quiz, result/FAQ word ranges, pair-label integrity, SEO limits, page-copy minimums, the ten local 4:5 hero posters and ten local 16:10 card covers, and all 65 local result illustrations with their prompt manifests under `docs/art-manifests/`.
 
 ## AI-assisted illustrations
 
@@ -119,6 +122,8 @@ All ten quiz hero posters are AI-assisted editorial illustrations in one visual 
 - `public/images/gen/us-president.webp` — US President Quiz hero.
 
 The eight new posters use original fictional characters, an original dragon, and symbolic still lifes for history and presidents; none depicts real people. Prompt and model records are stored under `docs/art-manifests/` (mirroring the `public/images/gen/` layout) as `.webp.json` and are not served. Each quiz also has a dedicated 16:10 card cover in `public/images/gen/covers/`, generated in the same visual system with its own manifest under `docs/art-manifests/covers/`. The decorative stickers and print textures are original local SVG assets; provenance is in `public/assets/zine/manifest.json`. The Privacy and Terms pages disclose AI assistance; the footer uses a short free/no-sign-up note.
+
+The 65 result illustrations live in `public/images/gen/results/<slug>-<axis>.webp` (1024×1024). Each has a prompt/model manifest under `docs/art-manifests/results/`. The eight character quizzes use original fictional young adults; the historical-figure and US-president results use symbolic still lifes and never depict real people. The prompt subjects are maintained in `scripts/result-art.mjs`; `node scripts/result-art.mjs --specs` writes the batch specs, `--data` rebuilds `src/data/result-art.ts`, and `--manifests` moves generated manifests out of `public/`.
 
 ## Contact form
 
@@ -157,7 +162,7 @@ The ten-quiz library, Phase A design fixes, SEO/redirect update, and `vercel.jso
 - Images cache for 30 days, fonts for one year immutable, OG cards for 7 days.
 - Home, `/quizzes/`, all ten quizzes, About, Contact, Privacy, and Terms return 200; the 404 returns 404.
 - The sitemap has 15 URLs. The build has 16 pages (the 404 is excluded). The canonical sitemap is `/sitemap/sitemap.xml`; `/sitemap.xml` is a copy, and the four legacy sitemap URLs return 301 to the canonical file.
-- 21 unit tests pass, including the ten poster and ten 16:10 cover file/dimension/provenance guards. The production browser smoke passes all ten quizzes at 1440 and 390 with tie-break, resume, Back, Clear, share cards, cover cards, mobile navigation, and the no-JavaScript fallback.
+- 22 unit tests pass, including the ten poster, ten 16:10 cover, and 65 result illustration file/dimension/provenance guards. The production browser smoke passes all ten quizzes at 1440 and 390 with tie-break, resume, Back, share cards, cover cards, result illustrations, mobile navigation, and the no-JavaScript fallback.
 - 16 assets are current: favicons, `og.png`, and ten page-specific OG cards.
 - The production audit has no P0 failures; indexability, unique page metadata, sitemap, robots, llms, 404 behavior, canonical URLs, JSON-LD, and security headers pass. The remaining SiteGate P1 is the still-disabled analytics endpoint.
 

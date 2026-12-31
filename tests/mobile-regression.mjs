@@ -151,6 +151,23 @@ async function waitForOwnResult(page) {
   return result;
 }
 
+async function waitForPortrait(page, label) {
+  await page.waitForFunction(() => {
+    const image = document.querySelector(".result-portrait img");
+    return image instanceof HTMLImageElement && image.complete && image.naturalWidth === 1024;
+  });
+  const portrait = await page.locator(".result-portrait img").evaluate((image) => ({
+    src: image.getAttribute("src"),
+    alt: image.getAttribute("alt"),
+    width: image.naturalWidth,
+    height: image.naturalHeight,
+  }));
+  assert.match(portrait.src ?? "", /^\/images\/gen\/results\/[a-z0-9-]+\.webp$/);
+  assert.ok((portrait.alt ?? "").length >= 60, `${label}: result art alt`);
+  assert.equal(portrait.height, 1024, `${label}: result art height`);
+  return portrait;
+}
+
 // 1. Clean browser, shared landing, header CTA. Runs in Chromium and WebKit.
 async function runSharedLanding(name) {
   const browser = await launch(name);
@@ -158,6 +175,7 @@ async function runSharedLanding(name) {
     const { context, page } = await openPage(browser);
     await page.goto(`${BASE}/#result-pride`, { waitUntil: "load" });
     const result = await waitForSharedResult(page);
+    await waitForPortrait(page, `${name} shared result`);
     assert.equal(await page.locator("#result-title").innerText(), "The Headliner");
     assert.ok((await result.innerText()).toLowerCase().includes("a friend's result"));
     assert.ok((await result.innerText()).includes("A friend got:"));
@@ -283,6 +301,7 @@ async function runOwnResult() {
     await page.goto(`${BASE}/#result-envy`, { waitUntil: "load" });
     await page.reload({ waitUntil: "load" });
     const result = await waitForOwnResult(page);
+    await waitForPortrait(page, "own result");
     assert.equal(await page.locator("#result-title").innerText(), "The Side-Eye");
     assert.equal(await page.locator(".site-header .nav-cta").textContent(), "Retake");
     assert.equal(await page.locator("[data-result-clear]").count(), 0, "result still has Clear local data");
@@ -314,6 +333,10 @@ async function runOwnResult() {
     );
     assert.ok(primaryBox.height >= 44, "Share result target is too small");
     assert.ok(await page.locator('[data-share="download-9x16"]').isVisible());
+    await page.waitForFunction(() => {
+      const canvas = document.querySelector(".share-canvas");
+      return canvas instanceof HTMLCanvasElement && canvas.toDataURL("image/png").length > 10000;
+    });
     await shot(page, "own-result-390");
 
     await page.locator(".share-more summary").click();

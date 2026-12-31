@@ -1,6 +1,7 @@
 ---
 import type { Quiz } from "@/data/quiz-types";
 import { site } from "@/data/site";
+import { resultArt } from "@/data/result-art";
 
 export interface Props {
   quiz: Quiz;
@@ -21,6 +22,7 @@ const clientData = {
   ogImage: new URL(quiz.ogImage, site.url).href,
   siteName: site.name,
   siteUrl: site.url,
+  resultArt: resultArt[quiz.slug] ?? {},
 };
 ---
 

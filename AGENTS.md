@@ -24,6 +24,7 @@ FunQuiz is a static Astro quiz library with ten browser-only quizzes:
 - Keep the cross-test pair targets valid. The two original quizzes are reciprocal; the new quizzes use one-way pair links.
 - Keep the Contact feedback form with FormSubmit, `yeluqi720@gmail.com` as the target, source-site fields, and the direct email fallback.
 - Keep the Privacy disclosure for AI-assisted illustrations. Do not put AI-assisted wording in the footer. Every quiz hero poster and 16:10 quiz-card cover is an AI-assisted editorial illustration in the same visual system, recorded with its prompt and model manifest under `docs/art-manifests/` (not public). Historical and president posters and covers stay symbolic still lifes; never depict real people.
+- Every quiz result has a local 1024×1024 Western-comic result illustration with its prompt/model manifest under `docs/art-manifests/results/` (not public). The eight character quizzes use original fictional young adults; the historical-figure and US-president results use symbolic still lifes and never depict real people. Regenerate the typed map with `node scripts/result-art.mjs --data`.
 - Keep all art, fonts, and scripts local. Do not add remote images, remote fonts, official characters, logos, or existing-game assets.
 - The Fourth Wing, Love Language, Attachment, historical, and US-president quizzes must keep their respective unofficial / not-a-diagnosis / not-a-political-survey disclaimers.
 - Do not add login, database, payment, subscriptions, advertising, or a server runtime.
@@ -39,6 +40,7 @@ The page shell uses the local `anime-zine` style pack:
 - The two flagship pages use the AI-assisted Chrome Angel / Chrome Halo character posters; the other quiz pages use theme-specific editorial posters in the same palette, line work, chrome accents, and cream-paper halftone background.
 - Thick ink outlines, hard offset shadows, halftone textures, sticker labels, and Bricolage Grotesque / DM Sans / Caveat.
 - The site uses `#FFF6EA`, `#C8283F`, `#1C1630`; keep the style-pack tokens and components in sync when changing the shell.
+- Result pages pair a result-specific Western-comic illustration with the existing cream/berry/marigold/ink system. The 1:1 and 9:16 share cards use the same art; do not replace it with remote art, official characters, or real-person likenesses.
 - `src/styles/global.css` imports Tailwind, the style-pack base, the style-pack CSS, and local site CSS.
 
 ## Commands

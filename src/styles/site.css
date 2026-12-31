@@ -534,15 +534,61 @@
 }
 
 .result-head {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: clamp(1rem, 3vw, 2rem);
+  align-items: center;
+  overflow: hidden;
   padding: clamp(1.3rem, 3vw, 2.2rem);
   background: var(--result-color, var(--color-accent2));
   border-bottom: var(--zine-line);
-  scroll-margin-top: 4.75rem;
+  scroll-margin-top: 0;
+}
+
+.result-head::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/assets/zine/halftone-dots.svg") center / 16px 16px;
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.result-head > * {
+  position: relative;
+  z-index: 1;
+}
+
+.result-head__copy {
+  min-width: 0;
 }
 
 .result-head .eyebrow {
   background: var(--color-surface);
   transform: rotate(-1deg);
+}
+
+.result-portrait {
+  justify-self: center;
+  width: min(100%, 22rem);
+  margin: 0;
+  padding: 0.4rem;
+  background: var(--color-bg);
+  border: var(--zine-line);
+  border-radius: 22px;
+  box-shadow: 8px 8px 0 var(--color-ink);
+  transform: rotate(1.4deg);
+}
+
+.result-portrait img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border: var(--zine-thin);
+  border-radius: 14px;
 }
 
 .result-name {
@@ -555,10 +601,19 @@
   letter-spacing: -0.055em;
 }
 
+.result-name:focus {
+  outline: none;
+}
+
 .result-hook {
   max-width: 38ch;
   margin: 0;
+  padding: 0.75rem 0.95rem;
   color: var(--color-ink);
+  background: var(--color-surface);
+  border: var(--zine-thin);
+  border-radius: 16px;
+  box-shadow: 4px 4px 0 var(--color-ink);
   font-size: clamp(1.05rem, 1.7vw, 1.25rem);
   font-weight: 600;
   line-height: 1.35;
@@ -1124,6 +1179,14 @@
 }
 
 @media (max-width: 900px) {
+  .result-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .result-portrait {
+    width: min(100%, 20rem);
+  }
+
   .share-section {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1186,6 +1249,11 @@
 
   .result-head .eyebrow {
     transform: none;
+  }
+
+  .result-portrait {
+    width: min(100%, 15rem);
+    box-shadow: 5px 5px 0 var(--color-ink);
   }
 
   .share-button {

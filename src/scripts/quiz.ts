@@ -14,6 +14,7 @@ interface QuizData {
   ogImage: string;
   siteName: string;
   siteUrl: string;
+  resultArt: Record<string, { image: string; alt: string }>;
 }
 
 type Phase = "question" | "tiebreak" | "result";
@@ -649,7 +650,112 @@ export function initQuiz(): void {
     return lines;
   }
 
-  function drawResultCard(result: QuizResult, format: CardFormat): HTMLCanvasElement {
+  const resultImageCache = new Map<string, Promise<HTMLImageElement | null>>();
+
+  function loadResultImage(url: string): Promise<HTMLImageElement | null> {
+    const cached = resultImageCache.get(url);
+    if (cached) return cached;
+    const promise = new Promise<HTMLImageElement | null>((resolve) => {
+      const image = new Image();
+      image.decoding = "async";
+      image.onload = () => resolve(image);
+      image.onerror = () => resolve(null);
+      image.src = url;
+    });
+    resultImageCache.set(url, promise);
+    return promise;
+  }
+
+  function fitLines(
+    context: CanvasRenderingContext2D,
+    text: string,
+    maxWidth: number,
+    maxLines: number,
+    startSize: number,
+    minSize: number,
+    family: string,
+    weight: string,
+  ): { size: number; lines: string[] } {
+    let size = startSize;
+    let lines: string[] = [];
+    while (size >= minSize) {
+      context.font = `${weight} ${size}px ${family}`;
+      lines = wrapLines(context, text, maxWidth);
+      if (lines.length <= maxLines) return { size, lines };
+      size -= 2;
+    }
+    context.font = `${weight} ${minSize}px ${family}`;
+    lines = wrapLines(context, text, maxWidth);
+    if (lines.length > maxLines) {
+      lines = lines.slice(0, maxLines);
+      lines[maxLines - 1] = `${lines[maxLines - 1].replace(/[\s.,;:!?-]+$/, "")}…`;
+    }
+    return { size: minSize, lines };
+  }
+
+  function drawComicLabel(
+    context: CanvasRenderingContext2D,
+    text: string,
+    x: number,
+    y: number,
+    maxWidth: number,
+    background: string,
+  ): number {
+    let size = 22;
+    while (size > 13) {
+      context.font = `700 ${size}px "DM Sans", Arial, sans-serif`;
+      if (context.measureText(text).width + 32 <= maxWidth) break;
+      size -= 1;
+    }
+    context.font = `700 ${size}px "DM Sans", Arial, sans-serif`;
+    const width = Math.min(maxWidth, context.measureText(text).width + 32);
+    const height = 46;
+    context.fillStyle = background;
+    roundedRect(context, x, y, width, height, 23);
+    context.fill();
+    context.strokeStyle = "#1C1630";
+    context.lineWidth = 6;
+    roundedRect(context, x, y, width, height, 23);
+    context.stroke();
+    context.fillStyle = "#1C1630";
+    context.textBaseline = "middle";
+    context.fillText(text, x + 16, y + height / 2 + 1);
+    context.textBaseline = "top";
+    return height;
+  }
+
+  function drawResultImagePanel(
+    context: CanvasRenderingContext2D,
+    image: HTMLImageElement | null,
+    x: number,
+    y: number,
+    size: number,
+    resultColor: string,
+  ): void {
+    context.save();
+    roundedRect(context, x, y, size, size, 28);
+    context.clip();
+    if (image) {
+      context.drawImage(image, x, y, size, size);
+    } else {
+      context.fillStyle = resultColor;
+      context.fillRect(x, y, size, size);
+      context.fillStyle = "#FFF6EA";
+      context.beginPath();
+      context.arc(x + size / 2, y + size / 2, size * 0.28, 0, Math.PI * 2);
+      context.fill();
+      context.strokeStyle = "#1C1630";
+      context.lineWidth = 12;
+      context.stroke();
+    }
+    context.restore();
+    context.strokeStyle = "#1C1630";
+    context.lineWidth = 12;
+    roundedRect(context, x, y, size, size, 28);
+    context.stroke();
+  }
+
+  async function drawResultCard(result: QuizResult, format: CardFormat): Promise<HTMLCanvasElement> {
     const axis = axisById.get(result.axis);
     const width = 1080;
     const height = format === "1x1" ? 1080 : 1920;
@@ -659,6 +765,9 @@ export function initQuiz(): void {
     const context = canvas.getContext("2d");
     if (!context) return canvas;
     if (!axis) return canvas;
+
+    const art = data.resultArt?.[result.axis];
+    const image = art ? await loadResultImage(art.image) : null;
 
     context.fillStyle = "#FFF6EA";
     context.fillRect(0, 0, width, height);
@@ -670,89 +779,159 @@ export function initQuiz(): void {
     roundedRect(context, 28, 28, width - 56, height - 56, 36);
     context.stroke();
 
-    const colourHeight = format === "1x1" ? 610 : 1360;
-    context.fillStyle = result.color;
-    roundedRect(context, 64, 64, width - 128, colourHeight, 28);
-    context.fill();
-    context.lineWidth = 12;
-    roundedRect(context, 64, 64, width - 128, colourHeight, 28);
-    context.stroke();
-
     context.fillStyle = "#1C1630";
     context.textBaseline = "top";
     context.textAlign = "left";
-    context.font = '700 30px "DM Sans", Arial, sans-serif';
-    context.fillText(`${data.resultKindLabel}: ${result.label}`.toUpperCase(), 104, 108);
 
-    const nameSize = format === "1x1" ? 88 : 108;
-    context.font = `800 ${nameSize}px "Bricolage Grotesque", Arial, sans-serif`;
-    const nameLines = wrapLines(context, result.name, width - 220);
-    let cursorY = 174;
-    nameLines.forEach((line) => {
-      context.fillText(line, 104, cursorY);
-      cursorY += nameSize * 0.95;
-    });
+    const imageSize = format === "1x1" ? 480 : 952;
+    drawResultImagePanel(context, image, 64, 64, imageSize, result.color);
 
-    context.font = '500 32px "DM Sans", Arial, sans-serif';
-    const hookLines = wrapLines(context, result.hook, width - 220);
-    cursorY += 18;
-    hookLines.slice(0, 3).forEach((line) => {
-      context.fillText(line, 104, cursorY);
-      cursorY += 42;
-    });
-
-    const traitTop = format === "1x1" ? 500 : 800;
-    context.font = '700 24px "DM Sans", Arial, sans-serif';
-    context.fillText("TRAITS", 104, traitTop);
-    context.font = '500 30px "DM Sans", Arial, sans-serif';
-    const traitLines = wrapLines(context, result.traits.join("  /  "), width - 220);
-    traitLines.slice(0, 2).forEach((line, index) => {
-      context.fillText(line, 104, traitTop + 38 + index * 40);
-    });
-
-    if (format === "9x16") {
-      context.font = '500 28px "DM Sans", Arial, sans-serif';
-      const summaryLines = wrapLines(context, result.summary, width - 220);
-      summaryLines.slice(0, 12).forEach((line, index) => {
-        context.fillText(line, 104, 910 + index * 36);
-      });
-    }
-
-    const pairTop = 64 + colourHeight + 38;
-    context.font = '700 26px "DM Sans", Arial, sans-serif';
-    context.fillText(data.resultRelationLabel.toUpperCase(), 104, pairTop);
-    context.font = '800 76px "Bricolage Grotesque", Arial, sans-serif';
-    context.fillText(axis.pairLabel, 104, pairTop + 38);
-
+    const shortKind = data.resultKindLabel.replace(/^Your\s+/i, "");
+    const label = `${shortKind}: ${result.label}`.toUpperCase();
     const host = new URL(data.siteUrl).host;
-    context.font = '600 26px "DM Sans", Arial, sans-serif';
-    context.fillText(host, 104, height - 112);
-    context.textAlign = "right";
-    context.fillText(data.siteName.toUpperCase(), width - 104, height - 112);
-    context.textAlign = "left";
 
-    const sparkX = width - 150;
-    const sparkY = format === "1x1" ? 118 : 118;
-    context.fillStyle = "#FFC93C";
-    context.beginPath();
-    context.moveTo(sparkX, sparkY - 32);
-    context.lineTo(sparkX + 10, sparkY - 10);
-    context.lineTo(sparkX + 32, sparkY);
-    context.lineTo(sparkX + 10, sparkY + 10);
-    context.lineTo(sparkX, sparkY + 32);
-    context.lineTo(sparkX - 10, sparkY + 10);
-    context.lineTo(sparkX - 32, sparkY);
-    context.lineTo(sparkX - 10, sparkY - 10);
-    context.closePath();
-    context.fill();
+    if (format === "1x1") {
+      const textX = 576;
+      const textW = 440;
+      let cursorY = 64;
+      cursorY += drawComicLabel(context, label, textX, cursorY, textW, result.color) + 18;
+
+      const name = fitLines(context, result.name, textW, 3, 64, 44, '"Bricolage Grotesque", Arial, sans-serif', "800");
+      context.font = `800 ${name.size}px "Bricolage Grotesque", Arial, sans-serif`;
+      context.fillStyle = "#1C1630";
+      name.lines.forEach((line) => {
+        context.fillText(line, textX, cursorY);
+        cursorY += name.size * 0.95;
+      });
+      cursorY += 14;
+
+      const hook = fitLines(context, result.hook, textW, 3, 26, 19, '"DM Sans", Arial, sans-serif', "600");
+      context.font = `600 ${hook.size}px "DM Sans", Arial, sans-serif`;
+      hook.lines.forEach((line) => {
+        context.fillText(line, textX, cursorY);
+        cursorY += hook.size * 1.28;
+      });
+      cursorY += 14;
+
+      context.font = '700 18px "DM Sans", Arial, sans-serif';
+      context.fillStyle = "#5B5373";
+      context.fillText("TRAITS", textX, cursorY);
+      cursorY += 24;
+      const traits = fitLines(context, result.traits.join("  /  "), textW, 2, 20, 16, '"DM Sans", Arial, sans-serif', "600");
+      context.font = `600 ${traits.size}px "DM Sans", Arial, sans-serif`;
+      context.fillStyle = "#1C1630";
+      traits.lines.forEach((line) => {
+        context.fillText(line, textX, cursorY);
+        cursorY += traits.size * 1.3;
+      });
+
+      const pairTop = 592;
+      context.font = '700 22px "DM Sans", Arial, sans-serif';
+      context.fillText(data.resultRelationLabel.toUpperCase(), 64, pairTop);
+      const pair = fitLines(context, axis.pairLabel, 952, 1, 56, 34, '"Bricolage Grotesque", Arial, sans-serif', "800");
+      context.font = `800 ${pair.size}px "Bricolage Grotesque", Arial, sans-serif`;
+      context.fillText(pair.lines[0] ?? axis.pairLabel, 64, pairTop + 30);
+
+      const summary = fitLines(context, result.summary, 912, 4, 25, 20, '"DM Sans", Arial, sans-serif', "500");
+      const boxX = 64;
+      const boxY = 700;
+      const boxW = 952;
+      const boxH = 22 + summary.lines.length * summary.size * 1.35 + 22;
+      context.fillStyle = "#FFF6EA";
+      roundedRect(context, boxX, boxY, boxW, boxH, 20);
+      context.fill();
+      context.strokeStyle = "#1C1630";
+      context.lineWidth = 6;
+      roundedRect(context, boxX, boxY, boxW, boxH, 20);
+      context.stroke();
+      context.fillStyle = "#1C1630";
+      context.font = `500 ${summary.size}px "DM Sans", Arial, sans-serif`;
+      let summaryY = boxY + 22;
+      summary.lines.forEach((line) => {
+        context.fillText(line, boxX + 20, summaryY);
+        summaryY += summary.size * 1.35;
+      });
+
+      context.font = '600 24px "DM Sans", Arial, sans-serif';
+      context.fillText(host, 64, height - 100);
+      context.textAlign = "right";
+      context.fillText(data.siteName.toUpperCase(), width - 64, height - 100);
+      context.textAlign = "left";
+    } else {
+      let cursorY = 1040;
+      cursorY += drawComicLabel(context, label, 64, cursorY, 952, result.color) + 18;
+
+      const name = fitLines(context, result.name, 952, 2, 84, 54, '"Bricolage Grotesque", Arial, sans-serif', "800");
+      context.font = `800 ${name.size}px "Bricolage Grotesque", Arial, sans-serif`;
+      context.fillStyle = "#1C1630";
+      name.lines.forEach((line) => {
+        context.fillText(line, 64, cursorY);
+        cursorY += name.size * 0.95;
+      });
+      cursorY += 14;
+
+      const hook = fitLines(context, result.hook, 952, 3, 30, 22, '"DM Sans", Arial, sans-serif', "600");
+      context.font = `600 ${hook.size}px "DM Sans", Arial, sans-serif`;
+      hook.lines.forEach((line) => {
+        context.fillText(line, 64, cursorY);
+        cursorY += hook.size * 1.28;
+      });
+      cursorY += 14;
+
+      context.font = '700 22px "DM Sans", Arial, sans-serif';
+      context.fillStyle = "#5B5373";
+      context.fillText("TRAITS", 64, cursorY);
+      cursorY += 28;
+      const traits = fitLines(context, result.traits.join("  /  "), 952, 2, 24, 18, '"DM Sans", Arial, sans-serif', "600");
+      context.font = `600 ${traits.size}px "DM Sans", Arial, sans-serif`;
+      context.fillStyle = "#1C1630";
+      traits.lines.forEach((line) => {
+        context.fillText(line, 64, cursorY);
+        cursorY += traits.size * 1.3;
+      });
+
+      const summary = fitLines(context, result.summary, 912, 5, 24, 18, '"DM Sans", Arial, sans-serif', "500");
+      const boxX = 64;
+      const boxY = cursorY + 18;
+      const boxW = 952;
+      const boxH = 22 + summary.lines.length * summary.size * 1.35 + 22;
+      context.fillStyle = "#FFF6EA";
+      roundedRect(context, boxX, boxY, boxW, boxH, 20);
+      context.fill();
+      context.strokeStyle = "#1C1630";
+      context.lineWidth = 6;
+      roundedRect(context, boxX, boxY, boxW, boxH, 20);
+      context.stroke();
+      context.fillStyle = "#1C1630";
+      context.font = `500 ${summary.size}px "DM Sans", Arial, sans-serif`;
+      let summaryY = boxY + 22;
+      summary.lines.forEach((line) => {
+        context.fillText(line, boxX + 20, summaryY);
+        summaryY += summary.size * 1.35;
+      });
+
+      const pairTop = boxY + boxH + 18;
+      context.font = '700 22px "DM Sans", Arial, sans-serif';
+      context.fillText(data.resultRelationLabel.toUpperCase(), 64, pairTop);
+      const pair = fitLines(context, axis.pairLabel, 952, 1, 46, 30, '"Bricolage Grotesque", Arial, sans-serif', "800");
+      context.font = `800 ${pair.size}px "Bricolage Grotesque", Arial, sans-serif`;
+      context.fillText(pair.lines[0] ?? axis.pairLabel, 64, pairTop + 28);
+
+      context.font = '600 24px "DM Sans", Arial, sans-serif';
+      context.fillText(host, 64, height - 82);
+      context.textAlign = "right";
+      context.fillText(data.siteName.toUpperCase(), width - 64, height - 82);
+      context.textAlign = "left";
+    }
 
     return canvas;
   }
 
-  function drawPreview(result: QuizResult): void {
+  async function drawPreview(result: QuizResult): Promise<void> {
     const preview = resultEl.querySelector<HTMLCanvasElement>(".share-canvas");
     if (!preview) return;
-    const card = drawResultCard(result, "1x1");
+    const card = await drawResultCard(result, "1x1");
+    if (!preview.isConnected) return;
     const context = preview.getContext("2d");
     if (!context) return;
     context.clearRect(0, 0, preview.width, preview.height);
@@ -760,7 +939,7 @@ export function initQuiz(): void {
   }
 
   async function downloadCard(result: QuizResult, format: CardFormat): Promise<void> {
-    const canvas = drawResultCard(result, format);
+    const canvas = await drawResultCard(result, format);
     const blob = await new Promise<Blob | null>((resolve) => {
       canvas.toBlob(resolve, "image/png");
     });
@@ -829,12 +1008,19 @@ export function initQuiz(): void {
       ? `<p class="result-kind">${escapeHtml(shortKind)}: ${escapeHtml(result.label)}</p>`
       : "";
 
+    const art = data.resultArt?.[result.axis];
+    const portrait = art
+      ? `<figure class="result-portrait"><img src="${escapeHtml(art.image)}" alt="${escapeHtml(art.alt)}" width="1024" height="1024" decoding="async"></figure>`
+      : "";
     const head = `<div class="result-head">
-  <p class="eyebrow">${escapeHtml(eyebrow)}</p>
-  ${sharedNote}
-  <h2 class="result-name" id="result-title" tabindex="-1">${escapeHtml(result.name)}</h2>
-  ${shortKindLine}
-  <p class="result-hook">${escapeHtml(result.hook)}</p>
+  <div class="result-head__copy">
+    <p class="eyebrow">${escapeHtml(eyebrow)}</p>
+    ${sharedNote}
+    <h2 class="result-name" id="result-title" tabindex="-1">${escapeHtml(result.name)}</h2>
+    ${shortKindLine}
+    <p class="result-hook">${escapeHtml(result.hook)}</p>
+  </div>
+  ${portrait}
 </div>`;
 
     const sharedStart = shared
@@ -879,7 +1065,9 @@ export function initQuiz(): void {
     currentResult = result;
     resultMode = options.mode;
     resultEl.innerHTML = html;
-    resultEl.id = `result-${result.axis}`;
+    // The hash is parsed by the quiz script; the panel is not a fragment target,
+    // so the browser cannot override the focus/scroll position we set below.
+    resultEl.removeAttribute("id");
     resultEl.style.setProperty("--result-color", result.color);
     resultEl.hidden = false;
     resultEl.setAttribute("aria-labelledby", "result-title");
@@ -888,7 +1076,9 @@ export function initQuiz(): void {
     shell.hidden = true;
     resumePanel.hidden = true;
 
-    document.fonts.ready.then(() => drawPreview(result));
+    document.fonts.ready.then(() => {
+      void drawPreview(result);
+    });
     setHash(result.axis);
     updateHeaderCta();
 

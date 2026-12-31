@@ -74,13 +74,6 @@ const structuredData = [breadcrumbSchema, faqSchema];
         <h1 id="hero-title">{quiz.heroH1 ?? quiz.h1}</h1>
         {quiz.heroIntro && <p class="hero-lede">{quiz.heroIntro}</p>}
         <p class="hero-lede">{quiz.heroSubtitle}</p>
-        {
-          quiz.slug === "7-heavenly-virtues" && (
-            <p class="hero-lede prose">
-              Not sure yet? Compare with the <a href="/">Seven Deadly Sins Test</a>.
-            </p>
-          )
-        }
         <div class="hero-actions">
           <a class="button button--primary" href="#quiz">{quiz.heroPrimaryCta}</a>
           <a class="button button--secondary" href={quiz.heroSecondaryHref}>

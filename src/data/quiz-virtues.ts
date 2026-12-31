@@ -7,7 +7,10 @@ export const virtuesQuiz: Quiz = {
   seoDescription:
     "Take the Seven Heavenly Virtues test and find out which virtue leads your life. 14 quick questions, a shareable result, and the shadow sin that tests it.",
   h1: "Seven Heavenly Virtues Test",
+  heroH1: "Seven Heavenly Virtues Test: Which Virtue Are You?",
   heroEyebrow: "14 questions · about 2 minutes",
+  heroIntro:
+    "Looking for a sins and virtues test? This is it — the Seven Heavenly Virtues Test is the other side of the Seven Deadly Sins test: 14 questions, seven virtues, and the sin that tests each one.",
   heroSubtitle:
     "Kindness, patience, humility, or one of the other four. Answer 14 questions to see which virtue shows up most in your life, and which sin pushes against it.",
   heroPrimaryCta: "Start the test",

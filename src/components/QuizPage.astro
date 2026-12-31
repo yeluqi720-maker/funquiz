@@ -71,7 +71,8 @@ const structuredData = [breadcrumbSchema, faqSchema];
     <div class="container zine-spread">
       <div class="hero-copy">
         <p class="eyebrow">{quiz.heroEyebrow}</p>
-        <h1 id="hero-title">{quiz.h1}</h1>
+        <h1 id="hero-title">{quiz.heroH1 ?? quiz.h1}</h1>
+        {quiz.heroIntro && <p class="hero-lede">{quiz.heroIntro}</p>}
         <p class="hero-lede">{quiz.heroSubtitle}</p>
         {
           quiz.slug === "7-heavenly-virtues" && (

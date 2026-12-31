@@ -14,7 +14,7 @@ export const sinsQuiz: Quiz = {
   heroSecondaryText: "Seven Heavenly Virtues Test",
   heroSecondaryHref: "/quizzes/7-heavenly-virtues-test/",
   trustLine: "Free. No sign-up. No email.",
-  quizHeading: "Which of the seven are you?",
+  quizHeading: "Which of the seven deadly sins are you?",
   quizIntro:
     "Pick the answer that sounds most like you. Fourteen questions, no timer, no wrong answers.",
   axes: [
@@ -286,9 +286,9 @@ export const sinsQuiz: Quiz = {
     {
       question: "Seven deadly sins quiz: what is it?",
       answer:
-        "It is a 14-question personality quiz that matches your answers to one of the seven deadly sins: Pride, Greed, Lust, Envy, Gluttony, Wrath, or Sloth. It is written for fun, not as a religious test or a diagnosis.",
+        "Take the seven deadly sins quiz below — 14 questions, about two minutes, no sign-up. It is a personality quiz that matches your answers to one of the seven deadly sins: Pride, Greed, Lust, Envy, Gluttony, Wrath, or Sloth. It is written for fun, not as a religious test or a diagnosis.",
       plainAnswer:
-        "It is a 14-question personality quiz that matches your answers to one of the seven deadly sins: Pride, Greed, Lust, Envy, Gluttony, Wrath, or Sloth. It is written for fun, not as a religious test or a diagnosis.",
+        "Take the seven deadly sins quiz below — 14 questions, about two minutes, no sign-up. It is a personality quiz that matches your answers to one of the seven deadly sins: Pride, Greed, Lust, Envy, Gluttony, Wrath, or Sloth. It is written for fun, not as a religious test or a diagnosis.",
     },
     {
       question: "How many questions are in the seven deadly sins quiz?",

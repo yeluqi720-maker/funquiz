@@ -112,7 +112,9 @@ export interface Quiz {
   seoTitle: string;
   seoDescription: string;
   h1: string;
+  heroH1?: string;
   heroEyebrow: string;
+  heroIntro?: string;
   heroSubtitle: string;
   heroPrimaryCta: string;
   heroSecondaryText: string;

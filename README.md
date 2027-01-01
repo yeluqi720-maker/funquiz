@@ -28,7 +28,11 @@ Every quiz has its own question bank, scoring, tie-break, result copy, FAQs, and
 ## User-facing features
 
 - 14 questions per quiz, four options per question, no timer.
+- Quiz card: full-row option labels with 44px+ tap targets, an explicit Continue button that stays disabled until an answer is selected, Undo after advancing, and a bottom bar with Back left and the privacy note right.
+- Mobile hero order on the home and quiz-detail pages: H1, the "14 questions · about 2 minutes" meta line, one Start the test button, the cover illustration, a secondary text link, and the trust line. On the five GSC-zero quiz pages, a 40–60 word summary sits between the meta line and Start. The library page keeps its own compressed hero.
 - Hash result URLs such as `/#result-wrath` and `/quizzes/us-president-quiz/#result-lincoln`.
+- Five GSC-zero quiz pages (attachment-style, group-chat-role, historical-figure, love-language, us-president) have query-aligned H1/first-paragraph copy and a visible 40–60 word server-rendered hero summary. The summary is intentionally not part of the FAQ schema.
+- Mobile result pages (≤767px) have a fixed share bar: native share when available, copy link, and download the 1:1 card. Without native share it falls back to the two remaining actions. The copied/native URL carries the result hash, the result card and page reserve bottom clearance, and a small status pill confirms the action.
 - Local resume, saved result, Retake and Start over with confirmation, a Privacy-page saved-data delete, and a no-JavaScript fallback.
 - Local 1:1 and 9:16 result cards, native share with copy fallback, copy link/caption, X, and Pinterest. Own results lead with Share result; shared results lead with Take the test.
 - Every quiz result has its own local Western-comic illustration. The result page and both share cards use it, with original fictional characters for the eight character quizzes and symbolic still lifes for the historical and US-president results.
@@ -80,11 +84,11 @@ $env:QUIZ_SMOKE_URL = "http://localhost:4332"
 npm run smoke
 ```
 
-The smoke now covers all ten quizzes at 1440 and 390, tie-break, saved resume, Back, Undo, Retake/Start over confirmation, 1:1 and 9:16 downloads, read-only hash results, the result illustrations, the library page, all ten lazy 16:10 card covers, the mobile header CTA, and the no-JavaScript fallback.
+The smoke now covers all ten quizzes at 1440 and 390, explicit Continue, tie-break, saved resume, Back, Undo, Retake/Start over confirmation, 1:1 and 9:16 downloads, read-only hash results, the result illustrations, the library page, all ten lazy 16:10 card covers, the mobile header CTA, and the no-JavaScript fallback.
 
 `npm run visual:qa` checks all content routes at 390, 768, and 1440, captures the Phase A review screenshots, and verifies the contrast, heading, poster, cover, navigation, and section-rhythm checks. It writes local artifacts under `artifacts/phase-a/`; point it at a preview with `QUIZ_SMOKE_URL`.
 
-`npm run test:mobile` runs the focused mobile regression: read-only shared results (Chromium and WebKit), state preservation, the header CTA, share-first own results, the library first screen, the 14-question Undo/Back/resume flow, tie-break wording, Privacy data deletion, and 320/360/390 overflow checks. It writes screenshots under `artifacts/mobile-regression/`. Set `QUIZ_BROWSER_CHANNEL=chromium` to use the full Chromium channel instead of the bundled headless shell.
+`npm run test:mobile` runs the focused mobile regression: read-only shared results (Chromium and WebKit), state preservation, the header CTA, share-first own results, the mobile result share bar (native fallback, copied hash link, feedback, bottom clearance), the library first screen, the home and quiz-detail first screen, the five GSC-zero quiz summaries (SSR HTML, word count, FAQ-schema check), quiz-card option/Continue/bottom-bar checks, the 14-question Undo/Back/resume flow, tie-break wording, Privacy data deletion, and 320/360/390 overflow checks. It writes screenshots under `artifacts/mobile-regression/`. Set `QUIZ_BROWSER_CHANNEL=chromium` to use the full Chromium channel instead of the bundled headless shell.
 
 ## Content and data
 
@@ -172,6 +176,7 @@ Open items:
 
 - FormSubmit activation and one real delivered test message.
 - Google Search Console: property `sc-domain:funquiz.lol` exists, but API/service-account access is not configured in this workspace; sitemap submission and readback remain owner-side actions.
+- GSC 28-day check (2026-11-29..2026-12-27): attachment-style, group-chat-role, historical-figure, love-language, and us-president had zero impressions. Re-check these five four weeks after the summaries ship; the exported report is `D:\知识库\outputs\site-gate\reports\gsc-analysis-data-2026-12-29.json`.
 - Vercel Web Analytics is enabled in Production via `PUBLIC_VERCEL_ANALYTICS=1` (cookieless). GA4 and Microsoft Clarity remain unconfigured behind `PUBLIC_GA4_ID` / `PUBLIC_CLARITY_ID`.
 - Human legal review of Privacy and Terms.
 - A basic trademark/name check for FunQuiz.

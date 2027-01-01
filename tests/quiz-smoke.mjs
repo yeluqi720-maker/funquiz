@@ -78,6 +78,7 @@ async function assertNoHorizontalOverflow(page, label) {
 }
 
 async function assertMobileH1(page, label) {
+  const isLibrary = (await page.locator(".hero--library").count()) > 0;
   const metrics = await page.locator("h1").first().evaluate((element) => {
     const style = getComputedStyle(element);
     const lineHeight = Number.parseFloat(style.lineHeight);
@@ -85,13 +86,15 @@ async function assertMobileH1(page, label) {
       fontSize: Number.parseFloat(style.fontSize),
       letterSpacing: Number.parseFloat(style.letterSpacing),
       lineHeight,
+      marginBottom: Number.parseFloat(style.marginBottom),
       lines: lineHeight ? Math.round(element.getBoundingClientRect().height / lineHeight) : 99,
       text: element.textContent?.trim(),
     };
   });
 
+  const expectedFont = isLibrary ? 38.4 : 31.2;
   assert.ok(
-    Math.abs(metrics.fontSize - 38.4) < 0.2,
+    Math.abs(metrics.fontSize - expectedFont) < 0.2,
     `${label}: mobile H1 font size is ${metrics.fontSize}px`,
   );
   assert.ok(
@@ -99,6 +102,16 @@ async function assertMobileH1(page, label) {
     `${label}: mobile H1 letter spacing is ${metrics.letterSpacing}px`,
   );
   assert.ok(metrics.lines <= 3, `${label}: H1 wraps to ${metrics.lines} lines (${metrics.text})`);
+  if (!isLibrary) {
+    assert.ok(
+      Math.abs(metrics.lineHeight - metrics.fontSize * 1.1) < 0.2,
+      `${label}: mobile H1 line-height is ${metrics.lineHeight}px`,
+    );
+    assert.ok(
+      Math.abs(metrics.marginBottom - 7) < 0.2,
+      `${label}: mobile H1 margin-bottom is ${metrics.marginBottom}px`,
+    );
+  }
 }
 
 async function assertMobileHeroTypography(page, label) {
@@ -177,6 +190,8 @@ async function assertQuizChrome(page, label) {
       nextCount: document.querySelectorAll("[data-quiz-next]").length,
       nextHidden: next?.hasAttribute("hidden"),
       nextText: next?.textContent?.trim(),
+      nextDisabled: next?.disabled,
+      nextBackground: next ? getComputedStyle(next).backgroundColor : null,
       actionsCount: document.querySelectorAll(".quiz-actions").length,
       headerCtaText: headerCta?.textContent?.trim(),
       headerCtaHref: headerCta?.getAttribute("href"),
@@ -195,10 +210,12 @@ async function assertQuizChrome(page, label) {
   assert.equal(metrics.clearHidden, true, `${label}: Start over should be hidden on a fresh quiz`);
   assert.equal(metrics.clearText, "Start over", `${label}: reset label`);
   assert.equal(metrics.undoHidden, true, `${label}: undo should start hidden`);
-  assert.equal(metrics.nextCount, 1, `${label}: conditional Next should exist`);
-  assert.equal(metrics.nextHidden, true, `${label}: Next stays hidden until needed`);
-  assert.equal(metrics.nextText, "Next", `${label}: Next label`);
-  assert.equal(metrics.actionsCount, 0, `${label}: the old action row should be gone`);
+  assert.equal(metrics.nextCount, 1, `${label}: Continue should exist`);
+  assert.equal(metrics.nextHidden, false, `${label}: Continue is always visible`);
+  assert.equal(metrics.nextText, "Continue", `${label}: Continue label`);
+  assert.equal(metrics.nextDisabled, true, `${label}: Continue is disabled before a choice`);
+  assert.equal(metrics.nextBackground, "rgb(220, 215, 230)", `${label}: disabled Continue background`);
+  assert.equal(metrics.actionsCount, 1, `${label}: action row should exist`);
   assert.equal(metrics.headerCtaText, "Take the test", `${label}: header CTA on a fresh quiz`);
   assert.equal(metrics.headerCtaHref, "#quiz", `${label}: header CTA fallback`);
 }
@@ -310,6 +327,7 @@ async function finishQuiz(page, picks, expectTieBreak) {
     const question = page.locator("[data-quiz-question]:not([hidden])");
     await question.waitFor({ state: "visible" });
     await question.locator(".quiz-option").nth(picks[index]).click();
+    await page.locator("[data-quiz-next]").click();
 
     if (index < picks.length - 1) {
       await page.waitForFunction(
@@ -332,6 +350,7 @@ async function finishQuiz(page, picks, expectTieBreak) {
     const tiebreak = page.locator("[data-quiz-tiebreak]:not([hidden])");
     await tiebreak.waitFor({ state: "visible" });
     await tiebreak.locator(".quiz-option").first().click();
+    await page.locator("[data-quiz-next]").click();
     await page.waitForFunction(() => {
       const result = document.querySelector("[data-result]");
       return Boolean(result && !result.hidden);
@@ -450,6 +469,7 @@ async function runMainFlow(entry, viewport, picks, expectedName) {
     assert.equal(await page.locator("[data-result]").isHidden(), true);
 
     await page.locator("[data-quiz-question]:not([hidden]) .quiz-option").first().click();
+    await page.locator("[data-quiz-next]").click();
     await page.waitForFunction(
       () => document.querySelector("[data-progress-label]")?.textContent?.trim() === "Question 2 of 14",
     );
@@ -526,7 +546,66 @@ async function runHashResultFlow(entry, axisId, expectedName) {
   }
 }
 
-async function assertHeroButtons(page, label) {
+async function assertHeroButtons(page, label, width) {
+  if (width <= 767) {
+    const metrics = await page.evaluate(() => {
+      const read = (selector) => {
+        const element = document.querySelector(selector);
+        if (!element) return null;
+        const style = getComputedStyle(element);
+        const rect = element.getBoundingClientRect();
+        return {
+          text: element.textContent?.trim(),
+          display: style.display,
+          alignItems: style.alignItems,
+          minHeight: style.minHeight,
+          height: rect.height,
+          background: style.backgroundColor,
+          borderTopWidth: style.borderTopWidth,
+          boxShadow: style.boxShadow,
+          textDecoration: style.textDecorationLine,
+          whiteSpace: style.whiteSpace,
+          fontSize: style.fontSize,
+          left: rect.left,
+          right: rect.right,
+          viewport: window.innerWidth,
+        };
+      };
+      return {
+        primary: read(".hero .hero-actions > .button--primary"),
+        secondary: read(".hero .hero-actions > .button--secondary"),
+        actionsDisplay: getComputedStyle(document.querySelector(".hero .hero-actions")).display,
+      };
+    });
+
+    assert.ok(metrics.primary, `${label}: missing primary hero button`);
+    assert.ok(metrics.secondary, `${label}: missing secondary hero link`);
+    assert.equal(metrics.actionsDisplay, "contents", `${label}: hero actions should be flattened`);
+    assert.equal(metrics.primary.text, "Start the test");
+    assert.equal(metrics.primary.background, "rgb(200, 40, 63)", `${label}: primary color`);
+    assert.equal(metrics.primary.minHeight, "44px", `${label}: primary height`);
+    assert.ok(["flex", "inline-flex"].includes(metrics.primary.display));
+    assert.equal(metrics.secondary.text, "Seven Heavenly Virtues Test");
+    assert.equal(metrics.secondary.background, "rgba(0, 0, 0, 0)", `${label}: secondary background`);
+    assert.equal(metrics.secondary.borderTopWidth, "0px", `${label}: secondary border`);
+    assert.equal(metrics.secondary.boxShadow, "none", `${label}: secondary shadow`);
+    assert.equal(metrics.secondary.minHeight, "44px", `${label}: secondary min-height`);
+    assert.ok(metrics.secondary.height >= 44, `${label}: secondary touch height ${metrics.secondary.height}px`);
+    assert.equal(metrics.secondary.textDecoration, "underline", `${label}: secondary underline`);
+    assert.equal(metrics.secondary.whiteSpace, "nowrap", `${label}: secondary white-space`);
+    assert.ok(
+      Number.parseFloat(metrics.secondary.fontSize) < Number.parseFloat(metrics.primary.fontSize),
+      `${label}: secondary should be smaller than primary`,
+    );
+    for (const item of [metrics.primary, metrics.secondary]) {
+      assert.ok(
+        item.left >= -0.5 && item.right <= item.viewport + 0.5,
+        `${label}: ${item.text} overflows the viewport`,
+      );
+    }
+    return;
+  }
+
   const metrics = await page.evaluate(() => {
     const actions = document.querySelector(".hero .hero-actions");
     const buttons = Array.from(document.querySelectorAll(".hero .hero-actions .button"));
@@ -585,7 +664,7 @@ async function runHomeFlow() {
       );
       assert.equal(await page.locator('meta[charset="utf-8"]').count(), 1, "home: UTF-8 charset meta");
       await assertNoHorizontalOverflow(page, `home at ${viewport.width}px`);
-      await assertHeroButtons(page, `home at ${viewport.width}px`);
+      await assertHeroButtons(page, `home at ${viewport.width}px`, viewport.width);
       const heroButtons = page.locator(".hero .hero-actions .button");
       assert.equal(await heroButtons.nth(0).innerText(), "Start the test");
       assert.equal(await heroButtons.nth(1).innerText(), "Seven Heavenly Virtues Test");
@@ -673,7 +752,6 @@ async function runMobileNavFlow() {
         assert.equal((await cta.textContent())?.trim(), "Take the test");
         assert.equal(await cta.getAttribute("href"), expectedHref, `${label}: CTA target`);
         await assertSingleLineText(cta, `${label}: CTA`);
-        await assertSingleLineText(toggle, `${label}: menu trigger`);
 
         const ctaStyle = await cta.evaluate((element) => {
           const style = getComputedStyle(element);
@@ -684,14 +762,30 @@ async function runMobileNavFlow() {
 
         const toggleStyle = await toggle.evaluate((element) => {
           const style = getComputedStyle(element);
+          const rect = element.getBoundingClientRect();
           return {
             background: style.backgroundColor,
             text: element.textContent?.trim(),
             ariaLabel: element.getAttribute("aria-label"),
             expanded: element.getAttribute("aria-expanded"),
+            width: rect.width,
+            height: rect.height,
+            border: style.borderTopWidth,
+            boxShadow: style.boxShadow,
+            fontSize: style.fontSize,
+            beforeContent: getComputedStyle(element, "::before").content,
+            afterContent: getComputedStyle(element, "::after").content,
           };
         });
         assert.notEqual(toggleStyle.background, "rgb(200, 40, 63)", `${label}: menu trigger is red`);
+        assert.equal(toggleStyle.background, "rgba(0, 0, 0, 0)", `${label}: menu background`);
+        assert.equal(toggleStyle.border, "0px", `${label}: menu border`);
+        assert.equal(toggleStyle.boxShadow, "none", `${label}: menu shadow`);
+        assert.equal(toggleStyle.fontSize, "0px", `${label}: menu text hidden`);
+        assert.notEqual(toggleStyle.beforeContent, "none", `${label}: hamburger top bar`);
+        assert.notEqual(toggleStyle.afterContent, "none", `${label}: hamburger bottom bar`);
+        assert.equal(toggleStyle.width, 44, `${label}: menu width`);
+        assert.equal(toggleStyle.height, 44, `${label}: menu height`);
         assert.equal(toggleStyle.text, "Menu");
         assert.equal(toggleStyle.ariaLabel, "Open menu");
         assert.equal(toggleStyle.expanded, "false");

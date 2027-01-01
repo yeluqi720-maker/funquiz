@@ -9,7 +9,9 @@ export const attachmentStyleQuiz: Quiz = {
   h1: "Attachment Style Quiz",
   heroEyebrow: "14 questions · about 2 minutes",
   heroSubtitle:
-    "Worried you're too much, too distant, or both depending on the week? Answer fourteen everyday scenes and get a plain read on your attachment pattern, plus the love language that pairs with it.",
+    "Worried you're too much, too distant, or both depending on the week? This attachment style quiz uses fourteen everyday scenes to give you a plain read on your attachment pattern, plus the love language that pairs with it.",
+  heroSummary:
+    "Take the Attachment Style Quiz: 14 questions, 2 minutes, no sign-up. Answer everyday scenes about closeness, distance, and conflict to get one of four patterns: Secure, Anxious-Preoccupied, Dismissive-Avoidant, or Fearful-Avoidant. You can share the result link or download a card to compare with your partner or friends.",
   heroPrimaryCta: "Start the test",
   heroSecondaryText: "Or take the Love Language Test",
   heroSecondaryHref: "/quizzes/love-language-test/",

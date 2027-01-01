@@ -5,7 +5,9 @@ dist/
 .env
 .env.local
 _generation-logs/
+_gate/
 artifacts/
+backlinks/
 _quality-gates-logs/
 _readiness-logs/
 *.log

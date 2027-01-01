@@ -9,7 +9,9 @@ export const presidentQuiz: Quiz = {
   h1: "US President Quiz",
   heroEyebrow: "14 questions · about 2 minutes",
   heroSubtitle:
-    "Seven presidents, one short test. Answer 14 questions about how you work, argue, and handle a mess to see which president's style runs closest to yours.",
+    "This US president quiz uses 14 questions about how you work, argue, and handle a mess to find which president's style runs closest to yours.",
+  heroSummary:
+    "Take the US President Quiz: 14 questions, 2 minutes, no sign-up. Answer everyday questions about work, arguments, and bad news to get one of seven presidents and see how their style compares with yours. You can share the result link or download a card to compare with friends.",
   heroPrimaryCta: "Start the test",
   heroSecondaryText: "Or take the Historical Figure Quiz",
   heroSecondaryHref: "/quizzes/which-historical-figure-are-you/",

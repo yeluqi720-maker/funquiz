@@ -37,6 +37,10 @@ The page shell uses the local `anime-zine` style pack:
 
 - Cream paper, berry red, marigold, ink black, with small mint and chrome accents.
 - Split hero: copy on the left, holographic/chrome poster on the right.
+- On narrow screens (≤767px), the home and quiz-detail hero reorders to H1, meta line, one primary CTA, cover, secondary text link, and trust line. The library hero keeps its own compressed variant, and desktop/tablet (≥768px) keeps the split hero.
+- The quiz card uses full-row option labels (at least 44px tall), an explicit Continue button that is disabled until an answer is selected, Undo after advancing, and a bottom bar with Back on the left and the privacy note on the right.
+- The five GSC-zero quiz pages (attachment-style, group-chat-role, historical-figure, love-language, us-president) keep a visible 40–60 word server-rendered hero summary between the H1/meta line and Start; do not add that summary to FAQ structured data unless the FAQ content itself changes.
+- On ≤767px, result pages add a fixed result share bar with native share (hidden when unavailable), copy link, and download 1:1 card. The shared/copied URL must carry the result hash, and the result card/footer must keep bottom clearance above the bar.
 - The two flagship pages use the AI-assisted Chrome Angel / Chrome Halo character posters; the other quiz pages use theme-specific editorial posters in the same palette, line work, chrome accents, and cream-paper halftone background.
 - Thick ink outlines, hard offset shadows, halftone textures, sticker labels, and Bricolage Grotesque / DM Sans / Caveat.
 - The site uses `#FFF6EA`, `#C8283F`, `#1C1630`; keep the style-pack tokens and components in sync when changing the shell.

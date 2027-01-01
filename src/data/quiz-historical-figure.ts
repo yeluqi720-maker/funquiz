@@ -9,7 +9,9 @@ export const historicalFigureQuiz: Quiz = {
   h1: "Which Historical Figure Are You?",
   heroEyebrow: "14 questions · about 2 minutes",
   heroSubtitle:
-    "Answer fourteen ordinary questions about meetings, side projects, and bad ideas. You'll get one of seven historical figures, a named pattern, and the US president who shares it. No history homework required.",
+    "This historical figure quiz answers a simple question: which one are you? Answer fourteen ordinary questions about meetings, side projects, and bad ideas to get one of seven figures, a named pattern, and the US president who shares it. No history homework required.",
+  heroSummary:
+    "Take the Historical Figure Quiz: 14 questions, 2 minutes, no sign-up. Answer ordinary scenes about work, risk, and bad ideas to get one of seven historical figures, a named pattern, and the US president who shares it. You can copy the result link or download a card to compare with a friend.",
   heroPrimaryCta: "Start the test",
   heroSecondaryText: "Or take the US President Quiz",
   heroSecondaryHref: "/quizzes/us-president-quiz/",

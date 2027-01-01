@@ -32,7 +32,6 @@ interface QuizState {
 }
 
 const STORAGE_VERSION = 1;
-const ADVANCE_DELAY = 400;
 const UNDO_VISIBLE_MS = 3200;
 
 function freshState(data: QuizData): QuizState {
@@ -100,6 +99,8 @@ export function initQuiz(): void {
   const back = app.querySelector<HTMLButtonElement>("[data-quiz-back]")!;
   const next = app.querySelector<HTMLButtonElement>("[data-quiz-next]")!;
   const clearButton = app.querySelector<HTMLButtonElement>("[data-quiz-clear]")!;
+  const metaEl = app.querySelector<HTMLElement>("[data-quiz-meta]")!;
+  const restartEl = app.querySelector<HTMLElement>("[data-quiz-restart]")!;
   const undoEl = app.querySelector<HTMLElement>("[data-quiz-undo]")!;
   const undoText = app.querySelector<HTMLElement>("[data-quiz-undo-text]")!;
   const undoButton = app.querySelector<HTMLButtonElement>("[data-quiz-undo-button]")!;
@@ -112,6 +113,10 @@ export function initQuiz(): void {
   const progressLabel = app.querySelector<HTMLElement>("[data-progress-label]")!;
   const statusEl = app.querySelector<HTMLElement>("[data-quiz-status]")!;
   const resultEl = app.querySelector<HTMLElement>("[data-result]")!;
+  const mobileShareBar = app.querySelector<HTMLElement>("[data-result-share]")!;
+  const mobileShareNative = app.querySelector<HTMLButtonElement>('[data-mobile-share="native"]')!;
+  const mobileShareStatus = app.querySelector<HTMLElement>("[data-mobile-share-status]")!;
+  let canNativeShare = typeof navigator.share === "function";
   const tiebreakEl = app.querySelector<HTMLElement>("[data-quiz-tiebreak]")!;
   const tiebreakOptions = app.querySelector<HTMLElement>("[data-quiz-tiebreak-options]")!;
   const questionEls = Array.from(app.querySelectorAll<HTMLElement>("[data-quiz-question]"));
@@ -127,6 +132,8 @@ export function initQuiz(): void {
     !back ||
     !next ||
     !clearButton ||
+    !metaEl ||
+    !restartEl ||
     !undoEl ||
     !undoText ||
     !undoButton ||
@@ -139,6 +146,9 @@ export function initQuiz(): void {
     !progressLabel ||
     !statusEl ||
     !resultEl ||
+    !mobileShareBar ||
+    !mobileShareNative ||
+    !mobileShareStatus ||
     !tiebreakEl ||
     !tiebreakOptions ||
     questionEls.length !== data.questions.length
@@ -149,25 +159,17 @@ export function initQuiz(): void {
   const axisById = new Map<string, QuizAxis>(data.axes.map((axis) => [axis.id, axis]));
   const resultByAxis = new Map<string, QuizResult>(data.results.map((result) => [result.axis, result]));
   const storageKey = `funquiz.quiz.v1.${data.slug}`;
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   let state = freshState(data);
   let pendingResume: QuizState | null = null;
-  let advanceTimer: number | null = null;
   let undoTimer: number | null = null;
+  let mobileShareStatusTimer: number | null = null;
   let undoTarget: UndoTarget | null = null;
   let undoTiebreak: { axes: string[]; pick: string | null } | null = null;
   let confirmAction: (() => void) | null = null;
   let started = false;
   let currentResult: QuizResult | null = null;
   let resultMode: ResultMode | null = null;
-
-  function clearTimer(): void {
-    if (advanceTimer !== null) {
-      window.clearTimeout(advanceTimer);
-      advanceTimer = null;
-    }
-  }
 
   function clearUndoTimer(): void {
     if (undoTimer !== null) {
@@ -186,6 +188,13 @@ export function initQuiz(): void {
     clearUndoTimer();
     undoTarget = target;
     undoText.textContent = message;
+    if (resultMode) {
+      app!.append(undoEl);
+      undoEl.classList.remove("quiz-undo--inline");
+    } else {
+      stage.prepend(undoEl);
+      undoEl.classList.add("quiz-undo--inline");
+    }
     undoEl.hidden = false;
     undoTimer = window.setTimeout(() => {
       undoTimer = null;
@@ -321,14 +330,11 @@ export function initQuiz(): void {
     } else {
       back.disabled = state.current === 0;
     }
-    // Auto-advance is the primary path. This compact Next only appears when the
-    // user came back to an already answered question, or for keyboard users.
-    const pending = advanceTimer !== null;
     const answeredCurrent =
       state.phase === "tiebreak" ? Boolean(state.tiebreakPick) : Boolean(state.answers[state.current]);
-    next.hidden = !answeredCurrent || pending;
+    next.hidden = false;
     next.disabled = !answeredCurrent;
-    next.textContent = state.phase === "tiebreak" ? "See result" : "Next";
+    next.textContent = state.phase === "tiebreak" ? "See result" : "Continue";
     clearButton.hidden = !hasProgress(state) || state.phase === "result";
     updateHeaderCta();
   }
@@ -415,6 +421,8 @@ export function initQuiz(): void {
     resumePanel.hidden = true;
     resultEl.hidden = true;
     stage.hidden = false;
+    metaEl.hidden = false;
+    restartEl.hidden = false;
     currentResult = null;
     resultMode = null;
     delete app!.dataset.resultMode;
@@ -447,12 +455,14 @@ export function initQuiz(): void {
   function showResume(saved: QuizState): void {
     state = saved;
     pendingResume = saved;
-    clearTimer();
     hideUndo();
     shell.hidden = false;
     resultEl.hidden = true;
     resumePanel.hidden = false;
     stage.hidden = true;
+    metaEl.hidden = true;
+    restartEl.hidden = true;
+    setResultShareBar(false);
     resultEl.innerHTML = "";
     resultEl.removeAttribute("id");
     resultEl.removeAttribute("aria-labelledby");
@@ -495,11 +505,11 @@ export function initQuiz(): void {
     currentResult = null;
     resultMode = null;
     delete app!.dataset.resultMode;
+    setResultShareBar(false);
     updateHeaderCta();
   }
 
   function startFresh(focus: boolean): void {
-    clearTimer();
     hideUndo();
     undoTiebreak = null;
     clearStored();
@@ -512,17 +522,6 @@ export function initQuiz(): void {
     clearResultView();
     setHash(null);
     renderCurrent(focus);
-  }
-
-  function scheduleAdvance(): void {
-    clearTimer();
-    advanceTimer = window.setTimeout(
-      () => {
-        advanceTimer = null;
-        advance();
-      },
-      reducedMotion ? ADVANCE_DELAY : ADVANCE_DELAY,
-    );
   }
 
   function finishQuestions(): void {
@@ -582,9 +581,35 @@ export function initQuiz(): void {
     finishQuestions();
   }
 
+  function setResultShareBar(visible: boolean): void {
+    mobileShareBar.hidden = !visible;
+    mobileShareNative.hidden = !visible || !canNativeShare;
+    document.body.classList.toggle("has-result-share", visible);
+    if (visible) return;
+    if (mobileShareStatusTimer !== null) {
+      window.clearTimeout(mobileShareStatusTimer);
+      mobileShareStatusTimer = null;
+    }
+    mobileShareStatus.textContent = "";
+    mobileShareStatus.classList.remove("is-visible");
+  }
+
   function setShareStatus(message: string): void {
     const target = resultEl.querySelector<HTMLElement>(".share-status");
     if (target) target.textContent = message;
+    if (mobileShareStatusTimer !== null) {
+      window.clearTimeout(mobileShareStatusTimer);
+      mobileShareStatusTimer = null;
+    }
+    mobileShareStatus.textContent = message;
+    mobileShareStatus.classList.toggle("is-visible", Boolean(message));
+    if (message) {
+      mobileShareStatusTimer = window.setTimeout(() => {
+        mobileShareStatusTimer = null;
+        mobileShareStatus.textContent = "";
+        mobileShareStatus.classList.remove("is-visible");
+      }, 2200);
+    }
   }
 
   async function copyText(value: string): Promise<void> {
@@ -1075,6 +1100,7 @@ export function initQuiz(): void {
     app!.dataset.resultMode = options.mode;
     shell.hidden = true;
     resumePanel.hidden = true;
+    setResultShareBar(true);
 
     document.fonts.ready.then(() => {
       void drawPreview(result);
@@ -1094,7 +1120,6 @@ export function initQuiz(): void {
   ): void {
     const result = resultByAxis.get(axis);
     if (!result) return;
-    clearTimer();
     state.phase = "result";
     state.resultAxis = axis;
     state.tiebreakAxes = [];
@@ -1111,7 +1136,6 @@ export function initQuiz(): void {
     const result = resultByAxis.get(axis);
     if (!result) return;
     // A shared result is read-only: never read, write, or clear the receiver's state.
-    clearTimer();
     hideUndo();
     renderResult(result, { focus: options.focus, mode: "shared" });
     track("result_view", { quiz: data.slug, result: result.axis });
@@ -1162,11 +1186,15 @@ export function initQuiz(): void {
         } catch (error) {
           if (error instanceof DOMException && error.name === "AbortError") return;
           await copyText(resultUrl);
+          canNativeShare = false;
+          mobileShareNative.hidden = true;
           setShareStatus("Sharing is not available here. The link was copied.");
           track("share_method", { quiz: data.slug, result: result.axis, method: "copy-link" });
         }
       } else {
         await copyText(resultUrl);
+        canNativeShare = false;
+        mobileShareNative.hidden = true;
         setShareStatus("Sharing is not available here. The link was copied.");
         track("share_method", { quiz: data.slug, result: result.axis, method: "copy-link" });
       }
@@ -1223,7 +1251,6 @@ export function initQuiz(): void {
   }
 
   function requestConfirm(title: string, copy: string, action: () => void): void {
-    clearTimer();
     confirmTitle.textContent = title;
     confirmCopy.textContent = copy;
     confirmAction = action;
@@ -1327,8 +1354,6 @@ export function initQuiz(): void {
         track("quiz_start", { quiz: data.slug });
       }
       saveState();
-      showUndo({ kind: "question", index }, "Answer saved. Undo");
-      scheduleAdvance();
       updateActions();
       return;
     }
@@ -1336,14 +1361,11 @@ export function initQuiz(): void {
     if (target.name === "tiebreak") {
       state.tiebreakPick = target.value;
       saveState();
-      showUndo({ kind: "tiebreak" }, "Tie-break saved. Undo");
-      scheduleAdvance();
       updateActions();
     }
   });
 
   back.addEventListener("click", () => {
-    clearTimer();
     hideUndo();
     if (state.phase === "tiebreak") {
       state.phase = "question";
@@ -1363,14 +1385,12 @@ export function initQuiz(): void {
   });
 
   next.addEventListener("click", () => {
-    clearTimer();
     hideUndo();
     advance();
   });
 
   undoButton.addEventListener("click", () => {
     const target = undoTarget;
-    clearTimer();
     hideUndo();
     if (!target) return;
 
@@ -1440,9 +1460,9 @@ export function initQuiz(): void {
     const target = event.target;
     if (!(target instanceof Element)) return;
 
-    const shareButton = target.closest<HTMLElement>("[data-share]");
+    const shareButton = target.closest<HTMLElement>("[data-share], [data-mobile-share]");
     if (shareButton) {
-      const mode = shareButton.dataset.share;
+      const mode = shareButton.dataset.share ?? shareButton.dataset.mobileShare;
       if (mode) void handleShare(mode);
       return;
     }

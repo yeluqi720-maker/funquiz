@@ -95,15 +95,22 @@ const clientData = {
               <div class="quiz-options" data-quiz-tiebreak-options></div>
             </fieldset>
           </div>
+
+          <div class="quiz-actions" data-quiz-actions>
+            <button class="button button--primary quiz-next" type="button" data-quiz-next disabled>
+              Continue
+            </button>
+          </div>
         </div>
 
         <p class="quiz-status" data-quiz-status role="status" aria-live="polite"></p>
-        <div class="quiz-meta">
+        <div class="quiz-meta" data-quiz-meta>
           <button class="quiz-back" type="button" data-quiz-back disabled>Back</button>
-          <button class="quiz-next" type="button" data-quiz-next hidden>Next</button>
           <p class="quiz-note">
             Your answers stay in this browser. You can clear them at any time.
           </p>
+        </div>
+        <div class="quiz-restart-row" data-quiz-restart>
           <button class="quiz-clear" type="button" data-quiz-clear hidden>Start over</button>
         </div>
       </div>
@@ -130,6 +137,35 @@ const clientData = {
           <button class="button button--primary" type="button" data-quiz-confirm-ok>Start over</button>
         </div>
       </dialog>
+
+      <div class="mobile-result-share" data-result-share role="region" aria-label="Result sharing" hidden>
+        <p class="mobile-result-share__status" data-mobile-share-status role="status" aria-live="polite"></p>
+        <div class="mobile-result-share__actions">
+          <button class="mobile-result-share__button" type="button" data-mobile-share="native" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M12 16V4"></path>
+              <path d="m8 8 4-4 4 4"></path>
+              <path d="M5 13v6h14v-6"></path>
+            </svg>
+            <span>Share</span>
+          </button>
+          <button class="mobile-result-share__button" type="button" data-mobile-share="copy-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.5 1.5"></path>
+              <path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7L13 18"></path>
+            </svg>
+            <span>Copy link</span>
+          </button>
+          <button class="mobile-result-share__button" type="button" data-mobile-share="download-1x1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M12 4v11"></path>
+              <path d="m8 11 4 4 4-4"></path>
+              <path d="M5 20h14"></path>
+            </svg>
+            <span>Download card</span>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 </section>

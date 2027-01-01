@@ -92,20 +92,31 @@ async function assertHeading(page, viewport, label) {
       lineHeight,
       lines: lineHeight ? Math.round(element.getBoundingClientRect().height / lineHeight) : 99,
       marginBottom: Number.parseFloat(style.marginBottom),
+      isQuizHero: Boolean(document.querySelector(".hero:not(.hero--library)")),
     };
   });
 
-  const expected = Math.min(64, Math.max(38.4, viewport.width * 0.08));
+  const mobileHero = viewport.width <= 767 && metrics.isQuizHero;
+  const expected = mobileHero
+    ? Math.min(36, Math.max(28, viewport.width * 0.08))
+    : Math.min(64, Math.max(38.4, viewport.width * 0.08));
   assert.ok(Math.abs(metrics.fontSize - expected) < 0.2, `${label}: H1 font ${metrics.fontSize}px`);
   assert.ok(
     Math.abs(metrics.letterSpacing + metrics.fontSize * 0.02) < 0.2,
     `${label}: H1 tracking ${metrics.letterSpacing}px`,
   );
+  if (mobileHero) {
+    assert.ok(
+      Math.abs(metrics.lineHeight - metrics.fontSize * 1.1) < 0.2,
+      `${label}: H1 line-height ${metrics.lineHeight}px`,
+    );
+  }
   if (viewport.width === 390) {
     assert.ok(metrics.lines <= 3, `${label}: H1 uses ${metrics.lines} lines`);
     if (metrics.marginBottom) {
+      const expectedMargin = mobileHero ? 7 : 16;
       assert.ok(
-        Math.abs(metrics.marginBottom - 16) < 0.2,
+        Math.abs(metrics.marginBottom - expectedMargin) < 0.2,
         `${label}: H1-to-lede spacing is ${metrics.marginBottom}px`,
       );
     }
@@ -257,7 +268,66 @@ async function assertCards(page, viewport, label) {
   if (viewport.width === 390) assert.equal(grids.length > 0, true, `${label}: no card grid`);
 }
 
-async function assertHeroButtons(page, label) {
+async function assertHeroButtons(page, label, width) {
+  if (width <= 767) {
+    const metrics = await page.evaluate(() => {
+      const read = (selector) => {
+        const element = document.querySelector(selector);
+        if (!element) return null;
+        const style = getComputedStyle(element);
+        const rect = element.getBoundingClientRect();
+        return {
+          text: element.textContent?.trim(),
+          display: style.display,
+          alignItems: style.alignItems,
+          minHeight: style.minHeight,
+          height: rect.height,
+          background: style.backgroundColor,
+          borderTopWidth: style.borderTopWidth,
+          boxShadow: style.boxShadow,
+          textDecoration: style.textDecorationLine,
+          whiteSpace: style.whiteSpace,
+          fontSize: style.fontSize,
+          left: rect.left,
+          right: rect.right,
+          viewport: window.innerWidth,
+        };
+      };
+      return {
+        primary: read(".hero .hero-actions > .button--primary"),
+        secondary: read(".hero .hero-actions > .button--secondary"),
+        actionsDisplay: getComputedStyle(document.querySelector(".hero .hero-actions")).display,
+      };
+    });
+
+    assert.ok(metrics.primary, `${label}: missing primary hero button`);
+    assert.ok(metrics.secondary, `${label}: missing secondary hero link`);
+    assert.equal(metrics.actionsDisplay, "contents", `${label}: hero actions should be flattened`);
+    assert.equal(metrics.primary.text, "Start the test");
+    assert.equal(metrics.primary.background, "rgb(200, 40, 63)", `${label}: primary color`);
+    assert.equal(metrics.primary.minHeight, "44px", `${label}: primary height`);
+    assert.equal(metrics.secondary.text, "Seven Heavenly Virtues Test");
+    assert.equal(metrics.secondary.background, "rgba(0, 0, 0, 0)", `${label}: secondary background`);
+    assert.equal(metrics.secondary.borderTopWidth, "0px", `${label}: secondary border`);
+    assert.equal(metrics.secondary.boxShadow, "none", `${label}: secondary shadow`);
+    assert.equal(metrics.secondary.minHeight, "44px", `${label}: secondary min-height`);
+    assert.ok(metrics.secondary.height >= 44, `${label}: secondary height ${metrics.secondary.height}px`);
+    assert.equal(metrics.secondary.textDecoration, "underline", `${label}: secondary underline`);
+    assert.equal(metrics.secondary.whiteSpace, "nowrap", `${label}: secondary white-space`);
+    for (const item of [metrics.primary, metrics.secondary]) {
+      assert.ok(
+        ["flex", "inline-flex"].includes(item.display),
+        `${label}: ${item.text} display is ${item.display}`,
+      );
+      assert.equal(item.alignItems, "center", `${label}: ${item.text} align`);
+      assert.ok(
+        item.left >= -0.5 && item.right <= item.viewport + 0.5,
+        `${label}: ${item.text} overflow`,
+      );
+    }
+    return;
+  }
+
   const metrics = await page.evaluate(() => {
     const actions = document.querySelector(".hero .hero-actions");
     const buttons = Array.from(document.querySelectorAll(".hero .hero-actions .button"));
@@ -337,6 +407,9 @@ async function assertQuizChrome(page, label) {
       undoHidden: undo?.hasAttribute("hidden"),
       nextCount: document.querySelectorAll("[data-quiz-next]").length,
       nextHidden: next?.hasAttribute("hidden"),
+      nextText: next?.textContent?.trim(),
+      nextDisabled: next?.disabled,
+      nextBackground: next ? getComputedStyle(next).backgroundColor : null,
       actionsCount: document.querySelectorAll(".quiz-actions").length,
     };
   });
@@ -353,9 +426,12 @@ async function assertQuizChrome(page, label) {
   assert.equal(metrics.clearHidden, true, `${label}: Start over hidden on fresh quiz`);
   assert.equal(metrics.clearText, "Start over", `${label}: reset label`);
   assert.equal(metrics.undoHidden, true, `${label}: undo hidden on fresh quiz`);
-  assert.equal(metrics.nextCount, 1, `${label}: conditional Next exists`);
-  assert.equal(metrics.nextHidden, true, `${label}: Next hidden on fresh quiz`);
-  assert.equal(metrics.actionsCount, 0, `${label}: old action row removed`);
+  assert.equal(metrics.nextCount, 1, `${label}: Continue exists`);
+  assert.equal(metrics.nextHidden, false, `${label}: Continue visible on fresh quiz`);
+  assert.equal(metrics.nextText, "Continue", `${label}: Continue label`);
+  assert.equal(metrics.nextDisabled, true, `${label}: Continue disabled on fresh quiz`);
+  assert.equal(metrics.nextBackground, "rgb(220, 215, 230)", `${label}: Continue disabled color`);
+  assert.equal(metrics.actionsCount, 1, `${label}: action row exists`);
 }
 
 async function assertHomeIdea(page, viewport, label) {
@@ -441,18 +517,34 @@ async function assertMobileNav(page, pathname, label) {
   assert.equal((await cta.textContent())?.trim(), "Take the test");
   assert.equal(await cta.getAttribute("href"), pathname === "/" ? "#quiz" : "/#quiz");
   await assertSingleLine(cta, `${label}: CTA`);
-  await assertSingleLine(toggle, `${label}: menu`);
   const ctaStyle = await cta.evaluate((element) => ({
     background: getComputedStyle(element).backgroundColor,
     height: getComputedStyle(element).minHeight,
   }));
   assert.equal(ctaStyle.background, "rgb(200, 40, 63)", `${label}: CTA color`);
   assert.equal(ctaStyle.height, "44px", `${label}: CTA height`);
-  assert.notEqual(
-    await toggle.evaluate((element) => getComputedStyle(element).backgroundColor),
-    "rgb(200, 40, 63)",
-    `${label}: menu trigger is red`,
-  );
+  const toggleIcon = await toggle.evaluate((element) => {
+    const style = getComputedStyle(element);
+    const rect = element.getBoundingClientRect();
+    return {
+      width: rect.width,
+      height: rect.height,
+      background: style.backgroundColor,
+      border: style.borderTopWidth,
+      boxShadow: style.boxShadow,
+      fontSize: style.fontSize,
+      before: getComputedStyle(element, "::before").content,
+      after: getComputedStyle(element, "::after").content,
+    };
+  });
+  assert.equal(toggleIcon.width, 44, `${label}: menu width`);
+  assert.equal(toggleIcon.height, 44, `${label}: menu height`);
+  assert.equal(toggleIcon.background, "rgba(0, 0, 0, 0)", `${label}: menu background`);
+  assert.equal(toggleIcon.border, "0px", `${label}: menu border`);
+  assert.equal(toggleIcon.boxShadow, "none", `${label}: menu shadow`);
+  assert.equal(toggleIcon.fontSize, "0px", `${label}: menu text hidden`);
+  assert.notEqual(toggleIcon.before, "none", `${label}: hamburger top bar`);
+  assert.notEqual(toggleIcon.after, "none", `${label}: hamburger bottom bar`);
   assert.equal(await page.locator("#primary-nav .nav-cta").count(), 0, `${label}: duplicate drawer CTA`);
 
   await toggle.click();
@@ -542,7 +634,7 @@ try {
         await assertSectionRhythm(page, label, viewport);
         if (route === "/") {
           await assertHomeIdea(page, viewport, label);
-          await assertHeroButtons(page, label);
+          await assertHeroButtons(page, label, viewport.width);
         }
         trace(`checks ${label}`);
 
@@ -607,6 +699,7 @@ try {
       for (const route of ["/", "/quizzes/group-chat-role/"]) {
         await page.goto(`${BASE}${route}`, { waitUntil: "networkidle" });
         await page.locator("[data-quiz-question]:not([hidden]) .quiz-option").first().click();
+        await page.locator("[data-quiz-next]").click();
         await page.waitForFunction(
           () => document.querySelector("[data-progress-label]")?.textContent?.trim() === "Question 2 of 14",
         );

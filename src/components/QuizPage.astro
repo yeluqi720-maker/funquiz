@@ -72,6 +72,7 @@ const structuredData = [breadcrumbSchema, faqSchema];
       <div class="hero-copy">
         <p class="eyebrow">{quiz.heroEyebrow}</p>
         <h1 id="hero-title">{quiz.heroH1 ?? quiz.h1}</h1>
+        {quiz.heroSummary && <p class="hero-summary">{quiz.heroSummary}</p>}
         {quiz.heroIntro && <p class="hero-lede">{quiz.heroIntro}</p>}
         <p class="hero-lede">{quiz.heroSubtitle}</p>
         <div class="hero-actions">

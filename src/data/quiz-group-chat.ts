@@ -7,9 +7,12 @@ export const groupChatQuiz: Quiz = {
   seoDescription:
     "Take the Group Chat Role Quiz to see if you're the organizer, the meme dealer, the therapist, the ghost, or the chaos agent. 14 questions, no sign-up.",
   h1: "What Role Are You in the Group Chat?",
+  heroH1: "Group Chat Role Quiz",
   heroEyebrow: "14 questions · about 2 minutes",
   heroSubtitle:
-    "Every group chat needs someone to pick the restaurant, someone to send the link, and someone to vanish for a week. Answer 14 questions and find out which job is yours.",
+    "Every group chat needs someone to pick the restaurant, someone to send the link, and someone to vanish for a week. This group chat role quiz asks 14 questions to find out which job is yours.",
+  heroSummary:
+    "Take the Group Chat Role Quiz: 14 questions, 2 minutes, no sign-up. Pick what you would really do in 14 group-chat scenes to get one of seven roles, from organizer to chaos agent. You can copy the result link or download a card to share in the chat that inspired it.",
   heroPrimaryCta: "Start the test",
   heroSecondaryText: "Or take the Core Aesthetic Personality Quiz",
   heroSecondaryHref: "/quizzes/core-aesthetic-personality-quiz/",

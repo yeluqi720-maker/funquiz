@@ -87,6 +87,14 @@ async function launch(name) {
 
 async function openPage(browser, viewport = VIEWPORT, options = {}) {
   const context = await browser.newContext({ viewport, acceptDownloads: true, ...options });
+  // Keep the regression independent of the two remote footer badges.
+  await context.route(/^https:\/\/(backlinkdirs\.com|xinquji\.com)\//, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"></svg>',
+    }),
+  );
   const page = await context.newPage();
   page.on("console", (message) => {
     if (message.type() === "error") consoleErrors.push(message.text());
@@ -129,24 +137,29 @@ async function waitForQuestion(page, number) {
   await page.waitForFunction(
     (expected) => document.querySelector("[data-progress-label]")?.textContent?.trim() === expected,
     `Question ${number} of 14`,
+    { timeout: 60000 },
   );
   await page.locator("[data-quiz-question]:not([hidden])").waitFor({ state: "visible" });
 }
 
 async function waitForSharedResult(page) {
   const result = page.locator("[data-result]:not([hidden])");
-  await result.waitFor({ state: "visible" });
+  await result.waitFor({ state: "visible", timeout: 60000 });
   await page.waitForFunction(
     () => document.querySelector("[data-result]")?.getAttribute("data-result-mode") === "shared",
+    undefined,
+    { timeout: 60000 },
   );
   return result;
 }
 
 async function waitForOwnResult(page) {
   const result = page.locator("[data-result]:not([hidden])");
-  await result.waitFor({ state: "visible" });
+  await result.waitFor({ state: "visible", timeout: 60000 });
   await page.waitForFunction(
     () => document.querySelector("[data-result]")?.getAttribute("data-result-mode") === "own",
+    undefined,
+    { timeout: 60000 },
   );
   return result;
 }
@@ -155,7 +168,7 @@ async function waitForPortrait(page, label) {
   await page.waitForFunction(() => {
     const image = document.querySelector(".result-portrait img");
     return image instanceof HTMLImageElement && image.complete && image.naturalWidth === 1024;
-  });
+  }, undefined, { timeout: 60000 });
   const portrait = await page.locator(".result-portrait img").evaluate((image) => ({
     src: image.getAttribute("src"),
     alt: image.getAttribute("alt"),
@@ -173,7 +186,7 @@ async function runSharedLanding(name) {
   const browser = await launch(name);
   try {
     const { context, page } = await openPage(browser);
-    await page.goto(`${BASE}/#result-pride`, { waitUntil: "load" });
+    await page.goto(`${BASE}/#result-pride`, { waitUntil: "domcontentloaded", timeout: 60000 });
     const result = await waitForSharedResult(page);
     await waitForPortrait(page, `${name} shared result`);
     assert.equal(await page.locator("#result-title").innerText(), "The Headliner");
@@ -196,12 +209,12 @@ async function runSharedLanding(name) {
     await shot(page, `shared-result-${name}-390`);
 
     // Home page must not claim a saved result.
-    await page.goto(`${BASE}/`, { waitUntil: "load" });
+    await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded", timeout: 60000 });
     assert.equal(await page.locator("[data-quiz-resume]").isVisible(), false);
     assert.equal(await page.locator(".quiz-resume").innerText().then((text) => text.includes("Your last result is saved")).catch(() => false), false);
 
     // Back to the shared result, then use the header CTA.
-    await page.goto(`${BASE}/#result-pride`, { waitUntil: "load" });
+    await page.goto(`${BASE}/#result-pride`, { waitUntil: "domcontentloaded", timeout: 60000 });
     await waitForSharedResult(page);
     await page.locator(".site-header .nav-cta").click();
     await waitForQuestion(page, 1);
@@ -214,7 +227,7 @@ async function runSharedLanding(name) {
 
     // The in-result CTA must also start the test, not only change the hash.
     const second = await openPage(browser);
-    await second.page.goto(`${BASE}/#result-pride`, { waitUntil: "load" });
+    await second.page.goto(`${BASE}/#result-pride`, { waitUntil: "domcontentloaded", timeout: 60000 });
     await waitForSharedResult(second.page);
     await second.page.locator("[data-start-quiz]").click();
     await waitForQuestion(second.page, 1);
@@ -232,14 +245,14 @@ async function runSharedKeepsProgress() {
   try {
     const { context, page } = await openPage(browser);
     const { picks } = findPicks(sins, false);
-    await page.goto(`${BASE}/`, { waitUntil: "load" });
+    await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded", timeout: 60000 });
     await setStored(page, storedProgress(3, picks));
-    await page.reload({ waitUntil: "load" });
+    await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
     await page.locator("[data-quiz-resume-go]").click();
     await waitForQuestion(page, 4);
     const before = await readStored(page);
 
-    await page.goto(`${BASE}/#result-greed`, { waitUntil: "load" });
+    await page.goto(`${BASE}/#result-greed`, { waitUntil: "domcontentloaded", timeout: 60000 });
     await waitForSharedResult(page);
     assert.equal(await readStored(page), before, "shared result changed stored progress");
     assert.equal(await page.locator(".site-header .nav-cta").textContent(), "Take the test");
@@ -264,10 +277,10 @@ async function runSharedKeepsOwnResult() {
   try {
     const { context, page } = await openPage(browser);
     const seeded = storedResult("envy");
-    await page.goto(`${BASE}/`, { waitUntil: "load" });
+    await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded", timeout: 60000 });
     await setStored(page, seeded);
-    await page.goto(`${BASE}/#result-sloth`, { waitUntil: "load" });
-    await page.reload({ waitUntil: "load" });
+    await page.goto(`${BASE}/#result-sloth`, { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
     await waitForSharedResult(page);
     const after = JSON.parse(await readStored(page));
     assert.equal(after.resultAxis, "envy", "shared result overwrote the own result");
@@ -296,10 +309,10 @@ async function runOwnResult() {
   const browser = await launch("chromium");
   try {
     const { context, page } = await openPage(browser);
-    await page.goto(`${BASE}/`, { waitUntil: "load" });
+    await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded", timeout: 60000 });
     await setStored(page, storedResult("envy"));
-    await page.goto(`${BASE}/#result-envy`, { waitUntil: "load" });
-    await page.reload({ waitUntil: "load" });
+    await page.goto(`${BASE}/#result-envy`, { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
     const result = await waitForOwnResult(page);
     await waitForPortrait(page, "own result");
     assert.equal(await page.locator("#result-title").innerText(), "The Side-Eye");
@@ -410,7 +423,7 @@ async function runLibrary() {
       { width: 320, height: 568 },
     ]) {
       const { context, page } = await openPage(browser, viewport);
-      await page.goto(`${BASE}/quizzes/`, { waitUntil: "load" });
+      await page.goto(`${BASE}/quizzes/`, { waitUntil: "domcontentloaded", timeout: 60000 });
       assert.equal(await page.locator(".quiz-card").count(), 10);
       assert.equal(await page.locator(".library-category").count(), 5);
       await assertNoOverflow(page, `library at ${viewport.width}px`);
@@ -447,7 +460,7 @@ async function runLibrary() {
     }
 
     const desktop = await openPage(browser, { width: 1440, height: 1000 });
-    await desktop.page.goto(`${BASE}/quizzes/`, { waitUntil: "load" });
+    await desktop.page.goto(`${BASE}/quizzes/`, { waitUntil: "domcontentloaded", timeout: 60000 });
     await assertNoOverflow(desktop.page, "library at 1440px");
     const desktopColumns = await desktop.page
       .locator(".card-grid")
@@ -472,16 +485,19 @@ async function runFullFlow() {
   try {
     const { context, page } = await openPage(browser);
     const { picks, axis, expectedName } = findPicks(sins, false);
-    await page.goto(`${BASE}/`, { waitUntil: "load" });
+    await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded", timeout: 60000 });
     assert.equal(await page.locator("[data-quiz-clear]").isVisible(), false, "fresh quiz shows Start over");
-    assert.equal(await page.locator("[data-quiz-next]").isVisible(), false, "fresh quiz shows Next");
+    assert.equal(await page.locator("[data-quiz-next]").isVisible(), true, "fresh quiz shows Continue");
+    assert.equal(await page.locator("[data-quiz-next]").isDisabled(), true, "Continue starts disabled");
     assert.equal(await page.locator(".site-header .nav-cta").textContent(), "Take the test");
 
-    // Q1: auto-advance, Undo, then change the answer and undo again.
+    // Q1: select, Continue, Undo, then change the answer and undo again.
     await page.locator("[data-quiz-question]:not([hidden]) .quiz-option").nth(picks[0]).click();
-    assert.equal(await page.locator("[data-quiz-undo]").isVisible(), true, "Undo should appear at once");
+    assert.equal(await page.locator("[data-quiz-undo]").isVisible(), false, "Undo waits for Continue");
+    assert.equal(await page.locator("[data-quiz-next]").isEnabled(), true, "Continue enables after a choice");
+    await page.locator("[data-quiz-next]").click();
     await waitForQuestion(page, 2);
-    assert.equal(await page.locator("[data-quiz-undo]").isVisible(), true, "Undo should stay after advancing");
+    assert.equal(await page.locator("[data-quiz-undo]").isVisible(), true, "Undo appears after Continue");
     await shot(page, "undo-visible-390");
     await page.locator("[data-quiz-undo-button]").click();
     await waitForQuestion(page, 1);
@@ -489,10 +505,12 @@ async function runFullFlow() {
       .locator("[data-quiz-question]:not([hidden]) input[type=radio]:checked")
       .getAttribute("value");
     assert.equal(firstChecked, sins.questions[0].options[picks[0]].axis);
-    assert.equal(await page.locator("[data-quiz-next]").isVisible(), true, "Next should be available after Undo");
+    assert.equal(await page.locator("[data-quiz-next]").isEnabled(), true, "Continue is available after Undo");
 
     const alternate = (picks[0] + 1) % 4;
     await page.locator("[data-quiz-question]:not([hidden]) .quiz-option").nth(alternate).click();
+    assert.equal(await page.locator("[data-quiz-next]").isEnabled(), true, "Continue enables after changing the answer");
+    await page.locator("[data-quiz-next]").click();
     await waitForQuestion(page, 2);
     await page.locator("[data-quiz-undo-button]").click();
     await waitForQuestion(page, 1);
@@ -501,18 +519,13 @@ async function runFullFlow() {
       sins.questions[0].options[alternate].axis,
     );
     await page.locator("[data-quiz-question]:not([hidden]) .quiz-option").nth(picks[0]).click();
+    await page.locator("[data-quiz-next]").click();
     await waitForQuestion(page, 2);
 
-    // Q2: select, then Back before the timer fires. The timer must be cleared.
-    // Click both in one task so the 400ms window cannot be lost to test latency.
-    await page.evaluate((pick) => {
-      const question = document.querySelector("[data-quiz-question]:not([hidden])");
-      const input = question?.querySelectorAll(".quiz-option input[type=radio]")[pick];
-      if (input instanceof HTMLInputElement) input.click();
-      document.querySelector("[data-quiz-back]")?.click();
-    }, picks[1]);
-    await page.waitForTimeout(650);
-    assert.equal(await page.locator("[data-progress-label]").textContent(), "Question 1 of 14");
+    // Q2: select, then Back keeps the answer; Continue from Q1 returns to it.
+    await page.locator("[data-quiz-question]:not([hidden]) .quiz-option").nth(picks[1]).click();
+    await page.locator("[data-quiz-back]").click();
+    await waitForQuestion(page, 1);
     assert.equal(await page.locator("[data-quiz-question]:not([hidden])").isVisible(), true);
     await page.locator("[data-quiz-next]").click();
     await waitForQuestion(page, 2);
@@ -526,8 +539,9 @@ async function runFullFlow() {
 
     // Answer Q3, then reload at Q4 and resume.
     await page.locator("[data-quiz-question]:not([hidden]) .quiz-option").nth(picks[2]).click();
+    await page.locator("[data-quiz-next]").click();
     await waitForQuestion(page, 4);
-    await page.reload({ waitUntil: "load" });
+    await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
     const resume = page.locator("[data-quiz-resume]:not([hidden])");
     await resume.waitFor({ state: "visible" });
     await resume.locator("[data-quiz-resume-go]").click();
@@ -535,6 +549,7 @@ async function runFullFlow() {
 
     for (let index = 3; index < picks.length; index += 1) {
       await page.locator("[data-quiz-question]:not([hidden]) .quiz-option").nth(picks[index]).click();
+      await page.locator("[data-quiz-next]").click();
       if (index < picks.length - 1) {
         await waitForQuestion(page, index + 2);
       }
@@ -545,7 +560,7 @@ async function runFullFlow() {
     assert.equal(JSON.parse(await readStored(page)).resultAxis, axis);
 
     // Refresh on the own result link keeps it as an own result.
-    await page.reload({ waitUntil: "load" });
+    await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
     await waitForOwnResult(page);
     assert.equal(await page.locator("#result-title").innerText(), expectedName);
     assert.equal(await page.locator(".site-header .nav-cta").textContent(), "Retake");
@@ -566,6 +581,7 @@ async function runFullFlow() {
 
     // Start over while answering: confirm/cancel, single reset entry.
     await page.locator("[data-quiz-question]:not([hidden]) .quiz-option").first().click();
+    await page.locator("[data-quiz-next]").click();
     await waitForQuestion(page, 2);
     const startOver = page.locator("[data-quiz-clear]");
     assert.equal(await startOver.isVisible(), true);
@@ -592,9 +608,10 @@ async function runTieBreak() {
   try {
     const { context, page } = await openPage(browser);
     const { picks, expectedName } = findPicks(sins, true);
-    await page.goto(`${BASE}/`, { waitUntil: "load" });
+    await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded", timeout: 60000 });
     for (let index = 0; index < picks.length; index += 1) {
       await page.locator("[data-quiz-question]:not([hidden]) .quiz-option").nth(picks[index]).click();
+      await page.locator("[data-quiz-next]").click();
       if (index < picks.length - 1) await waitForQuestion(page, index + 2);
     }
     const tiebreak = page.locator("[data-quiz-tiebreak]:not([hidden])");
@@ -610,6 +627,7 @@ async function runTieBreak() {
     }
 
     await tiebreak.locator(".quiz-option").first().click();
+    await page.locator("[data-quiz-next]").click();
     await page.locator("[data-result]:not([hidden])").waitFor({ state: "visible" });
     assert.equal(await page.locator("[data-quiz-undo]").isVisible(), true, "Undo after tie-break");
     await page.locator("[data-quiz-undo-button]").click();
@@ -622,7 +640,7 @@ async function runTieBreak() {
 
     // Seed a 7-way tie-break to verify the label and the option count.
     const second = await openPage(browser);
-    await second.page.goto(`${BASE}/`, { waitUntil: "load" });
+    await second.page.goto(`${BASE}/`, { waitUntil: "domcontentloaded", timeout: 60000 });
     await setStored(second.page, {
       version: 1,
       answers: sins.questions.map((question) => question.options[0].axis),
@@ -632,7 +650,7 @@ async function runTieBreak() {
       tiebreakPick: null,
       resultAxis: null,
     });
-    await second.page.reload({ waitUntil: "load" });
+    await second.page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
     await second.page.locator("[data-quiz-resume-go]").click();
     const seven = second.page.locator("[data-quiz-tiebreak]:not([hidden])");
     await seven.waitFor({ state: "visible" });
@@ -648,17 +666,767 @@ async function runTieBreak() {
   console.log("pass: tie-break undo and 7-way wording");
 }
 
-// 8. Narrow widths: no horizontal overflow, no console/request errors.
+// 7b. Fixed mobile result share bar: fallback, result-hash links, feedback, and safe padding.
+async function runResultShareBar() {
+  const browser = await launch("chromium");
+  try {
+    const { context, page } = await openPage(browser, { width: 390, height: 844 });
+    await context.addInitScript(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: async (text) => {
+            window.__copiedText = text;
+          },
+        },
+        configurable: true,
+      });
+    });
+    let dialogs = 0;
+    page.on("dialog", async (dialog) => {
+      dialogs += 1;
+      await dialog.dismiss();
+    });
+    await page.goto(`${BASE}/#result-pride`, { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.locator("[data-result]:not([hidden])").waitFor({ state: "visible" });
+    await page.waitForFunction(() => document.querySelector("[data-result-share]")?.hasAttribute("hidden") === false);
+
+    const bar = page.locator("[data-result-share]");
+    const nativeButton = page.locator('[data-mobile-share="native"]');
+    assert.equal(await bar.isVisible(), true, "share bar should be visible on a result");
+    assert.equal(await nativeButton.isVisible(), false, "native share should degrade when unavailable");
+    const visibleActions = await bar.locator("[data-mobile-share]").evaluateAll((buttons) =>
+      buttons
+        .filter((button) => !button.hasAttribute("hidden") && getComputedStyle(button).display !== "none")
+        .map((button) => {
+          const rect = button.getBoundingClientRect();
+          return { mode: button.dataset.mobileShare, height: rect.height, width: rect.width };
+        }),
+    );
+    assert.deepEqual(
+      visibleActions.map((action) => action.mode),
+      ["copy-link", "download-1x1"],
+      "share bar should show only Copy link and Download card without native share",
+    );
+    for (const action of visibleActions) {
+      assert.ok(action.height >= 44, `share bar ${action.mode} height ${action.height}px`);
+      assert.ok(action.width >= 44, `share bar ${action.mode} width ${action.width}px`);
+    }
+    const barMetrics = await page.evaluate(() => {
+      const bar = document.querySelector("[data-result-share]");
+      const barStyle = getComputedStyle(bar);
+      const barRect = bar.getBoundingClientRect();
+      const panel = document.querySelector(".result-panel");
+      const panelStyle = getComputedStyle(panel);
+      const bodyStyle = getComputedStyle(document.body);
+      return {
+        position: barStyle.position,
+        bottom: barRect.bottom,
+        height: barRect.height,
+        bodyClass: document.body.classList.contains("has-result-share"),
+        bodyPadding: Number.parseFloat(bodyStyle.paddingBottom),
+        panelPadding: Number.parseFloat(panelStyle.paddingBottom),
+        viewport: window.innerHeight,
+      };
+    });
+    assert.equal(barMetrics.position, "fixed", "share bar should be fixed");
+    assert.ok(Math.abs(barMetrics.bottom - barMetrics.viewport) <= 1, "share bar should sit at the viewport bottom");
+    assert.equal(barMetrics.bodyClass, true, "result page should reserve bottom space");
+    assert.ok(barMetrics.bodyPadding >= barMetrics.height, "body bottom padding should clear the share bar");
+    assert.ok(barMetrics.panelPadding >= barMetrics.height, "result card bottom padding should clear the share bar");
+
+    await bar.locator('[data-mobile-share="copy-link"]').click();
+    await page.waitForFunction(() => typeof window.__copiedText === "string");
+    await page.waitForFunction(
+      () => document.querySelector("[data-mobile-share-status]")?.textContent?.trim() === "Link copied.",
+    );
+    const copied = await page.evaluate(() => window.__copiedText);
+    assert.ok(copied.endsWith("#result-pride"), `copied link should carry the result hash: ${copied}`);
+    const feedback = await page.locator("[data-mobile-share-status]").evaluate((element) => ({
+      text: element.textContent?.trim(),
+      visible: element.classList.contains("is-visible"),
+    }));
+    assert.equal(feedback.text, "Link copied.", "share bar copy feedback");
+    assert.equal(feedback.visible, true, "share bar copy feedback should be visible");
+    assert.equal(dialogs, 0, "share bar should not open a dialog");
+
+    const recipient = await openPage(browser, { width: 390, height: 844 });
+    await recipient.page.goto(copied, { waitUntil: "domcontentloaded", timeout: 60000 });
+    await recipient.page.locator("[data-result]:not([hidden])").waitFor({ state: "visible" });
+    assert.equal(await recipient.page.locator("#result-title").innerText(), "The Headliner");
+    assert.equal(await recipient.page.locator("[data-result]").getAttribute("data-result-mode"), "shared");
+    assert.equal(await recipient.page.locator("[data-result-share]").isVisible(), true);
+    await recipient.context.close();
+
+    const download = page.waitForEvent("download");
+    await bar.locator('[data-mobile-share="download-1x1"]').click();
+    assert.match((await download).suggestedFilename(), /-1x1\.png$/);
+
+    await page.evaluate(() => {
+      const root = document.documentElement;
+      const previous = root.style.scrollBehavior;
+      root.style.scrollBehavior = "auto";
+      document.querySelector(".result-panel")?.scrollIntoView({ block: "end" });
+      root.style.scrollBehavior = previous;
+    });
+    await page.waitForTimeout(100);
+    const cardClearance = await page.evaluate(() => {
+      const panel = document.querySelector(".result-panel");
+      const barEl = document.querySelector("[data-result-share]");
+      const panelRect = panel.getBoundingClientRect();
+      const barRect = barEl.getBoundingClientRect();
+      return {
+        contentBottom: panelRect.bottom - Number.parseFloat(getComputedStyle(panel).paddingBottom),
+        barTop: barRect.top,
+      };
+    });
+    assert.ok(cardClearance.contentBottom <= cardClearance.barTop + 1, "share bar must not cover the result card content");
+
+    await page.evaluate(() => {
+      const root = document.documentElement;
+      const previous = root.style.scrollBehavior;
+      root.style.scrollBehavior = "auto";
+      window.scrollTo(0, root.scrollHeight);
+      root.style.scrollBehavior = previous;
+    });
+    await page.waitForTimeout(100);
+    const footerClearance = await page.evaluate(() => {
+      const footer = document.querySelector(".site-footer").getBoundingClientRect();
+      const barEl = document.querySelector("[data-result-share]").getBoundingClientRect();
+      return { footerBottom: footer.bottom, barTop: barEl.top };
+    });
+    assert.ok(footerClearance.footerBottom <= footerClearance.barTop + 1, "footer should clear the fixed share bar");
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+      0,
+      "share bar must not add horizontal overflow",
+    );
+    await context.close();
+
+    const nativeContext = await openPage(browser, { width: 390, height: 844 });
+    await nativeContext.context.addInitScript(() => {
+      Object.defineProperty(navigator, "share", {
+        value: async (payload) => {
+          window.__sharePayload = payload;
+        },
+        configurable: true,
+      });
+    });
+    await nativeContext.page.goto(`${BASE}/#result-pride`, { waitUntil: "domcontentloaded", timeout: 60000 });
+    await nativeContext.page.locator("[data-result]:not([hidden])").waitFor({ state: "visible" });
+    await nativeContext.page.waitForFunction(
+      () => document.querySelector("[data-result-share]")?.hasAttribute("hidden") === false,
+    );
+    const nativeBar = nativeContext.page.locator("[data-result-share]");
+    const nativeActions = await nativeBar.locator("[data-mobile-share]").evaluateAll((buttons) =>
+      buttons
+        .filter((button) => getComputedStyle(button).display !== "none")
+        .map((button) => button.dataset.mobileShare),
+    );
+    assert.deepEqual(nativeActions, ["native", "copy-link", "download-1x1"], "native share should keep all three actions");
+    await nativeContext.page.locator('[data-mobile-share="native"]').click();
+    await nativeContext.page.waitForFunction(() => window.__sharePayload);
+    await nativeContext.page.waitForFunction(
+      () => document.querySelector("[data-mobile-share-status]")?.textContent?.trim() === "Shared.",
+    );
+    const shared = await nativeContext.page.evaluate(() => window.__sharePayload);
+    assert.ok(shared.url.endsWith("#result-pride"), "navigator.share should receive the result URL");
+    const nativeFeedback = await nativeContext.page.locator("[data-mobile-share-status]").textContent();
+    assert.equal(nativeFeedback?.trim(), "Shared.", "native share feedback");
+    await nativeContext.context.close();
+
+    const failingContext = await openPage(browser, { width: 390, height: 844 });
+    await failingContext.context.addInitScript(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: async (text) => {
+            window.__copiedText = text;
+          },
+        },
+        configurable: true,
+      });
+      Object.defineProperty(navigator, "share", {
+        value: async () => {
+          throw new DOMException("Not supported", "NotSupportedError");
+        },
+        configurable: true,
+      });
+    });
+    let failingDialogs = 0;
+    failingContext.page.on("dialog", async (dialog) => {
+      failingDialogs += 1;
+      await dialog.dismiss();
+    });
+    await failingContext.page.goto(`${BASE}/#result-pride`, { waitUntil: "domcontentloaded", timeout: 60000 });
+    await failingContext.page.locator("[data-result]:not([hidden])").waitFor({ state: "visible" });
+    await failingContext.page.waitForFunction(
+      () => document.querySelector("[data-result-share]")?.hasAttribute("hidden") === false,
+    );
+    await failingContext.page.locator('[data-mobile-share="native"]').click();
+    await failingContext.page.waitForFunction(
+      () =>
+        document.querySelector("[data-mobile-share-status]")?.textContent?.trim() ===
+        "Sharing is not available here. The link was copied.",
+    );
+    const failedActions = await failingContext.page
+      .locator("[data-result-share] [data-mobile-share]")
+      .evaluateAll((buttons) =>
+        buttons.filter((button) => !button.hasAttribute("hidden")).map((button) => button.dataset.mobileShare),
+      );
+    assert.deepEqual(failedActions, ["copy-link", "download-1x1"], "failed native share should hide the native action");
+    assert.ok(
+      (await failingContext.page.evaluate(() => window.__copiedText))?.endsWith("#result-pride"),
+      "failed native share should copy the result link",
+    );
+    assert.equal(failingDialogs, 0, "share fallback should not open a dialog");
+    await failingContext.context.close();
+
+    const wide = await openPage(browser, { width: 768, height: 1024 });
+    await wide.page.goto(`${BASE}/#result-pride`, { waitUntil: "domcontentloaded", timeout: 60000 });
+    await wide.page.locator("[data-result]:not([hidden])").waitFor({ state: "visible" });
+    assert.equal(await wide.page.locator("[data-result-share]").isVisible(), false, "share bar should be hidden on wide screens");
+    await wide.context.close();
+  } finally {
+    await browser.close();
+  }
+  console.log("pass: mobile result share bar (fallback, link, feedback, clearance)");
+}
+
+// 8. The five inner quiz pages with zero GSC impressions in the 2026-11-29..2026-12-27 report:
+// attachment-style, group-chat-role, historical-figure, love-language, us-president.
+async function runSeoSummaries() {
+  const pages = [
+    { slug: "attachment-style", route: "/quizzes/attachment-style-quiz/", h1: "Attachment Style Quiz", phrase: "attachment style quiz" },
+    { slug: "group-chat-role", route: "/quizzes/group-chat-role/", h1: "Group Chat Role Quiz", phrase: "group chat role quiz" },
+    { slug: "historical-figure", route: "/quizzes/which-historical-figure-are-you/", h1: "Which Historical Figure Are You?", phrase: "historical figure quiz" },
+    { slug: "love-language", route: "/quizzes/love-language-test/", h1: "Love Language Test", phrase: "love language quiz" },
+    { slug: "us-president", route: "/quizzes/us-president-quiz/", h1: "US President Quiz", phrase: "us president quiz" },
+  ];
+  const browser = await launch("chromium");
+  try {
+    for (const spec of pages) {
+      const entry = quizCatalog.find((candidate) => candidate.quiz.slug === spec.slug);
+      assert.ok(entry, `${spec.slug}: missing quiz catalog entry`);
+      const summary = entry.quiz.heroSummary;
+      assert.ok(summary, `${spec.slug}: missing heroSummary data`);
+      const { context, page } = await openPage(browser, { width: 390, height: 844 });
+      await page.goto(`${BASE}${spec.route}`, { waitUntil: "domcontentloaded", timeout: 60000 });
+      await page.evaluate(() => document.fonts.ready);
+      const metrics = await page.evaluate(() => {
+        const h1 = document.querySelector("h1");
+        const h1Style = h1 ? getComputedStyle(h1) : null;
+        const lineHeight = h1Style ? Number.parseFloat(h1Style.lineHeight) : 0;
+        const summaryEl = document.querySelector(".hero-summary");
+        const summaryRect = summaryEl?.getBoundingClientRect();
+        const primary = document.querySelector(".hero .button--primary");
+        const poster = document.querySelector(".poster-figure img");
+        const posterRect = poster?.getBoundingClientRect();
+        const lede = document.querySelector(".hero .hero-lede");
+        return {
+          h1: h1?.textContent?.trim(),
+          h1Lines: h1 && lineHeight ? Math.round(h1.getBoundingClientRect().height / lineHeight) : 99,
+          lede: lede?.textContent?.trim(),
+          summary: summaryEl?.textContent?.trim(),
+          summaryWords: summaryEl ? summaryEl.textContent.trim().split(/\s+/).length : 0,
+          summaryTop: summaryRect?.top,
+          summaryBottom: summaryRect?.bottom,
+          summaryDisplay: summaryEl ? getComputedStyle(summaryEl).display : null,
+          primaryTop: primary?.getBoundingClientRect().top,
+          posterTop: posterRect?.top,
+          posterVisible: posterRect
+            ? Math.max(0, Math.min(posterRect.bottom, innerHeight) - Math.max(posterRect.top, 0))
+            : 0,
+          overflow: document.documentElement.scrollWidth - window.innerWidth,
+        };
+      });
+
+      assert.equal(metrics.h1, spec.h1, `${spec.route}: H1`);
+      assert.ok(metrics.h1Lines <= 3, `${spec.route}: H1 lines ${metrics.h1Lines}`);
+      assert.ok(metrics.lede?.toLowerCase().includes(spec.phrase), `${spec.route}: first paragraph phrase`);
+      assert.equal(metrics.summary, summary, `${spec.route}: summary DOM`);
+      assert.ok(metrics.summaryWords >= 40 && metrics.summaryWords <= 60, `${spec.route}: summary words`);
+      assert.ok(metrics.summaryTop > 0, `${spec.route}: summary top`);
+      assert.ok(metrics.summaryBottom < metrics.primaryTop, `${spec.route}: summary before Start`);
+      assert.ok(metrics.summaryBottom < 844, `${spec.route}: summary fold`);
+      assert.equal(metrics.summaryDisplay, "block", `${spec.route}: summary display`);
+      assert.ok(metrics.primaryTop < 844, `${spec.route}: Start fold`);
+      assert.ok(metrics.posterTop < 844, `${spec.route}: cover fold`);
+      assert.ok(metrics.posterVisible > 100, `${spec.route}: cover visible ${metrics.posterVisible}px`);
+      assert.ok(metrics.overflow <= 1, `${spec.route}: horizontal overflow ${metrics.overflow}px`);
+
+      const response = await page.request.get(`${BASE}${spec.route}`);
+      const html = await response.text();
+      assert.equal(response.status(), 200, `${spec.route}: raw HTML status`);
+      assert.ok(html.includes('class="hero-summary"'), `${spec.route}: summary in raw HTML`);
+      assert.ok(html.includes(summary), `${spec.route}: summary text in raw HTML`);
+
+      const faq = await page.evaluate(() => {
+        for (const script of document.querySelectorAll('script[type="application/ld+json"]')) {
+          try {
+            const parsed = JSON.parse(script.textContent || "");
+            const items = Array.isArray(parsed) ? parsed : [parsed];
+            const faqPage = items.find((item) => item && item["@type"] === "FAQPage");
+            if (faqPage) {
+              return { count: faqPage.mainEntity?.length ?? 0, text: JSON.stringify(faqPage) };
+            }
+          } catch {
+            // Ignore scripts outside the quiz structured-data array.
+          }
+        }
+        return null;
+      });
+      assert.ok(faq, `${spec.route}: FAQ structured data missing`);
+      assert.equal(faq.count, entry.quiz.faqs.length, `${spec.route}: FAQ schema count`);
+      assert.equal(faq.text.includes(summary), false, `${spec.route}: summary must not be added to FAQ schema`);
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+  console.log("pass: five GSC-zero quiz summaries (SSR + word count)");
+}
+
+// 9. Quiz card: full-row options, disabled Continue, selected state, and bottom bar.
+async function runQuizCard() {
+  const browser = await launch("chromium");
+  try {
+    const { context, page } = await openPage(browser);
+    await page.goto(`${BASE}/quizzes/love-language-test/`, {
+      waitUntil: "domcontentloaded",
+      timeout: 60000,
+    });
+    const question = page.locator("[data-quiz-question]:not([hidden])");
+    await question.waitFor({ state: "visible" });
+    const firstOption = question.locator(".quiz-option").first();
+    const next = page.locator("[data-quiz-next]");
+
+    const initial = await page.evaluate(() => {
+      const nextButton = document.querySelector("[data-quiz-next]");
+      const option = document.querySelector(".quiz-option");
+      const shell = document.querySelector(".quiz-shell");
+      const options = document.querySelector(".quiz-options");
+      const optStyle = option ? getComputedStyle(option) : null;
+      const shellStyle = shell ? getComputedStyle(shell) : null;
+      const nextStyle = nextButton ? getComputedStyle(nextButton) : null;
+      const optionRect = option?.getBoundingClientRect();
+      return {
+        next: nextButton
+          ? {
+              visible: !nextButton.hasAttribute("hidden"),
+              disabled: nextButton.disabled,
+              text: nextButton.textContent?.trim(),
+              minHeight: nextStyle.minHeight,
+              background: nextStyle.backgroundColor,
+              width: nextButton.getBoundingClientRect().width,
+            }
+          : null,
+        optionCount: document.querySelectorAll("[data-quiz-question]:not([hidden]) .quiz-option").length,
+        option: option
+          ? {
+              height: optionRect.height,
+              minHeight: optStyle.minHeight,
+              paddingLeft: optStyle.paddingLeft,
+              paddingRight: optStyle.paddingRight,
+              border: optStyle.borderTopWidth,
+              cursor: optStyle.cursor,
+              width: optionRect.width,
+            }
+          : null,
+        optionsGap: options ? getComputedStyle(options).rowGap : null,
+        shell: shell
+          ? {
+              border: shellStyle.borderTopWidth,
+              paddingBottom: parseFloat(shellStyle.paddingBottom),
+            }
+          : null,
+      };
+    });
+
+    assert.ok(initial.next, "quiz card: missing Continue");
+    assert.equal(initial.next.visible, true, "quiz card: Continue visible");
+    assert.equal(initial.next.disabled, true, "quiz card: Continue disabled before a choice");
+    assert.equal(initial.next.text, "Continue", "quiz card: Continue label");
+    assert.equal(initial.next.minHeight, "48px", "quiz card: Continue height");
+    assert.equal(initial.next.background, "rgb(220, 215, 230)", "quiz card: disabled Continue color");
+    assert.equal(initial.optionCount, 4, "quiz card: four options");
+    assert.ok(initial.option.height >= 44, `quiz card: option height ${initial.option.height}px`);
+    assert.ok(parseFloat(initial.option.minHeight) >= 44, "quiz card: option min-height");
+    assert.equal(initial.option.paddingLeft, "16px", "quiz card: option left padding");
+    assert.equal(initial.option.paddingRight, "16px", "quiz card: option right padding");
+    assert.ok(parseFloat(initial.option.border) <= 2, `quiz card: option border ${initial.option.border}`);
+    assert.equal(initial.option.cursor, "pointer", "quiz card: option cursor");
+    assert.equal(initial.optionsGap, "9px", "quiz card: option gap");
+    assert.equal(initial.shell.border, "2px", "quiz card: outer border");
+    assert.ok(initial.shell.paddingBottom >= 24, `quiz card: bottom padding ${initial.shell.paddingBottom}px`);
+    assert.ok(
+      Math.abs(initial.next.width - initial.option.width) < 2,
+      "quiz card: Continue should span the card content width",
+    );
+
+    await firstOption.scrollIntoViewIfNeeded();
+    await firstOption.hover();
+    await page.waitForTimeout(250);
+    const hoverBackground = await firstOption.evaluate((element) => getComputedStyle(element).backgroundColor);
+    assert.equal(hoverBackground, "rgb(253, 236, 213)", "quiz card: option hover background");
+
+    const box = await firstOption.boundingBox();
+    assert.ok(box, "quiz card: option has no box");
+    await page.mouse.click(box.x + box.width - 6, box.y + box.height / 2);
+    await page.waitForTimeout(280);
+    const selected = await page.evaluate(() => {
+      const option = document.querySelector(".quiz-option");
+      const input = option?.querySelector("input[type=radio]");
+      const nextButton = document.querySelector("[data-quiz-next]");
+      const optionStyle = option ? getComputedStyle(option) : null;
+      const inputStyle = input ? getComputedStyle(input) : null;
+      const nextStyle = nextButton ? getComputedStyle(nextButton) : null;
+      return {
+        checked: input?.checked,
+        rowBackground: optionStyle?.backgroundColor,
+        rowBorder: optionStyle?.borderColor,
+        radioBackground: inputStyle?.backgroundColor,
+        radioBorder: inputStyle?.borderColor,
+        nextDisabled: nextButton?.disabled,
+        nextBackground: nextStyle?.backgroundColor,
+      };
+    });
+    assert.equal(selected.checked, true, "quiz card: clicking the row selects the option");
+    assert.equal(selected.rowBackground, "rgb(255, 240, 242)", "quiz card: selected row background");
+    assert.equal(selected.rowBorder, "rgb(239, 163, 174)", "quiz card: selected row border");
+    assert.equal(selected.radioBackground, "rgb(200, 40, 63)", "quiz card: selected radio fill");
+    assert.equal(selected.radioBorder, "rgb(200, 40, 63)", "quiz card: selected radio border");
+    assert.equal(selected.nextDisabled, false, "quiz card: Continue enabled after a choice");
+    assert.equal(selected.nextBackground, "rgb(200, 40, 63)", "quiz card: enabled Continue color");
+    await shot(page, "quiz-card-selected-390");
+
+    await next.click();
+    await waitForQuestion(page, 2);
+    await page.waitForTimeout(250);
+    const after = await page.evaluate(() => {
+      const nextButton = document.querySelector("[data-quiz-next]");
+      const meta = document.querySelector(".quiz-meta");
+      const note = document.querySelector(".quiz-note");
+      const back = document.querySelector(".quiz-back");
+      const shell = document.querySelector(".quiz-shell");
+      const noteRect = note?.getBoundingClientRect();
+      const backRect = back?.getBoundingClientRect();
+      const shellRect = shell?.getBoundingClientRect();
+      const noteStyle = note ? getComputedStyle(note) : null;
+      const metaStyle = meta ? getComputedStyle(meta) : null;
+      return {
+        nextDisabled: nextButton?.disabled,
+        nextText: nextButton?.textContent?.trim(),
+        undoVisible: !document.querySelector("[data-quiz-undo]")?.hasAttribute("hidden"),
+        undoText: document.querySelector("[data-quiz-undo-text]")?.textContent?.trim(),
+        clearVisible: !document.querySelector("[data-quiz-clear]")?.hasAttribute("hidden"),
+        backEnabled: back ? !back.disabled : null,
+        metaChildren: meta?.children.length,
+        metaJustify: metaStyle?.justifyContent,
+        metaWrap: metaStyle?.flexWrap,
+        noteFontSize: noteStyle?.fontSize,
+        noteTextAlign: noteStyle?.textAlign,
+        noteLeft: noteRect?.left,
+        noteRight: noteRect?.right,
+        backLeft: backRect?.left,
+        backRight: backRect?.right,
+        shellRight: shellRect?.right,
+      };
+    });
+    assert.equal(after.nextDisabled, true, "quiz card: next Continue starts disabled");
+    assert.equal(after.nextText, "Continue", "quiz card: next Continue label");
+    assert.equal(after.undoVisible, true, "quiz card: Undo after Continue");
+    assert.equal(after.undoText, "Back to question 1", "quiz card: Undo target");
+    assert.equal(after.clearVisible, true, "quiz card: Start over after progress");
+    assert.equal(after.backEnabled, true, "quiz card: Back enabled at question 2");
+    assert.equal(after.metaChildren, 2, "quiz card: bottom bar has Back and note");
+    assert.equal(after.metaJustify, "space-between", "quiz card: bottom bar alignment");
+    assert.equal(after.metaWrap, "nowrap", "quiz card: bottom bar stays on one row");
+    assert.ok(parseFloat(after.noteFontSize) >= 12, `quiz card: note size ${after.noteFontSize}`);
+    assert.equal(after.noteTextAlign, "right", "quiz card: note alignment");
+    assert.ok(after.backLeft < after.noteLeft, "quiz card: Back left / note right");
+    assert.ok(after.noteRight <= after.shellRight, "quiz card: note stays inside the card");
+    await shot(page, "quiz-card-q2-390");
+    await context.close();
+  } finally {
+    await browser.close();
+  }
+  console.log("pass: quiz card options, Continue, and bottom bar");
+}
+
+// 9. Mobile first screen on the home page and three quiz detail pages.
+async function runMobileFirstScreen() {
+  const browser = await launch("chromium");
+  try {
+    for (const route of [
+      "/",
+      "/quizzes/7-heavenly-virtues-test/",
+      "/quizzes/love-language-test/",
+      "/quizzes/us-president-quiz/",
+    ]) {
+      const { context, page } = await openPage(browser, { width: 390, height: 844 });
+      await page.goto(`${BASE}${route}`, { waitUntil: "domcontentloaded", timeout: 60000 });
+      await page.evaluate(() => document.fonts.ready);
+      const metrics = await page.evaluate(() => {
+        const h1 = document.querySelector("h1");
+        const h1Style = h1 ? getComputedStyle(h1) : null;
+        const h1Rect = h1?.getBoundingClientRect();
+        const lineHeight = h1Style ? Number.parseFloat(h1Style.lineHeight) : 0;
+        const header = document.querySelector(".site-header");
+        const cta = document.querySelector(".site-header .nav-cta");
+        const toggle = document.querySelector(".site-header .nav-toggle");
+        const toggleRect = toggle?.getBoundingClientRect();
+        const visibleHeaderRedCount = Array.from(
+          document.querySelectorAll(".site-header .nav-cta, .site-header .button--primary"),
+        ).filter((element) => {
+          if (!(element instanceof HTMLElement) || element.offsetParent === null) return false;
+          return getComputedStyle(element).backgroundColor === "rgb(200, 40, 63)";
+        }).length;
+        return {
+          h1: h1
+            ? {
+                text: h1.textContent?.trim(),
+                fontSize: Number.parseFloat(h1Style.fontSize),
+                lineHeight,
+                lines: lineHeight ? Math.round(h1Rect.height / lineHeight) : 99,
+                marginBottom: Number.parseFloat(h1Style.marginBottom),
+                rect: {
+                  left: h1Rect.left,
+                  right: h1Rect.right,
+                  top: h1Rect.top,
+                  bottom: h1Rect.bottom,
+                },
+              }
+            : null,
+          eyebrow: (() => {
+            const element = document.querySelector(".hero .eyebrow");
+            if (!element) return null;
+            const s = getComputedStyle(element);
+            const r = element.getBoundingClientRect();
+            return {
+              top: r.top,
+              bottom: r.bottom,
+              fontSize: s.fontSize,
+              color: s.color,
+              background: s.backgroundColor,
+              border: s.borderTopWidth,
+              boxShadow: s.boxShadow,
+              textTransform: s.textTransform,
+            };
+          })(),
+          summary: (() => {
+            const element = document.querySelector(".hero-summary");
+            if (!element) return null;
+            const r = element.getBoundingClientRect();
+            return {
+              text: element.textContent?.trim(),
+              words: element.textContent?.trim().split(/\s+/).length ?? 0,
+              top: r.top,
+              bottom: r.bottom,
+              fontSize: getComputedStyle(element).fontSize,
+              display: getComputedStyle(element).display,
+            };
+          })(),
+          primary: (() => {
+            const element = document.querySelector(".hero .button--primary");
+            if (!element) return null;
+            const s = getComputedStyle(element);
+            const r = element.getBoundingClientRect();
+            return {
+              count: document.querySelectorAll(".hero .button--primary").length,
+              text: element.textContent?.trim(),
+              top: r.top,
+              bottom: r.bottom,
+              background: s.backgroundColor,
+              minHeight: s.minHeight,
+            };
+          })(),
+          poster: (() => {
+            const element = document.querySelector(".poster-figure img");
+            if (!element) return null;
+            const r = element.getBoundingClientRect();
+            return {
+              top: r.top,
+              bottom: r.bottom,
+              visible: Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)),
+            };
+          })(),
+          secondary: (() => {
+            const element = document.querySelector(".hero .button--secondary");
+            if (!element) return null;
+            const s = getComputedStyle(element);
+            const r = element.getBoundingClientRect();
+            return {
+              count: document.querySelectorAll(".hero .button--secondary").length,
+              text: element.textContent?.trim(),
+              top: r.top,
+              bottom: r.bottom,
+              height: r.height,
+              background: s.backgroundColor,
+              border: s.borderTopWidth,
+              boxShadow: s.boxShadow,
+              minHeight: s.minHeight,
+              display: s.display,
+              decoration: s.textDecorationLine,
+              whiteSpace: s.whiteSpace,
+              arrow: getComputedStyle(element, "::after").content,
+            };
+          })(),
+          trust: (() => {
+            const element = document.querySelector(".hero-trust");
+            if (!element) return null;
+            const s = getComputedStyle(element);
+            const r = element.getBoundingClientRect();
+            return {
+              top: r.top,
+              bottom: r.bottom,
+              fontSize: s.fontSize,
+              color: s.color,
+              letterSpacing: s.letterSpacing,
+            };
+          })(),
+          lede: (() => {
+            const element = document.querySelector(".hero .hero-lede");
+            if (!element) return null;
+            const r = element.getBoundingClientRect();
+            return { top: r.top, bottom: r.bottom };
+          })(),
+          header: {
+            detail: header?.getAttribute("data-quiz-detail"),
+            ctaDisplay: cta ? getComputedStyle(cta).display : null,
+            ctaText: cta?.textContent?.trim(),
+            toggle: toggle
+              ? {
+                  width: toggleRect.width,
+                  height: toggleRect.height,
+                  background: getComputedStyle(toggle).backgroundColor,
+                  border: getComputedStyle(toggle).borderTopWidth,
+                  boxShadow: getComputedStyle(toggle).boxShadow,
+                  fontSize: getComputedStyle(toggle).fontSize,
+                  before: getComputedStyle(toggle, "::before").content,
+                  after: getComputedStyle(toggle, "::after").content,
+                  ariaLabel: toggle.getAttribute("aria-label"),
+                }
+              : null,
+            redCount: visibleHeaderRedCount,
+          },
+          overflow: document.documentElement.scrollWidth - window.innerWidth,
+        };
+      });
+
+      assert.ok(metrics.h1, `${route}: missing H1`);
+      assert.equal(metrics.h1.fontSize, 31.2, `${route}: H1 font`);
+      assert.equal(metrics.h1.lineHeight, 34.32, `${route}: H1 line-height`);
+      assert.ok(metrics.h1.lines <= 3, `${route}: H1 uses ${metrics.h1.lines} lines`);
+      assert.equal(metrics.h1.marginBottom, 7, `${route}: H1 margin-bottom`);
+      assert.ok(metrics.h1.rect.top >= 0 && metrics.h1.rect.bottom < 844, `${route}: H1 fold`);
+      assert.ok(metrics.h1.rect.left >= 16 && metrics.h1.rect.left <= 20, `${route}: H1 left pad`);
+      assert.ok(390 - metrics.h1.rect.right >= 16 && 390 - metrics.h1.rect.right <= 20, `${route}: H1 right pad`);
+      assert.ok(metrics.eyebrow, `${route}: missing eyebrow`);
+      assert.equal(metrics.eyebrow.fontSize, "12px", `${route}: eyebrow size`);
+      assert.equal(metrics.eyebrow.color, "rgb(74, 74, 85)", `${route}: eyebrow color`);
+      assert.equal(metrics.eyebrow.background, "rgba(0, 0, 0, 0)", `${route}: eyebrow background`);
+      assert.equal(metrics.eyebrow.border, "0px", `${route}: eyebrow border`);
+      assert.equal(metrics.eyebrow.boxShadow, "none", `${route}: eyebrow shadow`);
+      assert.equal(metrics.eyebrow.textTransform, "none", `${route}: eyebrow text-transform`);
+      assert.ok(
+        metrics.eyebrow.top - metrics.h1.rect.bottom >= 6 &&
+          metrics.eyebrow.top - metrics.h1.rect.bottom <= 8,
+        `${route}: H1-to-eyebrow gap ${metrics.eyebrow.top - metrics.h1.rect.bottom}px`,
+      );
+      const hasSummary = Boolean(metrics.summary);
+      if (hasSummary) {
+        assert.ok(metrics.summary.words >= 40 && metrics.summary.words <= 60, `${route}: summary words`);
+        assert.ok(metrics.summary.text.startsWith("Take the "), `${route}: summary lead`);
+        assert.ok(
+          metrics.summary.text.includes("14 questions, 2 minutes, no sign-up."),
+          `${route}: summary structure`,
+        );
+        assert.equal(metrics.summary.display, "block", `${route}: summary display`);
+        assert.ok(metrics.summary.top > metrics.eyebrow.bottom, `${route}: summary after eyebrow`);
+        assert.ok(metrics.summary.bottom < metrics.primary.top, `${route}: summary before primary`);
+        assert.ok(metrics.summary.bottom < 844, `${route}: summary fold`);
+      }
+      assert.ok(metrics.primary, `${route}: missing primary`);
+      assert.equal(metrics.primary.count, 1, `${route}: primary count`);
+      assert.equal(metrics.primary.text, "Start the test", `${route}: primary text`);
+      assert.equal(metrics.primary.background, "rgb(200, 40, 63)", `${route}: primary color`);
+      assert.equal(metrics.primary.minHeight, "44px", `${route}: primary height`);
+      assert.ok(metrics.primary.top > metrics.eyebrow.bottom, `${route}: primary after eyebrow`);
+      if (hasSummary) {
+        assert.ok(metrics.primary.top > metrics.summary.bottom, `${route}: primary after summary`);
+      }
+      assert.ok(metrics.primary.bottom < 844, `${route}: primary fold`);
+      assert.ok(metrics.poster, `${route}: missing cover`);
+      assert.ok(metrics.poster.top > metrics.primary.bottom, `${route}: cover after primary`);
+      assert.ok(metrics.poster.top < 844, `${route}: cover fold`);
+      assert.ok(metrics.poster.visible > 100, `${route}: cover visible ${metrics.poster.visible}px`);
+      assert.ok(metrics.secondary, `${route}: missing secondary link`);
+      assert.equal(metrics.secondary.count, 1, `${route}: secondary count`);
+      assert.equal(metrics.secondary.background, "rgba(0, 0, 0, 0)", `${route}: secondary background`);
+      assert.equal(metrics.secondary.border, "0px", `${route}: secondary border`);
+      assert.equal(metrics.secondary.boxShadow, "none", `${route}: secondary shadow`);
+      assert.equal(metrics.secondary.minHeight, "44px", `${route}: secondary min-height`);
+      assert.ok(metrics.secondary.height >= 44, `${route}: secondary height ${metrics.secondary.height}px`);
+      assert.ok(["flex", "inline-flex"].includes(metrics.secondary.display), `${route}: secondary display`);
+      assert.equal(metrics.secondary.decoration, "underline", `${route}: secondary underline`);
+      assert.equal(metrics.secondary.whiteSpace, "nowrap", `${route}: secondary nowrap`);
+      assert.notEqual(metrics.secondary.arrow, "none", `${route}: secondary arrow`);
+      assert.ok(metrics.secondary.top > metrics.poster.bottom, `${route}: secondary after cover`);
+      if (!hasSummary) {
+        assert.ok(metrics.secondary.top < 844, `${route}: secondary fold`);
+      }
+      assert.ok(metrics.trust, `${route}: missing trust line`);
+      assert.equal(metrics.trust.fontSize, "12px", `${route}: trust font`);
+      assert.equal(metrics.trust.color, "rgb(74, 74, 85)", `${route}: trust color`);
+      assert.ok(
+        ["normal", "0px"].includes(metrics.trust.letterSpacing),
+        `${route}: trust letter-spacing ${metrics.trust.letterSpacing}`,
+      );
+      assert.ok(
+        metrics.trust.top - metrics.secondary.bottom >= 10 &&
+          metrics.trust.top - metrics.secondary.bottom <= 12,
+        `${route}: secondary-to-trust gap ${metrics.trust.top - metrics.secondary.bottom}px`,
+      );
+      assert.ok(metrics.lede, `${route}: missing lede`);
+      assert.ok(metrics.lede.top > metrics.trust.bottom, `${route}: lede after trust`);
+
+      if (route === "/") {
+        assert.equal(metrics.header.ctaDisplay !== "none", true, `${route}: home header CTA`);
+        assert.equal(metrics.header.ctaText, "Take the test", `${route}: home CTA text`);
+        assert.equal(metrics.header.redCount, 1, `${route}: home header red primary`);
+      } else {
+        assert.equal(metrics.header.detail, "true", `${route}: detail marker`);
+        assert.equal(metrics.header.ctaDisplay, "none", `${route}: inner header CTA should be hidden`);
+        assert.equal(metrics.header.redCount, 0, `${route}: inner header red primary`);
+      }
+      assert.equal(metrics.header.toggle.width, 44, `${route}: menu width`);
+      assert.equal(metrics.header.toggle.height, 44, `${route}: menu height`);
+      assert.equal(metrics.header.toggle.background, "rgba(0, 0, 0, 0)", `${route}: menu background`);
+      assert.equal(metrics.header.toggle.border, "0px", `${route}: menu border`);
+      assert.equal(metrics.header.toggle.boxShadow, "none", `${route}: menu shadow`);
+      assert.equal(metrics.header.toggle.fontSize, "0px", `${route}: menu text hidden`);
+      assert.notEqual(metrics.header.toggle.before, "none", `${route}: hamburger bar`);
+      assert.notEqual(metrics.header.toggle.after, "none", `${route}: hamburger bar`);
+      assert.equal(metrics.header.toggle.ariaLabel, "Open menu", `${route}: menu aria-label`);
+      assert.ok(metrics.overflow <= 1, `${route}: horizontal overflow ${metrics.overflow}px`);
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+  console.log("pass: mobile first screen (home + 3 quiz pages)");
+}
+
+// 9. Narrow widths: no horizontal overflow, no console/request errors.
 async function runWidths() {
   const browser = await launch("chromium");
   try {
     for (const width of [390, 360, 320]) {
       const { context, page } = await openPage(browser, { width, height: 800 });
-      for (const route of ["/", "/quizzes/"]) {
-        await page.goto(`${BASE}${route}`, { waitUntil: "load" });
+      for (const route of ["/", "/quizzes/", "/quizzes/group-chat-role/"]) {
+        await page.goto(`${BASE}${route}`, { waitUntil: "domcontentloaded", timeout: 60000 });
         await assertNoOverflow(page, `${route} at ${width}px`);
       }
-      await page.goto(`${BASE}/#result-pride`, { waitUntil: "load" });
+      await page.goto(`${BASE}/#result-pride`, { waitUntil: "domcontentloaded", timeout: 60000 });
       await waitForSharedResult(page);
       await assertNoOverflow(page, `shared result at ${width}px`);
       await context.close();
@@ -674,9 +1442,9 @@ async function runPrivacyAndTouch() {
   const browser = await launch("chromium");
   try {
     const { context, page } = await openPage(browser);
-    await page.goto(`${BASE}/`, { waitUntil: "load" });
+    await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded", timeout: 60000 });
     await setStored(page, storedResult("envy"));
-    await page.goto(`${BASE}/privacy/`, { waitUntil: "load" });
+    await page.goto(`${BASE}/privacy/`, { waitUntil: "domcontentloaded", timeout: 60000 });
     assert.ok((await page.locator("main").innerText()).includes("Delete saved data"));
     await page.locator("[data-delete-local-data]").click();
     await page.waitForFunction(
@@ -684,7 +1452,7 @@ async function runPrivacyAndTouch() {
     );
     assert.equal(await page.evaluate(() => window.localStorage.length), 0, "privacy delete left data behind");
 
-    await page.goto(`${BASE}/`, { waitUntil: "load" });
+    await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded", timeout: 60000 });
     const metrics = await page.evaluate(() => {
       const header = getComputedStyle(document.querySelector(".site-header"));
       const brand = document.querySelector(".site-header .brand").getBoundingClientRect();
@@ -721,7 +1489,11 @@ try {
   await runSharedKeepsProgress();
   await runSharedKeepsOwnResult();
   await runOwnResult();
+  await runResultShareBar();
   await runLibrary();
+  await runSeoSummaries();
+  await runQuizCard();
+  await runMobileFirstScreen();
   await runFullFlow();
   await runTieBreak();
   await runWidths();

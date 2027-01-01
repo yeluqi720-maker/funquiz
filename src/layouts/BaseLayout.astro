@@ -30,6 +30,7 @@ const ogImage = new URL(image, site.url).href;
 const pathname = Astro.url.pathname;
 const isQuizPage =
   pathname === "/" || (pathname.startsWith("/quizzes/") && pathname !== "/quizzes/");
+const isQuizDetail = pathname.startsWith("/quizzes/") && pathname !== "/quizzes/";
 const headerCtaHref = isQuizPage ? "#quiz" : "/#quiz";
 const aboutCurrent = pathname.startsWith("/about/") ? "page" : undefined;
 const quizzesCurrent = pathname === "/quizzes/" ? "page" : pathname.startsWith("/quizzes/") ? "true" : undefined;
@@ -141,7 +142,7 @@ const vercelAnalytics = String(import.meta.env.PUBLIC_VERCEL_ANALYTICS ?? "").tr
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header" data-nav-root>
+    <header class="site-header" data-nav-root data-quiz-detail={isQuizDetail ? "true" : undefined}>
       <div class="container nav-row">
         <a class="brand" href="/" aria-label={`${site.name} home`}>
           <img class="brand-mark" src="/assets/zine/halo-ring.svg" width="40" height="40" alt="" />

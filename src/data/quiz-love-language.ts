@@ -9,7 +9,9 @@ export const loveLanguageQuiz: Quiz = {
   h1: "Love Language Test",
   heroEyebrow: "14 questions · about 2 minutes",
   heroSubtitle:
-    "Words, time, gifts, acts, or touch: answer 14 questions and see which love language you speak. You may also learn how you show care when no one asks.",
+    "Words, time, gifts, acts, or touch: this love language quiz uses 14 questions to show which language you speak. You may also learn how you show care when no one asks.",
+  heroSummary:
+    "Take the Love Language Test: 14 questions, 2 minutes, no sign-up. Choose what actually makes you feel cared for to find one of five love languages: words, time, gifts, acts, or touch. You can share the result link or download a card to compare with a partner or friend.",
   heroPrimaryCta: "Start the test",
   heroSecondaryText: "Or take the Attachment Style Quiz",
   heroSecondaryHref: "/quizzes/attachment-style-quiz/",

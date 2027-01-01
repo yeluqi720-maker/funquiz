@@ -116,6 +116,7 @@ export interface Quiz {
   heroEyebrow: string;
   heroIntro?: string;
   heroSubtitle: string;
+  heroSummary?: string;
   heroPrimaryCta: string;
   heroSecondaryText: string;
   heroSecondaryHref: string;
